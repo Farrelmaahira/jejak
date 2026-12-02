@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import Link from 'next/link'
 import PillButton from '@/components/atoms/PillButton'
@@ -46,7 +46,7 @@ export default function ForgotForm({ initialEmail }: Props) {
               error={error}
             />
             <PillButton type="submit" tone="blue" disabled={busy}>
-              {busy ? 'Mengirim�' : 'Kirim link atur ulang'}
+              {busy ? 'Mengirim…' : 'Kirim link atur ulang'}
             </PillButton>
           </div>
         </form>

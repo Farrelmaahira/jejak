@@ -1,4 +1,4 @@
-'use client'
+ï»¿'use client'
 
 import { useDash } from '@/hooks/use-dash'
 import { counterpartyStore } from '@/lib/master/counterparty-store'
@@ -36,7 +36,7 @@ export default function ProfilUsaha() {
       active = false
     }
   }, [onServer])
-  if (onServer && !server) return <Panel title="Profil usaha"><p className="text-[1.4rem] text-dim" role="status">Memuat profil usaha…</p></Panel>
+  if (onServer && !server) return <Panel title="Profil usaha"><p className="text-[1.4rem] text-dim" role="status">Memuat profil usahaâ€¦</p></Panel>
   if (onServer && server?.error) return <Panel title="Profil usaha"><FormAlert>{server.error}</FormAlert></Panel>
   if (!onServer && !cp) return null
 
@@ -83,7 +83,7 @@ export default function ProfilUsaha() {
           </label>
         </div>
         <Notice msg={msg} />
-        <Btn type="submit" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan profil usaha'}</Btn>
+        <Btn type="submit" disabled={busy}>{busy ? 'Menyimpanâ€¦' : 'Simpan profil usaha'}</Btn>
       </form>
     </Panel>
   )

@@ -1,10 +1,10 @@
-import type { DContract, Version } from '@/interfaces/db'
+ï»¿import type { DContract, Version } from '@/interfaces/db'
 import { downloadTxt } from '@/lib/dash/download-txt'
 
 /* Saves one contract version as a text file; the prototype has no real PDF, so the name says so. */
 export function downloadVersion(c: DContract, ver: Version) {
   const lines = [
-    `SIMULASI PDF · ${c.code} · Versi ${ver.no}`,
+    `SIMULASI PDF Â· ${c.code} Â· Versi ${ver.no}`,
     c.title,
     '',
     ...ver.clauses.map((cl, i) => `Pasal ${i + 1}. ${cl.title}\n${cl.text}\n`),

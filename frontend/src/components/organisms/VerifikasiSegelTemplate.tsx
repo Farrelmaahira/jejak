@@ -1,4 +1,4 @@
-'use client'
+ï»¿'use client'
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -55,7 +55,7 @@ export default function VerifikasiSegelTemplate() {
                       <code>{shortHash(x.hash)}</code>
                     </small>
                   </div>
-                  <Badge tone={x.match ? 'done' : 'red'}>{x.match ? `Asli · ${x.match.code} v${x.match.version}` : 'Tidak cocok'}</Badge>
+                  <Badge tone={x.match ? 'done' : 'red'}>{x.match ? `Asli Â· ${x.match.code} v${x.match.version}` : 'Tidak cocok'}</Badge>
                 </li>
               ))}
             </ul>
@@ -65,7 +65,7 @@ export default function VerifikasiSegelTemplate() {
         </Panel>
         <Panel title="Kontrak tersegel" desc={seals?.ok ? `${sealed.length} segel di wilayah Anda` : undefined}>
           {!seals ? (
-            <p className="text-[1.4rem] text-dim" role="status">Memuat segel…</p>
+            <p className="text-[1.4rem] text-dim" role="status">Memuat segelâ€¦</p>
           ) : !seals.ok ? (
             <FormAlert>{seals.error}</FormAlert>
           ) : sealed.length ? (
@@ -75,7 +75,7 @@ export default function VerifikasiSegelTemplate() {
                   <div>
                     <strong>{x.judul}</strong>
                     <small>
-                      <code>{x.nomor}</code> · {x.villageName} · v{x.nomorVersi} · {fmtDate(x.waktuSegel)} · {x.jumlahVerifikasi} kali diverifikasi
+                      <code>{x.nomor}</code> Â· {x.villageName} Â· v{x.nomorVersi} Â· {fmtDate(x.waktuSegel)} Â· {x.jumlahVerifikasi} kali diverifikasi
                     </small>
                   </div>
                   <code className="text-blue font-code text-[1.2rem]">{shortHash(x.sha256)}</code>

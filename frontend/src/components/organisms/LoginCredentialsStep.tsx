@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import FormAlert from '@/components/atoms/FormAlert'
 import PillButton from '@/components/atoms/PillButton'
 import DemoAccounts from '@/components/molecules/DemoAccounts'
@@ -76,7 +76,7 @@ export default function LoginCredentialsStep({ email, password, error, busy, res
         </Link>
       </div>
       <PillButton type="submit" tone="blue" disabled={busy}>
-        {busy ? 'Memeriksa�' : 'Masuk'}
+        {busy ? 'Memeriksa…' : 'Masuk'}
       </PillButton>
       <DemoAccounts onPick={onPickDemo} />
     </div>

@@ -1,10 +1,10 @@
-import type { Contract } from '@/interfaces/contract'
+﻿import type { Contract } from '@/interfaces/contract'
 import { formatRp } from './format-rp'
 
 /* Canonical text that gets hashed. Any change to it changes the fingerprint. */
 export function contractText(c: Contract) {
   return [
-    `JEJAK ${c.code}`,
+    `PERIKSA ${c.code}`,
     `Jenis: ${c.type}`,
     `Judul: ${c.title}`,
     `Pihak pertama: ${c.first}`,

@@ -1,4 +1,4 @@
-'use client'
+ï»¿'use client'
 
 import Check from '@/components/atoms/Check'
 import Cross from '@/components/atoms/Cross'
@@ -40,7 +40,7 @@ export default function VerifyDoc({ onOpen, onResult }: Props) {
             <path d="M12 6h17l9 9v27H12z" />
             <path d="M29 6v9h9M24 34V21M18 26l6-6 6 6" />
           </svg>
-          <strong>{busy ? 'Menghitung hash…' : 'Seret file ke sini'}</strong>
+          <strong>{busy ? 'Menghitung hashâ€¦' : 'Seret file ke sini'}</strong>
           <span>atau klik untuk memilih file</span>
         </label>
 
@@ -56,7 +56,7 @@ export default function VerifyDoc({ onOpen, onResult }: Props) {
                   : 'Hash file ini tidak sama dengan kontrak mana pun. Bisa jadi dokumennya sudah diubah, atau memang belum terdaftar.'}
               </p>
               <p className="[&_code]:font-code text-[1.3rem] mb-12 opacity-[0.85] break-all [.d-panel-ink_&]:text-[1.25rem] [.d-panel-ink_&]:mb-10 [.d-panel-ink_&]:break-all">
-                {result.name} · <code>{shortHash(result.hash)}</code>
+                {result.name} Â· <code>{shortHash(result.hash)}</code>
               </p>
               {result.match && (
                 <button type="button" className="items-center [background:none] border-0 border-none border-b-[0.1rem] border-b-current [border-bottom-style:solid] [color:inherit] inline-flex text-[1.4rem] gap-8 tracking-[0.02em] py-4 px-0 uppercase [transition:color_0.3s,_opacity_0.3s] [&:hover:not(:disabled)]:text-blue [&.light:hover:not(:disabled)]:[color:inherit] [&.light:hover:not(:disabled)]:opacity-[0.7] disabled:cursor-not-allowed disabled:opacity-[0.3] light [.hash-actions_&:hover]:[color:inherit] [.hash-actions_&:hover]:opacity-[0.7] [.verify-samples_&]:mt-0 [.verify-samples_&]:mr-24 [.verify-samples_&]:mb-10 [.verify-samples_&]:ml-0 [.hash-status_&]:[grid-column:2] [.hash-status_&]:[justify-self:start] [.d-panel-ink_.verify-samples_&]:mt-0 [.d-panel-ink_.verify-samples_&]:mr-20 [.d-panel-ink_.verify-samples_&]:mb-10 [.d-panel-ink_.verify-samples_&]:ml-0" onClick={() => onOpen(result.match!.code, result.match!.id)}>
