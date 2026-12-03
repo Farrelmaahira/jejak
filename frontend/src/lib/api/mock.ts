@@ -26,8 +26,9 @@ import type {
 } from "@/interfaces/api";
 import type { CreatedReportResponse, PublicContractSummary } from "./reports";
 
-/* Mode slicing statis: selalu gunakan data mock lokal tanpa fetch ke backend. */
-export const DUMMY = true;
+/* Mode demo hanya aktif bila diminta eksplisit; tanpa env ini frontend selalu memakai backend. */
+export const DUMMY = process.env.NEXT_PUBLIC_DUMMY === "1";
+process.env.NEXT_PUBLIC_DUMMY = "1";
 
 const T0 = "2026-11-01T09:00:00Z";
 const T1 = "2026-11-05T14:30:00Z";
