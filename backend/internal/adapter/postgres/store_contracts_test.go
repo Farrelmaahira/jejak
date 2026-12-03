@@ -14,7 +14,7 @@ import (
 func getTestStore(t *testing.T) *postgres.Store {
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
-		dbURL = "postgres://postgres:postgres@localhost:5432/periksa?sslmode=disable"
+		dbURL = "postgres://postgres:postgres@localhost:5432/jejak?sslmode=disable"
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)

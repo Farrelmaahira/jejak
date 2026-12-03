@@ -92,7 +92,7 @@ func TestStore_Termin_Workflow(t *testing.T) {
 	}
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
-		dbURL = "postgres://postgres:postgres@localhost:5432/periksa?sslmode=disable"
+		dbURL = "postgres://postgres:postgres@localhost:5432/jejak?sslmode=disable"
 	}
 	conn, err := pgx.Connect(ctx, dbURL)
 	if err != nil {
@@ -142,7 +142,7 @@ func TestStore_CancelContract(t *testing.T) {
 	ctx := context.Background()
 	conn, err := pgx.Connect(ctx, os.Getenv("DATABASE_URL"))
 	if err != nil {
-		conn, err = pgx.Connect(ctx, "postgres://postgres:postgres@localhost:5432/periksa?sslmode=disable")
+		conn, err = pgx.Connect(ctx, "postgres://postgres:postgres@localhost:5432/jejak?sslmode=disable")
 	}
 	if err != nil {
 		t.Fatalf("koneksi uji gagal: %v", err)

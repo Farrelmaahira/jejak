@@ -18,7 +18,7 @@ func testDBURL() string {
 	if u := os.Getenv("DATABASE_URL"); u != "" {
 		return u
 	}
-	return "postgres://postgres:postgres@localhost:5432/periksa?sslmode=disable"
+	return "postgres://postgres:postgres@localhost:5432/jejak?sslmode=disable"
 }
 
 // throwawayDB: true bila DATABASE_URL menunjuk database *_tmp / *_test (aman untuk menyisipkan baris uji dan membuat akun).

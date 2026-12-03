@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        v7.35.1
-// source: jejak/ai/v1/ai.proto
+// source: periksa/ai/v1/ai.proto
 
 package aiv1
 
@@ -274,7 +274,7 @@ func (x *Clause) GetLegalReferenceId() int64 {
 
 type DraftContractRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
-	Jenis           ContractType           `protobuf:"varint,1,opt,name=jenis,proto3,enum=jejak.ai.v1.ContractType" json:"jenis,omitempty"`
+	Jenis           ContractType           `protobuf:"varint,1,opt,name=jenis,proto3,enum=periksa.ai.v1.ContractType" json:"jenis,omitempty"`
 	Jawaban         map[string]string      `protobuf:"bytes,2,rep,name=jawaban,proto3" json:"jawaban,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // jawaban_form wizard
 	ClauseLibrary   []*Clause              `protobuf:"bytes,3,rep,name=clause_library,json=clauseLibrary,proto3" json:"clause_library,omitempty"`                                          // template + pasal wajib dari clause_library
 	LegalReferences []*LegalReference      `protobuf:"bytes,4,rep,name=legal_references,json=legalReferences,proto3" json:"legal_references,omitempty"`
@@ -394,7 +394,7 @@ func (x *DraftContractResponse) GetModel() string {
 
 type AuditContractRequest struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
-	Jenis              ContractType           `protobuf:"varint,1,opt,name=jenis,proto3,enum=jejak.ai.v1.ContractType" json:"jenis,omitempty"`
+	Jenis              ContractType           `protobuf:"varint,1,opt,name=jenis,proto3,enum=periksa.ai.v1.ContractType" json:"jenis,omitempty"`
 	Clauses            []*Clause              `protobuf:"bytes,2,rep,name=clauses,proto3" json:"clauses,omitempty"`
 	MandatoryKodePasal []string               `protobuf:"bytes,3,rep,name=mandatory_kode_pasal,json=mandatoryKodePasal,proto3" json:"mandatory_kode_pasal,omitempty"` // clause_library.wajib = true
 	LegalReferences    []*LegalReference      `protobuf:"bytes,4,rep,name=legal_references,json=legalReferences,proto3" json:"legal_references,omitempty"`
@@ -463,7 +463,7 @@ func (x *AuditContractRequest) GetLegalReferences() []*LegalReference {
 type Finding struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	KodePasal     string                 `protobuf:"bytes,1,opt,name=kode_pasal,json=kodePasal,proto3" json:"kode_pasal,omitempty"` // kosong = temuan umum
-	Tingkat       Severity               `protobuf:"varint,2,opt,name=tingkat,proto3,enum=jejak.ai.v1.Severity" json:"tingkat,omitempty"`
+	Tingkat       Severity               `protobuf:"varint,2,opt,name=tingkat,proto3,enum=periksa.ai.v1.Severity" json:"tingkat,omitempty"`
 	Pesan         string                 `protobuf:"bytes,3,opt,name=pesan,proto3" json:"pesan,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -680,7 +680,7 @@ var File_periksa_ai_v1_ai_proto protoreflect.FileDescriptor
 
 const file_periksa_ai_v1_ai_proto_rawDesc = "" +
 	"\n" +
-	"\x16jejak/ai/v1/ai.proto\x12\rjejak.ai.v1\"q\n" +
+	"\x16periksa/ai/v1/ai.proto\x12\rperiksa.ai.v1\"q\n" +
 	"\x0eLegalReference\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1c\n" +
 	"\tperaturan\x18\x02 \x01(\tR\tperaturan\x12\x1f\n" +
@@ -695,28 +695,28 @@ const file_periksa_ai_v1_ai_proto_rawDesc = "" +
 	"\x06urutan\x18\x04 \x01(\x05R\x06urutan\x12,\n" +
 	"\x12legal_reference_id\x18\x05 \x01(\x03R\x10legalReferenceId\"\xd9\x02\n" +
 	"\x14DraftContractRequest\x121\n" +
-	"\x05jenis\x18\x01 \x01(\x0e2\x1b.jejak.ai.v1.ContractTypeR\x05jenis\x12J\n" +
-	"\ajawaban\x18\x02 \x03(\v20.jejak.ai.v1.DraftContractRequest.JawabanEntryR\ajawaban\x12<\n" +
-	"\x0eclause_library\x18\x03 \x03(\v2\x15.jejak.ai.v1.ClauseR\rclauseLibrary\x12H\n" +
-	"\x10legal_references\x18\x04 \x03(\v2\x1d.jejak.ai.v1.LegalReferenceR\x0flegalReferences\x1a:\n" +
+	"\x05jenis\x18\x01 \x01(\x0e2\x1b.periksa.ai.v1.ContractTypeR\x05jenis\x12J\n" +
+	"\ajawaban\x18\x02 \x03(\v20.periksa.ai.v1.DraftContractRequest.JawabanEntryR\ajawaban\x12<\n" +
+	"\x0eclause_library\x18\x03 \x03(\v2\x15.periksa.ai.v1.ClauseR\rclauseLibrary\x12H\n" +
+	"\x10legal_references\x18\x04 \x03(\v2\x1d.periksa.ai.v1.LegalReferenceR\x0flegalReferences\x1a:\n" +
 	"\fJawabanEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"^\n" +
 	"\x15DraftContractResponse\x12/\n" +
-	"\aclauses\x18\x01 \x03(\v2\x15.jejak.ai.v1.ClauseR\aclauses\x12\x14\n" +
+	"\aclauses\x18\x01 \x03(\v2\x15.periksa.ai.v1.ClauseR\aclauses\x12\x14\n" +
 	"\x05model\x18\x02 \x01(\tR\x05model\"\xf6\x01\n" +
 	"\x14AuditContractRequest\x121\n" +
-	"\x05jenis\x18\x01 \x01(\x0e2\x1b.jejak.ai.v1.ContractTypeR\x05jenis\x12/\n" +
-	"\aclauses\x18\x02 \x03(\v2\x15.jejak.ai.v1.ClauseR\aclauses\x120\n" +
+	"\x05jenis\x18\x01 \x01(\x0e2\x1b.periksa.ai.v1.ContractTypeR\x05jenis\x12/\n" +
+	"\aclauses\x18\x02 \x03(\v2\x15.periksa.ai.v1.ClauseR\aclauses\x120\n" +
 	"\x14mandatory_kode_pasal\x18\x03 \x03(\tR\x12mandatoryKodePasal\x12H\n" +
-	"\x10legal_references\x18\x04 \x03(\v2\x1d.jejak.ai.v1.LegalReferenceR\x0flegalReferences\"q\n" +
+	"\x10legal_references\x18\x04 \x03(\v2\x1d.periksa.ai.v1.LegalReferenceR\x0flegalReferences\"q\n" +
 	"\aFinding\x12\x1d\n" +
 	"\n" +
 	"kode_pasal\x18\x01 \x01(\tR\tkodePasal\x121\n" +
-	"\atingkat\x18\x02 \x01(\x0e2\x17.jejak.ai.v1.SeverityR\atingkat\x12\x14\n" +
+	"\atingkat\x18\x02 \x01(\x0e2\x17.periksa.ai.v1.SeverityR\atingkat\x12\x14\n" +
 	"\x05pesan\x18\x03 \x01(\tR\x05pesan\"u\n" +
 	"\x15AuditContractResponse\x122\n" +
-	"\bfindings\x18\x01 \x03(\v2\x16.jejak.ai.v1.FindingR\bfindings\x12\x12\n" +
+	"\bfindings\x18\x01 \x03(\v2\x16.periksa.ai.v1.FindingR\bfindings\x12\x12\n" +
 	"\x04skor\x18\x02 \x01(\x01R\x04skor\x12\x14\n" +
 	"\x05model\x18\x03 \x01(\tR\x05model\"'\n" +
 	"\x11RedactTextRequest\x12\x12\n" +
@@ -737,10 +737,10 @@ const file_periksa_ai_v1_ai_proto_rawDesc = "" +
 	"\x06KRITIS\x10\x01\x12\t\n" +
 	"\x05SARAN\x10\x022\x95\x02\n" +
 	"\bAiEngine\x12Z\n" +
-	"\rDraftContract\x12#.jejak.ai.v1.DraftContractRequest\x1a$.jejak.ai.v1.DraftContractResponse\x12Z\n" +
-	"\rAuditContract\x12#.jejak.ai.v1.AuditContractRequest\x1a$.jejak.ai.v1.AuditContractResponse\x12Q\n" +
+	"\rDraftContract\x12#.periksa.ai.v1.DraftContractRequest\x1a$.periksa.ai.v1.DraftContractResponse\x12Z\n" +
+	"\rAuditContract\x12#.periksa.ai.v1.AuditContractRequest\x1a$.periksa.ai.v1.AuditContractResponse\x12Q\n" +
 	"\n" +
-	"RedactText\x12 .jejak.ai.v1.RedactTextRequest\x1a!.jejak.ai.v1.RedactTextResponseB(Z&jejak-backend/gen/jejak/ai/v1;aiv1b\x06proto3"
+	"RedactText\x12 .periksa.ai.v1.RedactTextRequest\x1a!.periksa.ai.v1.RedactTextResponseB(Z&periksa-backend/gen/periksa/ai/v1;aiv1b\x06proto3"
 
 var (
 	file_periksa_ai_v1_ai_proto_rawDescOnce sync.Once
@@ -757,36 +757,36 @@ func file_periksa_ai_v1_ai_proto_rawDescGZIP() []byte {
 var file_periksa_ai_v1_ai_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_periksa_ai_v1_ai_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_periksa_ai_v1_ai_proto_goTypes = []any{
-	(ContractType)(0),             // 0: jejak.ai.v1.ContractType
-	(Severity)(0),                 // 1: jejak.ai.v1.Severity
-	(*LegalReference)(nil),        // 2: jejak.ai.v1.LegalReference
-	(*Clause)(nil),                // 3: jejak.ai.v1.Clause
-	(*DraftContractRequest)(nil),  // 4: jejak.ai.v1.DraftContractRequest
-	(*DraftContractResponse)(nil), // 5: jejak.ai.v1.DraftContractResponse
-	(*AuditContractRequest)(nil),  // 6: jejak.ai.v1.AuditContractRequest
-	(*Finding)(nil),               // 7: jejak.ai.v1.Finding
-	(*AuditContractResponse)(nil), // 8: jejak.ai.v1.AuditContractResponse
-	(*RedactTextRequest)(nil),     // 9: jejak.ai.v1.RedactTextRequest
-	(*RedactTextResponse)(nil),    // 10: jejak.ai.v1.RedactTextResponse
-	nil,                           // 11: jejak.ai.v1.DraftContractRequest.JawabanEntry
+	(ContractType)(0),             // 0: periksa.ai.v1.ContractType
+	(Severity)(0),                 // 1: periksa.ai.v1.Severity
+	(*LegalReference)(nil),        // 2: periksa.ai.v1.LegalReference
+	(*Clause)(nil),                // 3: periksa.ai.v1.Clause
+	(*DraftContractRequest)(nil),  // 4: periksa.ai.v1.DraftContractRequest
+	(*DraftContractResponse)(nil), // 5: periksa.ai.v1.DraftContractResponse
+	(*AuditContractRequest)(nil),  // 6: periksa.ai.v1.AuditContractRequest
+	(*Finding)(nil),               // 7: periksa.ai.v1.Finding
+	(*AuditContractResponse)(nil), // 8: periksa.ai.v1.AuditContractResponse
+	(*RedactTextRequest)(nil),     // 9: periksa.ai.v1.RedactTextRequest
+	(*RedactTextResponse)(nil),    // 10: periksa.ai.v1.RedactTextResponse
+	nil,                           // 11: periksa.ai.v1.DraftContractRequest.JawabanEntry
 }
 var file_periksa_ai_v1_ai_proto_depIdxs = []int32{
-	0,  // 0: jejak.ai.v1.DraftContractRequest.jenis:type_name -> jejak.ai.v1.ContractType
-	11, // 1: jejak.ai.v1.DraftContractRequest.jawaban:type_name -> jejak.ai.v1.DraftContractRequest.JawabanEntry
-	3,  // 2: jejak.ai.v1.DraftContractRequest.clause_library:type_name -> jejak.ai.v1.Clause
-	2,  // 3: jejak.ai.v1.DraftContractRequest.legal_references:type_name -> jejak.ai.v1.LegalReference
-	3,  // 4: jejak.ai.v1.DraftContractResponse.clauses:type_name -> jejak.ai.v1.Clause
-	0,  // 5: jejak.ai.v1.AuditContractRequest.jenis:type_name -> jejak.ai.v1.ContractType
-	3,  // 6: jejak.ai.v1.AuditContractRequest.clauses:type_name -> jejak.ai.v1.Clause
-	2,  // 7: jejak.ai.v1.AuditContractRequest.legal_references:type_name -> jejak.ai.v1.LegalReference
-	1,  // 8: jejak.ai.v1.Finding.tingkat:type_name -> jejak.ai.v1.Severity
-	7,  // 9: jejak.ai.v1.AuditContractResponse.findings:type_name -> jejak.ai.v1.Finding
-	4,  // 10: jejak.ai.v1.AiEngine.DraftContract:input_type -> jejak.ai.v1.DraftContractRequest
-	6,  // 11: jejak.ai.v1.AiEngine.AuditContract:input_type -> jejak.ai.v1.AuditContractRequest
-	9,  // 12: jejak.ai.v1.AiEngine.RedactText:input_type -> jejak.ai.v1.RedactTextRequest
-	5,  // 13: jejak.ai.v1.AiEngine.DraftContract:output_type -> jejak.ai.v1.DraftContractResponse
-	8,  // 14: jejak.ai.v1.AiEngine.AuditContract:output_type -> jejak.ai.v1.AuditContractResponse
-	10, // 15: jejak.ai.v1.AiEngine.RedactText:output_type -> jejak.ai.v1.RedactTextResponse
+	0,  // 0: periksa.ai.v1.DraftContractRequest.jenis:type_name -> periksa.ai.v1.ContractType
+	11, // 1: periksa.ai.v1.DraftContractRequest.jawaban:type_name -> periksa.ai.v1.DraftContractRequest.JawabanEntry
+	3,  // 2: periksa.ai.v1.DraftContractRequest.clause_library:type_name -> periksa.ai.v1.Clause
+	2,  // 3: periksa.ai.v1.DraftContractRequest.legal_references:type_name -> periksa.ai.v1.LegalReference
+	3,  // 4: periksa.ai.v1.DraftContractResponse.clauses:type_name -> periksa.ai.v1.Clause
+	0,  // 5: periksa.ai.v1.AuditContractRequest.jenis:type_name -> periksa.ai.v1.ContractType
+	3,  // 6: periksa.ai.v1.AuditContractRequest.clauses:type_name -> periksa.ai.v1.Clause
+	2,  // 7: periksa.ai.v1.AuditContractRequest.legal_references:type_name -> periksa.ai.v1.LegalReference
+	1,  // 8: periksa.ai.v1.Finding.tingkat:type_name -> periksa.ai.v1.Severity
+	7,  // 9: periksa.ai.v1.AuditContractResponse.findings:type_name -> periksa.ai.v1.Finding
+	4,  // 10: periksa.ai.v1.AiEngine.DraftContract:input_type -> periksa.ai.v1.DraftContractRequest
+	6,  // 11: periksa.ai.v1.AiEngine.AuditContract:input_type -> periksa.ai.v1.AuditContractRequest
+	9,  // 12: periksa.ai.v1.AiEngine.RedactText:input_type -> periksa.ai.v1.RedactTextRequest
+	5,  // 13: periksa.ai.v1.AiEngine.DraftContract:output_type -> periksa.ai.v1.DraftContractResponse
+	8,  // 14: periksa.ai.v1.AiEngine.AuditContract:output_type -> periksa.ai.v1.AuditContractResponse
+	10, // 15: periksa.ai.v1.AiEngine.RedactText:output_type -> periksa.ai.v1.RedactTextResponse
 	13, // [13:16] is the sub-list for method output_type
 	10, // [10:13] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
