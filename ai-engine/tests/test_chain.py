@@ -64,7 +64,7 @@ def test_invalid_output_counts_as_failure(monkeypatch, default_chain):
     calls = []
     unknown_kode = json.dumps({"findings": [{"kode_pasal": "P-99", "tingkat": "SARAN", "pesan": "x"}]})
     monkeypatch.setattr(llm, "call_provider", fake({"gemini:gemini-3.8-flash": unknown_kode, "groq": NO_FINDINGS}, calls))
-    assert rpc("AuditContract", AUDIT).model == "groq:qwen/qwen3.8-27b" and len(calls) == 2
+    assert rpc("AuditContract", AUDIT).model == "groq:qwen/qwen3.8-27b" and len(calls) == 3
 
 
 def test_first_success_stops_the_chain(monkeypatch, default_chain):

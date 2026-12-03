@@ -113,6 +113,8 @@ async def complete(system: str, user: str, parse: Callable[[str], T], deadline: 
 
 def json_object(content: str) -> dict:
     """Ambil objek JSON dari jawaban model (toleran terhadap pagar ```json)."""
+    if not isinstance(content, str):
+        raise ValueError("tidak ada JSON")
     start, end = content.find("{"), content.rfind("}")
     if start < 0 or end < start:
         raise ValueError("tidak ada JSON")
