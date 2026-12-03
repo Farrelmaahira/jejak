@@ -932,7 +932,7 @@ func (s *Store) CancelContract(ctx context.Context, p usecase.CancelContractPara
 	}
 	pesan := fmt.Sprintf("Kontrak \"%s\" dibatalkan oleh desa.", lc.Judul)
 	for _, uid := range uniqueIDs(vendor, lc.CreatorID) {
-		if uid == p.Scope.UserID || (uid == vendor && lc.Status != domain.StatusInReview) {
+		if uid == p.Scope.UserID || (uid == vendor && uid != lc.CreatorID && lc.Status != domain.StatusInReview) {
 			continue
 		}
 		if err := notify(ctx, tx, uid, "kontrak_dibatalkan", pesan, contractLink(p.ContractID)); err != nil {
