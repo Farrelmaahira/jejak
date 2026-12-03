@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main, feat/web-integration, feat/frontend, feat/backend, feat/ai-engine]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: Frontend (Lint & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  backend:
+    name: Backend (Test & Build)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: jejak
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d jejak"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - name: Initialize test database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d jejak -v ON_ERROR_STOP=1 -f scripts/compat_datetime.sql
+          psql -h localhost -U postgres -d jejak -v ON_ERROR_STOP=1 -f scripts/JEJAK.sql
+          psql -h localhost -U postgres -d jejak -v ON_ERROR_STOP=1 -f scripts/seed_villages.sql
+          psql -h localhost -U postgres -d jejak -v ON_ERROR_STOP=1 -f scripts/seed_demo.sql
+      - name: Run tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/jejak?sslmode=disable
+        run: go test -count=1 ./...
+      - name: Build
+        run: go build ./...
+
+  ai-engine:
+    name: AI Engine (Pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: |
+            ai-engine/requirements.txt
+            ai-engine/requirements-dev.txt
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: pytest -q
