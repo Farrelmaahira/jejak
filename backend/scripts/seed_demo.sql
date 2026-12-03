@@ -28,13 +28,13 @@ SELECT 'Kabupaten Purbalingga', 'kabupaten', 'Jawa Tengah'
 WHERE NOT EXISTS (SELECT 1 FROM regions WHERE nama = 'Kabupaten Purbalingga');
 
 INSERT INTO users (nama, email, password_hash, status) VALUES
-  ('Tester JEJAK Multi-Peran', 'tester@jejak.id',  '$2a$10$bQ5ukg9P6bGG63LP/pGH6.FFcHV4ynYxI9LbKFBJnZyYprUxH9d6e', 'aktif'),
-  ('Hendra Wijaya',      'kades@jejak.id',        '$2a$10$bQ5ukg9P6bGG63LP/pGH6.FFcHV4ynYxI9LbKFBJnZyYprUxH9d6e', 'aktif'),
-  ('Rina Kartika',       'penyedia@jejak.id',     '$2a$10$bQ5ukg9P6bGG63LP/pGH6.FFcHV4ynYxI9LbKFBJnZyYprUxH9d6e', 'aktif'),
-  ('Asep Saepudin',      'bpd@jejak.id',          '$2a$10$bQ5ukg9P6bGG63LP/pGH6.FFcHV4ynYxI9LbKFBJnZyYprUxH9d6e', 'aktif'),
-  ('Dewi Lestari',       'inspektorat@jejak.id',  '$2a$10$bQ5ukg9P6bGG63LP/pGH6.FFcHV4ynYxI9LbKFBJnZyYprUxH9d6e', 'aktif'),
-  ('Siti Rahma',         'warga@jejak.id',        '$2a$10$bQ5ukg9P6bGG63LP/pGH6.FFcHV4ynYxI9LbKFBJnZyYprUxH9d6e', 'aktif'),
-  ('Budi Santoso Warga', 'budi.santoso@jejak.id',   '$2a$10$bQ5ukg9P6bGG63LP/pGH6.FFcHV4ynYxI9LbKFBJnZyYprUxH9d6e', 'aktif')
+  ('Tester JEJAK Multi-Peran', 'tester@jejak.id',  '$2a$10$bQ5ukg9P6bGG63LP.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  ('Hendra Wijaya',      'kades@jejak.id',        '$2a$10$bQ5ukg9P6bGG63LP.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  ('Rina Kartika',       'penyedia@jejak.id',     '$2a$10$bQ5ukg9P6bGG63LP.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  ('Asep Saepudin',      'bpd@jejak.id',          '$2a$10$bQ5ukg9P6bGG63LP.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  ('Dewi Lestari',       'inspektorat@jejak.id',  '$2a$10$bQ5ukg9P6bGG63LP.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  ('Siti Rahma',         'warga@jejak.id',        '$2a$10$bQ5ukg9P6bGG63LP.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  ('Budi Santoso Warga', 'budi.santoso@jejak.id',   '$2a$10$bQ5ukg9P6bGG63LP.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif')
 ON CONFLICT (email) DO NOTHING;
 
 -- Peran berbasis desa (kades, bpd, warga) di Desa Sukamaju.
