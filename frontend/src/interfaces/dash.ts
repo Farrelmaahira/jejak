@@ -1,4 +1,4 @@
-﻿import type { ActionKind } from '@/interfaces/db'
+import type { ActionKind } from '@/interfaces/db'
 import type { DContract } from '@/interfaces/db'
 import type { Session } from '@/interfaces/auth'
 import type { TerminListItem } from '@/interfaces/api'
@@ -17,7 +17,24 @@ export interface TerminLine { rows: TerminListItem[] }
 
 export type AuditFilter = 'semua' | 'kontrak' | 'laporan' | 'akun'
 
-export interface TabProps { c: DContract; session: Session; go: (tab: string) => void }
+export interface TabProps {
+  c: DContract
+  session: Session
+  /* switch tab; an old tab key (e.g. 'segel') opens its tab and scrolls to that section */
+  go: (tab: string) => void
+  /* the section asked for in the address, if any */
+  section: string | null
+  /* whether this role sees a section (old tab key) */
+  can: (section: string) => boolean
+}
+
+/* Progress and term sections share one GET /contracts/{id}/termin */
+export interface TerminSectionProps {
+  c: DContract
+  session: Session
+  server: boolean
+  reload: () => void
+}
 
 export interface DashCtx {
   session: Session

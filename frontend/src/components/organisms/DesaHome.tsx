@@ -28,7 +28,7 @@ export default function DesaHome() {
         <Panel title="Perlu tindakan" desc={todos.length ? `${todos.length} hal menunggu Anda` : undefined}>
           <TodoList items={todos} empty="Semua beres. Tidak ada yang menunggu Anda." />
         </Panel>
-        <Panel title="Aktivitas terakhir" action={<TextLink href="/dashboard/jejak-audit">Lihat semua</TextLink>}>
+        <Panel title="Aktivitas terakhir" action={<TextLink href="/dashboard/audit-segel">Lihat semua</TextLink>}>
           <ActivityFeed limit={7} />
         </Panel>
       </div>

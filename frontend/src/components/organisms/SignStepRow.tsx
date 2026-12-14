@@ -1,11 +1,11 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import Icon from '@/components/atoms/Icon'
 import FormAlert from '@/components/atoms/FormAlert'
 import SignaturePad from '@/components/molecules/SignaturePadLazy'
 import type { useContractSigning } from '@/hooks/use-contract-signing'
 import type { Session } from '@/interfaces/auth'
 import type { DContract } from '@/interfaces/db'
-import type { SignKey, SignStep } from '@/lib/dash/sign-steps'
+import type { SignStep } from '@/lib/dash/sign-steps'
 
 interface Props {
   step: SignStep
@@ -25,13 +25,13 @@ export default function SignStepRow({ step, index, c, session, sg }: Props) {
                   <small>{step.who}</small>
                   {step.done ? <p className="items-start rounded-[1.2rem] flex text-[1.4rem] gap-10 leading-[1.45] py-12 px-14 bg-green text-white [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0 [.d-sign_li_&]:text-green [.d-form>&]:w-full d-ok">{step.done}</p> : step.wait && <p className="text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">{step.wait}</p>}
                 </div>
-                {step.can && step.key === 'meterai' && <Btn onClick={() => sg.act(step.key as SignKey)}>{step.label}</Btn>}
-                {step.can && step.key !== 'meterai' && (
+                {step.can && !step.pad && <Btn onClick={() => sg.act(step.key)}>{step.label}</Btn>}
+                {step.can && step.pad && (
                   <section className="col-span-full grid gap-10 justify-items-start md:col-span-1 md:col-start-2">
                     <div className="w-full max-w-520">
                       <SignaturePad name={session.name} onChange={sg.setImage} />
                     </div>
-                    <Btn onClick={() => sg.act(step.key as SignKey)} disabled={!sg.image || !c.apiId || sg.signing}>
+                    <Btn onClick={() => sg.act(step.key)} disabled={!sg.image || !c.apiId || sg.signing}>
                       {sg.signing ? 'Menyimpan...' : step.label}
                     </Btn>
                     {!c.apiId && <p className="text-[1.35rem] leading-[1.5] text-dim">Kontrak ini hanya tersimpan di perangkat ini, belum di server JEJAK, jadi tanda tangan elektronik belum bisa dibubuhkan.</p>}

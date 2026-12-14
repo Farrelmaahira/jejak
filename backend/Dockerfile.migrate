@@ -1,0 +1,15 @@
+FROM golang:1.26-alpine AS builder
+
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -o /migrate ./cmd/migrate
+
+FROM alpine:3.20
+WORKDIR /app
+COPY --from=builder /migrate /app/migrate
+COPY scripts/JEJAK.sql /app/JEJAK.sql
+COPY scripts/seed_villages.sql /app/seed_villages.sql
+COPY scripts/seed_demo.sql /app/seed_demo.sql
+ENTRYPOINT ["/app/migrate", "-file", "/app/JEJAK.sql"]

@@ -1,6 +1,6 @@
 # JEJAK - Backend Service
 
-Layanan API Core & Business Logic untuk **JEJAK**.
+Layanan API Core & Business Logic untuk **JEJAK** (Platform Elektronik Rekam Integritas Kontrak Sistem Akuntabel).
 
 ## 🛠️ Tech Stack
 - **Bahasa:** Go 1.23

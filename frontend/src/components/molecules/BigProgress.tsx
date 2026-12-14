@@ -1,12 +1,12 @@
-﻿import type { ReactNode } from 'react'
-import Bar from '@/components/atoms/Bar'
+﻿import type { ReactNode } from "react";
+import Bar from "@/components/atoms/Bar";
 
 interface Props {
-  label: string
-  value: ReactNode
+  label: string;
+  value: ReactNode;
   /* 0 to 100 */
-  percent: number
-  tone?: 'blue' | 'red'
+  percent: number;
+  tone?: "blue" | "red";
 }
 
 /* A label with a big number and a bar under it */
@@ -19,5 +19,5 @@ export default function BigProgress({ label, value, percent, tone }: Props) {
       </div>
       <Bar value={percent} tone={tone} />
     </div>
-  )
+  );
 }

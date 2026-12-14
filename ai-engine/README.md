@@ -1,6 +1,6 @@
 # JEJAK - AI Engine Service
 
-Layanan AI & LLM untuk **JEJAK**.
+Layanan AI & LLM untuk **JEJAK** (Platform Elektronik Rekam Integritas Kontrak Sistem Akuntabel).
 
 ## 🛠️ Tech Stack
 - **Framework REST:** FastAPI, Uvicorn, Pydantic v2

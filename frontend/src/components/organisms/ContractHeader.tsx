@@ -1,9 +1,10 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import Badge from '@/components/atoms/Badge'
 import Btn from '@/components/atoms/Btn'
 import Icon from '@/components/atoms/Icon'
 import StatusBadge from '@/components/atoms/StatusBadge'
 import CancelContractButton from '@/components/organisms/CancelContractButton'
+import { tabOf } from '@/data/dash-tabs'
 import { templates } from '@/data/drafting'
 import type { Session } from '@/interfaces/auth'
 import type { DContract } from '@/interfaces/db'
@@ -53,7 +54,7 @@ export default function ContractHeader({ c, session, tab, go }: Props) {
         </div>
         <div className="items-center flex flex-wrap gap-10">
           {isPublic(c) && <Btn variant="ghost" icon="globe" to={`/lacak?q=${c.code}`}>Lihat di portal</Btn>}
-          {step && step.who === role && tab !== step.tab && <Btn icon="arrow" onClick={() => go(step.tab)}>{step.text}</Btn>}
+          {step && step.who === role && tab !== tabOf(step.tab) && <Btn icon="arrow" onClick={() => go(step.tab)}>{step.text}</Btn>}
           <CancelContractButton c={c} session={session} />
         </div>
       </header>
