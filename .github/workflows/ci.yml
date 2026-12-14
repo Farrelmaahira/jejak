@@ -5,6 +5,7 @@ on:
     branches: [main, feat/web-integration, feat/frontend, feat/backend, feat/ai-engine]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   frontend:
@@ -81,3 +82,42 @@ jobs:
             ai-engine/requirements-dev.txt
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: pytest -q
+
+  # CD: hanya push ke main setelah tes lolos. Login Azure via OIDC (federated identity dari infra/azure/provision.sh),
+  # jadi repo tidak butuh secret. Nilai di bawah bukan rahasia; isi dari output provision.sh.
+  deploy:
+    name: Deploy ${{ matrix.app }} (Azure Container Apps)
+    needs: [backend, ai-engine]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    concurrency: deploy-${{ matrix.app }}
+    strategy:
+      matrix:
+        include:
+          - { app: jejak-ai, context: ai-engine, image: jejak-ai-engine }
+          - { app: jejak-api, context: backend, image: jejak-backend }
+    env:
+      AZURE_CLIENT_ID: 30b715de-8249-4379-8fdf-e2dc2f1bfa02
+      AZURE_TENANT_ID: 725cdfa0-dcc4-40aa-9eca-ed1fc2a767f2
+      AZURE_SUBSCRIPTION_ID: 1eb7829a-70c8-40ae-b18e-eb2c63da8fc9
+      RESOURCE_GROUP: rg-jejak
+      ACR_NAME: jejakacr37ff2c
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Build & push image
+        run: |
+          az acr login -n "$ACR_NAME"
+          IMG="$ACR_NAME.azurecr.io/${{ matrix.image }}:${{ github.sha }}"
+          docker build -t "$IMG" ${{ matrix.context }}
+          docker push "$IMG"
+          echo "IMG=$IMG" >> "$GITHUB_ENV"
+      - name: Deploy revision
+        run: az containerapp update -n ${{ matrix.app }} -g "$RESOURCE_GROUP" --image "$IMG" -o none
