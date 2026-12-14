@@ -1,4 +1,3 @@
-﻿import Btn from '@/components/atoms/Btn'
 import Hint from '@/components/atoms/Hint'
 import StepTitle from '@/components/atoms/StepTitle'
 import LetterPreview from '@/components/organisms/LetterPreviewLazy'
@@ -25,7 +24,7 @@ export default function BuatKontrakSurat({ template, answers, clauses, villageId
     <section className="grid gap-16 pt-30" aria-labelledby="pratinjau-surat">
       <div>
         <StepTitle id="pratinjau-surat">Pratinjau surat</StepTitle>
-        <Hint>Tanda tangan dan e-meterai boleh dibubuhkan sekarang atau nanti setelah disetujui. Kalau isi draf diubah lagi, keduanya dihapus dan perlu dibubuhkan ulang.</Hint>
+        <Hint>Tanda tangan Kepala Desa langsung membubuhkan e-meterai Rp10.000. Boleh sekarang atau nanti setelah disetujui. Kalau isi draf diubah lagi, keduanya dihapus dan perlu dibubuhkan ulang.</Hint>
       </div>
       <LetterPreview
         title={titleFor(template, answers.work)}
@@ -37,13 +36,8 @@ export default function BuatKontrakSurat({ template, answers, clauses, villageId
         signatures={{ desa: letter.signature ?? undefined, meterai: letter.meterai ?? undefined }}
       />
       <div className="grid gap-12 max-w-780">
-        <strong className="text-[1.6rem] font-[500]">Tanda tangan Kepala Desa</strong>
+        <strong className="text-[1.6rem] font-[500]">Tanda tangan Kepala Desa + e-meterai</strong>
         <SignaturePad name={signerName} initial={letter.signature?.image} onChange={letter.draw} />
-        <div>
-          <Btn icon="check" disabled={!letter.signature || Boolean(letter.meterai)} onClick={letter.stamp}>
-            {letter.meterai ? 'E-meterai sudah dibubuhkan' : 'Bubuhkan e-meterai Rp10.000'}
-          </Btn>
-        </div>
       </div>
     </section>
   )

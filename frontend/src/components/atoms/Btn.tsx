@@ -57,7 +57,14 @@ export default function Btn({
       </Link>
     );
   return (
-    <button id={id} aria-label={label} className={cls} type={type} onClick={onClick} disabled={disabled}>
+    <button
+      id={id}
+      aria-label={label}
+      className={cls}
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+    >
       {inner}
     </button>
   );

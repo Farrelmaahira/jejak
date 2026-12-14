@@ -11,7 +11,7 @@ import Badge from '@/components/atoms/Badge'
 import Locked from '@/components/atoms/Locked'
 import SourceBadge from '@/components/atoms/SourceBadge'
 
-export default function AuditAiTab({ c, session }: TabProps) {
+export default function AuditAiSection({ c, session }: TabProps) {
   const canApply = session.role.role === 'perangkat_desa' && isEditable(c)
   return (
     <div className="items-stretch grid gap-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">

@@ -1,33 +1,19 @@
-﻿import type { ReactNode } from "react";
-import type { TabProps } from "@/interfaces/dash";
-import RingkasanTab from "@/components/organisms/RingkasanTab";
-import DrafVersiTab from "@/components/organisms/DrafVersiTab";
-import AuditAiTab from "@/components/organisms/AuditAiTab";
-import PeninjauanTab from "@/components/organisms/PeninjauanTab";
-import TandaTanganTab from "@/components/organisms/TandaTanganTab";
-import SegelTab from "@/components/organisms/SegelTab";
-import PublikasiTab from "@/components/organisms/PublikasiTab";
-import SpkTab from "@/components/organisms/SpkTab";
-import TerminTab from "@/components/organisms/TerminTab";
-import ProgresTab from "@/components/organisms/ProgresTab";
-import LaporanTab from "@/components/organisms/LaporanTab";
-import RiwayatTab from "@/components/organisms/RiwayatTab";
+import type { ReactNode } from 'react'
+import type { TabProps } from '@/interfaces/dash'
+import RingkasanTab from '@/components/organisms/RingkasanTab'
+import DokumenTab from '@/components/organisms/DokumenTab'
+import ProgresTerminTab from '@/components/organisms/ProgresTerminTab'
+import LaporanTab from '@/components/organisms/LaporanTab'
 
-export const allTabs: {
-  key: string;
-  label: string;
-  C: (p: TabProps) => ReactNode;
-}[] = [
-  { key: "ringkasan", label: "Ringkasan", C: RingkasanTab },
-  { key: "draf", label: "Draf & Versi", C: DrafVersiTab },
-  { key: "audit", label: "Audit AI", C: AuditAiTab },
-  { key: "peninjauan", label: "Peninjauan", C: PeninjauanTab },
-  { key: "tanda-tangan", label: "Tanda Tangan", C: TandaTanganTab },
-  { key: "segel", label: "Segel", C: SegelTab },
-  { key: "publikasi", label: "Publikasi", C: PublikasiTab },
-  { key: "spk", label: "SPK", C: SpkTab },
-  { key: "termin", label: "Termin", C: TerminTab },
-  { key: "progres", label: "Progres", C: ProgresTab },
-  { key: "laporan", label: "Laporan Warga", C: LaporanTab },
-  { key: "riwayat", label: "Riwayat", C: RiwayatTab },
-];
+/* The four tabs of a contract and the sections (old tab keys) each one holds */
+export const allTabs: { key: string; label: string; sections: string[]; C: (p: TabProps) => ReactNode }[] = [
+  { key: 'ringkasan', label: 'Ringkasan', sections: ['ringkasan', 'publikasi', 'segel', 'riwayat'], C: RingkasanTab },
+  { key: 'dokumen', label: 'Dokumen & Tanda Tangan', sections: ['draf', 'audit', 'peninjauan', 'tanda-tangan', 'spk'], C: DokumenTab },
+  { key: 'progres', label: 'Progres & Termin', sections: ['progres', 'termin'], C: ProgresTerminTab },
+  { key: 'laporan', label: 'Laporan Warga', sections: ['laporan'], C: LaporanTab },
+]
+
+/* old key -> tab, so links like ?tab=segel or nextStep().tab still land in the right place */
+export const tabAliases: Record<string, string> = Object.fromEntries(allTabs.flatMap((t) => t.sections.map((s) => [s, t.key])))
+
+export const tabOf = (key: string) => tabAliases[key] ?? key

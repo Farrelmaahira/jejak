@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import type { Meterai, Signature } from '@/interfaces/db'
 import { nowIso } from '@/lib/dates/now-iso'
 import { newMeteraiSerial } from '@/lib/db/new-meterai-serial'
@@ -9,10 +9,10 @@ export function useLetterSigning(signer: string) {
   const [signature, setSignature] = useState<Signature | null>(null)
   const [meterai, setMeterai] = useState<Meterai | null>(null)
 
-  // Clearing the signature also clears the meterai: a stamp on an unsigned letter means nothing.
+  // The head's signature carries the e-meterai with it (one step); clearing it clears the stamp too.
   const draw = (image: string | null) => {
     setSignature(image ? { by: signer, at: nowIso(), image } : null)
-    if (!image) setMeterai(null)
+    setMeterai((m) => (image ? (m ?? { serial: newMeteraiSerial(), at: nowIso() }) : null))
   }
 
   return {
@@ -20,7 +20,6 @@ export function useLetterSigning(signer: string) {
     signature,
     meterai,
     draw,
-    stamp: () => setMeterai({ serial: newMeteraiSerial(), at: nowIso() }),
     stampDate: () => setDate(nowIso()),
     signatures: signature ? { desa: signature, ...(meterai ? { meterai } : {}) } : undefined,
   }
