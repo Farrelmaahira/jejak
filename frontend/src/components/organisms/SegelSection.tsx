@@ -15,7 +15,7 @@ import Locked from '@/components/atoms/Locked'
 import Badge from '@/components/atoms/Badge'
 import { fmtDateTime } from '@/lib/dates/fmt-date-time'
 
-export default function SegelTab({ c, session }: TabProps) {
+export default function SegelSection({ c, session }: TabProps) {
   const [current, setCurrent] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const last = c.seals[c.seals.length - 1]

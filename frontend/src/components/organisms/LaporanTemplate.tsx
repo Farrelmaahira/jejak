@@ -1,5 +1,6 @@
-﻿"use client";
+"use client";
 
+import Btn from "@/components/atoms/Btn";
 import Chips from "@/components/molecules/Chips";
 import NotAllowed from "@/components/molecules/NotAllowed";
 import PageHead from "@/components/molecules/PageHead";
@@ -18,7 +19,12 @@ export default function LaporanTemplate() {
 
   return (
     <>
-      <PageHead label="Laporan warga" title={head.title} desc={head.desc} />
+      <PageHead
+        label="Laporan warga"
+        title={head.title}
+        desc={head.desc}
+        actions={role === "inspektorat" && <Btn variant="ghost" icon="doc" to="/dashboard/lhp">Uji petik & LHP</Btn>}
+      />
       <div className="items-center flex flex-wrap gap-12 justify-between">
         <Chips
           items={[

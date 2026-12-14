@@ -1,11 +1,6 @@
-﻿import type { Metadata } from 'next'
-import JejakAuditTemplate from "@/components/organisms/JejakAuditTemplate";
+import { redirect } from 'next/navigation'
 
-export const metadata: Metadata = { title: 'Jejak audit' }
-
-// The dashboard renders after a browser-side session check, so there is no static shell to validate.
-export const instant = false
-
+// Merged into "Audit & Segel"; kept so old links and bookmarks still land
 export default function JejakAuditPage() {
-  return <JejakAuditTemplate />;
+  redirect('/dashboard/audit-segel')
 }

@@ -11,7 +11,7 @@ import PublishEditor from "@/components/organisms/PublishEditor";
 import { usePublication } from "@/hooks/use-publication";
 import type { TabProps } from "@/interfaces/dash";
 
-export default function PublikasiTab({ c, session }: TabProps) {
+export default function PublikasiSection({ c, session }: TabProps) {
   const pub = usePublication(c, session);
   const isDesa = session.role.role === "perangkat_desa";
   const sealed = c.seals.length > 0;

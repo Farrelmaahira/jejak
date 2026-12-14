@@ -71,7 +71,8 @@ export const buatKontrakSteps = [
   "Pratinjau & simpan",
 ];
 
-export const tabsFor: Record<RoleKey, string[] | null> = {
+/* Sections (the old tab keys) each role sees on a contract; null = all */
+export const sectionsFor: Record<RoleKey, string[] | null> = {
   perangkat_desa: null,
   pihak_kedua: [
     "ringkasan",

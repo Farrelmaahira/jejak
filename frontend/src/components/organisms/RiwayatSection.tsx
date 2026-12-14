@@ -5,7 +5,7 @@ import { fmtDateTime } from '@/lib/dates/fmt-date-time'
 import Activity from '@/components/molecules/Activity'
 import ActivityFeed from '@/components/molecules/ActivityFeed'
 
-export default function RiwayatTab({ c }: TabProps) {
+export default function RiwayatSection({ c }: TabProps) {
   return (
     <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
       <Panel title="Perubahan status">

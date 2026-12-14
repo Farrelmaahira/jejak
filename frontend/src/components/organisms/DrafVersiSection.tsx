@@ -12,7 +12,7 @@ import type { TabProps } from "@/interfaces/dash";
 import { isEditable } from "@/lib/db/is-editable";
 import { openCritical } from "@/lib/db/open-critical";
 
-export default function DrafVersiTab({ c, session, go }: TabProps) {
+export default function DrafVersiSection({ c, session, go }: TabProps) {
   const server = useServerAudit(c.apiId, canReadAudit(session.role.role));
   const editor = useDraftEditor(c, session, () => c.apiId && server.clear());
   const isDesa = session.role.role === "perangkat_desa";

@@ -1,6 +1,7 @@
-﻿import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { allTabs } from '@/data/dash-tabs'
-import { tabsFor } from '@/data/dash'
+import { useEffect } from 'react'
+import { allTabs, tabAliases } from '@/data/dash-tabs'
+import { sectionsFor } from '@/data/dash'
+import { useQueryTab } from '@/hooks/use-query-tab'
 import type { Session } from '@/interfaces/auth'
 import type { DContract } from '@/interfaces/db'
 import { tabItems } from '@/lib/dash/tab-items'
@@ -11,19 +12,23 @@ import { isClosed } from '@/lib/db/is-closed'
 /* The tabs a role sees on a contract, the one picked in the address (?tab=), and a way to switch. */
 export function useContractTabs(c: DContract, session: Session) {
   const d = db.use()
-  const params = useSearchParams()
-  const router = useRouter()
-  const pathname = usePathname()
-  const allow = tabsFor[session.role.role]
-  const tabs = allTabs.filter((t) => !allow || allow.includes(t.key))
-  const wanted = params.get('tab')
-  const tab = tabs.some((t) => t.key === wanted) ? wanted! : 'ringkasan'
+  const allow = sectionsFor[session.role.role]
+  const can = (s: string) => !allow || allow.includes(s)
+  const tabs = allTabs.filter((t) => t.sections.some(can))
+  const { tab, section, go } = useQueryTab(tabs.map((t) => t.key), tabAliases)
   const openReports = allReports(d).filter((r) => r.contractCode === c.code && !isClosed(r)).length
+
+  // ?tab=<old key> opens the tab that holds it, then scrolls to that section
+  useEffect(() => {
+    if (section) document.getElementById(`sec-${section}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [tab, section])
 
   return {
     tab,
-    items: tabItems(tabs, c, openReports),
+    section,
+    can,
+    go,
+    items: tabItems(tabs, c, openReports, can),
     Active: tabs.find((t) => t.key === tab)!.C,
-    go: (k: string) => router.replace(k === 'ringkasan' ? pathname : `${pathname}?tab=${k}`, { scroll: false }),
   }
 }
