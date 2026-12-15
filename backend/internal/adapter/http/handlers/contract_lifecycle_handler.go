@@ -121,6 +121,7 @@ func HandleReviseContract(d *Deps) http.HandlerFunc {
 			return
 		}
 
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusOK, version)
 	}
 }
@@ -210,6 +211,7 @@ func HandleSubmitContractReview(d *Deps) http.HandlerFunc {
 			return
 		}
 
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusCreated, review)
 	}
 }
@@ -328,6 +330,8 @@ func HandleSignContract(d *Deps) http.HandlerFunc {
 			resp.Message = "tanda tangan berhasil dicatat, menunggu tanda tangan pihak lawan"
 		}
 
+		// status (ditinjau → ditandatangani) dan jumlah kontrak tersegel berubah
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusCreated, resp)
 	}
 }

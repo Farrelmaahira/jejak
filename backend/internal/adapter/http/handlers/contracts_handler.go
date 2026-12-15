@@ -380,6 +380,7 @@ func HandleCreateContractWizard(d *Deps) http.HandlerFunc {
 			return
 		}
 
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusCreated, detail)
 	}
 }
