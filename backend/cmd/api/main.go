@@ -264,14 +264,14 @@ func main() {
 		})
 	}
 
-	// WriteTimeout > preview terburuk (DraftContract 13 dtk + AuditContract 13 dtk + REST 13 dtk).
-	// Proxy di depan (Nginx proxy_read_timeout / Azure 230 dtk) harus lebih panjang dari ini.
+	// WriteTimeout > preview terburuk (DraftContract 25 dtk + AuditContract 25 dtk + REST /v1/audit 25 dtk = 75 dtk).
+	// Proxy di depan (Nginx proxy_read_timeout / Azure Container Apps ingress 240 dtk) harus lebih panjang dari ini.
 	srv := &http.Server{
 		Addr:              ":" + port,
 		Handler:           corsMiddleware(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
-		WriteTimeout:      60 * time.Second,
+		WriteTimeout:      90 * time.Second,
 		IdleTimeout:       120 * time.Second,
 	}
 

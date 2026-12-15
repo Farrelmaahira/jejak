@@ -124,7 +124,7 @@ func transportMsg(msg string) bool {
 
 // grpcUnreachable: gRPC gagal di lapis transport (ai-engine tak terjangkau, atau ingress tidak melayani gRPC).
 // Jawaban ai-engine sendiri ("penuh", DEADLINE_EXCEEDED) tidak dicoba ulang lewat REST: engine-nya sama,
-// jadi hanya menambah ~13 dtk tunggu untuk hasil yang sama-sama gagal.
+// jadi hanya menambah ~25 dtk tunggu untuk hasil yang sama-sama gagal.
 func grpcUnreachable(err error) bool {
 	st := status.Convert(err)
 	switch st.Code() {
