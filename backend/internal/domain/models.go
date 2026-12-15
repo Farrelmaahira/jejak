@@ -126,6 +126,9 @@ type ContractDraftPreview struct {
 	Findings           []AuditFinding `json:"findings"`
 	Clauses            []Clause       `json:"clauses"`
 	DraftModel         string         `json:"model"` // model DraftContract
+	// AuditTersedia=false: draf jadi tetapi audit AI gagal; skor/temuan kosong, jalankan audit ulang nanti.
+	AuditTersedia bool   `json:"auditTersedia"`
+	AuditPesan    string `json:"auditPesan,omitempty"`
 }
 
 // AuditFinding adalah satu temuan audit klausul (tabel ai_audit_findings).

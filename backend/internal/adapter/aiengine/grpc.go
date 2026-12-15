@@ -22,8 +22,8 @@ import (
 	"jejak-backend/internal/usecase"
 )
 
-// Client memanggil ai-engine lewat gRPC (jejak.ai.v1.AiEngine). Bila rest diisi, audit yang gagal
-// lewat gRPC dicoba lagi lewat REST /v1/audit sebelum usecase jatuh ke rule engine.
+// Client memanggil ai-engine lewat gRPC (jejak.ai.v1.AiEngine). Bila rest diisi, audit dicoba lagi lewat
+// REST /v1/audit hanya saat transport gRPC gagal (ai-engine tak terjangkau), bukan saat ai-engine menjawab penuh/timeout.
 type Client struct {
 	conn   *grpc.ClientConn
 	rpc    aiv1.AiEngineClient
@@ -106,12 +106,34 @@ func wrapErr(op string, err error) error {
 // shortcut: deteksi galat transport berbasis teks; ganti bila ai-engine mengirim detail error terstruktur.
 func clientMessage(st *status.Status) string {
 	msg := strings.TrimSpace(st.Message())
-	low := strings.ToLower(msg)
-	if st.Code() != codes.Unavailable || msg == "" || strings.Contains(low, "dial") || strings.Contains(low, "transport") ||
-		strings.Contains(low, "connection") || strings.Contains(low, "name resolver") {
+	if st.Code() != codes.Unavailable || msg == "" || transportMsg(msg) {
 		return usecase.DefaultAIUnavailableMessage
 	}
 	return msg
+}
+
+func transportMsg(msg string) bool {
+	low := strings.ToLower(msg)
+	for _, k := range []string{"dial", "transport", "connection", "name resolver", "http status"} {
+		if strings.Contains(low, k) {
+			return true
+		}
+	}
+	return false
+}
+
+// grpcUnreachable: gRPC gagal di lapis transport (ai-engine tak terjangkau, atau ingress tidak melayani gRPC).
+// Jawaban ai-engine sendiri ("penuh", DEADLINE_EXCEEDED) tidak dicoba ulang lewat REST: engine-nya sama,
+// jadi hanya menambah ~13 dtk tunggu untuk hasil yang sama-sama gagal.
+func grpcUnreachable(err error) bool {
+	st := status.Convert(err)
+	switch st.Code() {
+	case codes.Unimplemented:
+		return true
+	case codes.Unavailable:
+		return transportMsg(st.Message())
+	}
+	return false
 }
 
 func (c *Client) AuditClauses(ctx context.Context, in usecase.AuditInput) (domain.AuditResult, error) {
@@ -124,12 +146,11 @@ func (c *Client) AuditClauses(ctx context.Context, in usecase.AuditInput) (domai
 		LegalReferences:    toProtoRefs(in.LegalReferences),
 	})
 	if err != nil {
-		err = wrapErr("AuditContract", err)
-		if c.rest != nil {
-			slog.Warn("audit gRPC gagal, mencoba REST", "err", err)
+		if c.rest != nil && grpcUnreachable(err) {
+			slog.Warn("audit gRPC tak terjangkau, mencoba REST", "err", err)
 			return c.rest.AuditClauses(ctx, in) // REST mencatat transport=rest sendiri
 		}
-		return domain.AuditResult{}, err
+		return domain.AuditResult{}, wrapErr("AuditContract", err)
 	}
 	slog.Info("ai", "transport", "grpc", "op", "AuditContract")
 	findings := make([]domain.AuditFinding, 0, len(resp.GetFindings()))

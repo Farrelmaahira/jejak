@@ -247,10 +247,19 @@ func LegalRefIDs(refs []domain.LegalReference) map[int64]bool {
 // TemplateOrRule: bila clause_library jenis ini belum di-seed, pasal baku rule engine menjadi template (semua wajib),
 // sehingga draf AI, audit, dan editor manual memakai kode pasal yang sama.
 func TemplateOrRule(t domain.ContractTemplate, p CreateContractDraftParams) domain.ContractTemplate {
+	return templateOr(t, RuleDraftClauses(p))
+}
+
+// TemplateWithPlaceholders seperti TemplateOrRule, tetapi pasal baku membawa token isian (untuk GET /contracts/options).
+func TemplateWithPlaceholders(t domain.ContractTemplate) domain.ContractTemplate {
+	return templateOr(t, RulePlaceholderClauses())
+}
+
+func templateOr(t domain.ContractTemplate, rule []domain.Clause) domain.ContractTemplate {
 	if len(t.Clauses) > 0 {
 		return t
 	}
-	for _, c := range RuleDraftClauses(p) {
+	for _, c := range rule {
 		t.Clauses = append(t.Clauses, domain.LibraryClause{Clause: c, Wajib: true})
 	}
 	return t

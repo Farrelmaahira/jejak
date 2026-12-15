@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -127,7 +128,8 @@ func HandleGetContractOptions(d *Deps) http.HandlerFunc {
 		res.LegalReferences = opts.LegalReferences
 		res.Clauses = []domain.LibraryClause{}
 		if jenis := domain.ContractJenis(strings.ToLower(strings.TrimSpace(r.URL.Query().Get("jenis")))); jenis.Valid() {
-			res.Clauses = usecase.TemplateOrRule(opts.Template(jenis), usecase.CreateContractDraftParams{Judul: "(isi sesuai pekerjaan)", Tenggat: time.Now().AddDate(0, 3, 0)}).Clauses
+			// token {{...}} diisi server saat POST /contracts dari jawaban wizard, jadi pasal bisa dikirim balik apa adanya
+			res.Clauses = usecase.TemplateWithPlaceholders(opts.Template(jenis)).Clauses
 		}
 
 		WriteJSON(w, http.StatusOK, res)
@@ -229,10 +231,16 @@ func HandleWizardPreview(d *Deps) http.HandlerFunc {
 			draftText = usecase.ComposeContractText(params, clauses)
 		}
 
+		// Draf yang sudah jadi tidak dibuang hanya karena audit gagal: kembalikan dengan auditTersedia=false.
+		auditOK, auditMsg := true, ""
 		audit, err := usecase.AuditClauses(r.Context(), d.AIEngine, d.Cache, auditInput(jenis, clauses, tpl, opts))
 		if err != nil {
-			WriteAIError(w, err)
-			return
+			slog.Warn("audit AI gagal saat pratinjau, draf tetap dikembalikan", "err", err)
+			auditOK, auditMsg = false, "Audit AI belum tersedia. Draf tetap bisa disunting; jalankan audit ulang nanti."
+			if errors.Is(err, usecase.ErrAIUnavailable) {
+				auditMsg = usecase.AIUnavailableMessage(err)
+			}
+			audit = domain.AuditResult{Findings: []domain.AuditFinding{}}
 		}
 
 		WriteJSON(w, http.StatusOK, domain.ContractDraftPreview{
@@ -249,6 +257,8 @@ func HandleWizardPreview(d *Deps) http.HandlerFunc {
 			Findings:           audit.Findings,
 			Clauses:            clauses,
 			DraftModel:         draftModel,
+			AuditTersedia:      auditOK,
+			AuditPesan:         auditMsg,
 		})
 	}
 }
@@ -326,11 +336,12 @@ func HandleCreateContractWizard(d *Deps) http.HandlerFunc {
 		tpl := usecase.TemplateOrRule(opts.Template(jenis), params)
 
 		// Pasal dari editor/wizard (jalur manual boleh kosong = mulai dari template kosong).
+		// Token isian dari GET /contracts/options diganti jawaban wizard sebelum disimpan.
 		var clauses []domain.Clause
-		draftText := strings.TrimSpace(req.DrafTeksOverride)
+		draftText := usecase.FillPlaceholderText(strings.TrimSpace(req.DrafTeksOverride), params)
 		switch {
 		case len(req.Clauses) > 0 || sumber == "manual":
-			if clauses, err = usecase.NormalizeClauses(req.Clauses, usecase.LegalRefIDs(opts.LegalReferences)); err != nil {
+			if clauses, err = usecase.NormalizeClauses(usecase.FillPlaceholders(req.Clauses, params), usecase.LegalRefIDs(opts.LegalReferences)); err != nil {
 				writeInvalid(w, err)
 				return
 			}

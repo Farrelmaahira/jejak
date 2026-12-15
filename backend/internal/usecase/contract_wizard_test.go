@@ -114,3 +114,37 @@ Pasal 7: Penyelesaian Perselisihan melalui musyawarah mufakat.
 }
 
 
+
+// Pasal dari GET /contracts/options membawa token; POST /contracts mengisinya dari jawaban wizard (temuan QA PRK-2026-046).
+func TestFillPlaceholders(t *testing.T) {
+	tpl := usecase.RulePlaceholderClauses()
+	all := ""
+	for _, c := range tpl {
+		all += c.Isi
+	}
+	for _, tok := range []string{usecase.TokenLingkup, usecase.TokenNilai, usecase.TokenTenggat, usecase.TokenSkema} {
+		if !strings.Contains(all, tok) {
+			t.Fatalf("pasal template harus membawa token %s", tok)
+		}
+	}
+
+	p := usecase.CreateContractDraftParams{
+		Judul: "Rehab Posyandu", Nilai: 2_000_000, Tenggat: time.Date(2027, 2, 27, 0, 0, 0, 0, time.UTC), SkemaPembayaran: "termin",
+		JawabanForm: map[string]any{"lingkup_pekerjaan": "Pengecatan dan atap"},
+	}
+	filled := ""
+	for _, c := range usecase.FillPlaceholders(tpl, p) {
+		filled += c.Isi
+	}
+	for _, want := range []string{"Pengecatan dan atap", "Rp 2.000.000", "27 February 2027", "secara: termin."} {
+		if !strings.Contains(filled, want) {
+			t.Fatalf("isi terisi harus memuat %q:\n%s", want, filled)
+		}
+	}
+	if strings.Contains(filled, "{{") || strings.Contains(filled, "Rp 0") {
+		t.Fatalf("tidak boleh tersisa token atau Rp 0:\n%s", filled)
+	}
+	if got := usecase.FillPlaceholderText("nilai "+usecase.TokenNilai, usecase.CreateContractDraftParams{}); got != "nilai "+usecase.TokenNilai {
+		t.Fatalf("nilai kosong harus membiarkan token, dapat %q", got)
+	}
+}

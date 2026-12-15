@@ -170,6 +170,32 @@ func TestPreviewReturns503WhenAIUnavailable(t *testing.T) {
 	}
 }
 
+// Temuan QA: draf AI berhasil tetapi audit Unavailable → dulu seluruh pratinjau 503 dan draf dibuang.
+func TestPreviewKeepsDraftWhenOnlyAuditFails(t *testing.T) {
+	c := newTC(t, domain.StatusDraft)
+	c.ai.auditDown = true
+	w := c.do("POST", "/api/v1/contracts/wizard/preview", 1, domain.RoleKades, 1, previewBody)
+	if w.Code != http.StatusOK {
+		t.Fatalf("mau 200 dengan draf, dapat %d: %s", w.Code, w.Body.String())
+	}
+	var res domain.ContractDraftPreview
+	_ = json.Unmarshal(w.Body.Bytes(), &res)
+	if res.AuditTersedia || res.AuditPesan != "Layanan AI sedang penuh." || len(res.Clauses) != 2 || res.TeksDraf == "" || res.Findings == nil {
+		t.Fatalf("draf harus utuh dengan penanda audit belum tersedia: %+v", res)
+	}
+	if !strings.Contains(w.Body.String(), `"findings":[]`) {
+		t.Fatalf("findings harus array kosong, bukan null: %s", w.Body.String())
+	}
+
+	c.ai.auditDown = false
+	w = c.do("POST", "/api/v1/contracts/wizard/preview", 1, domain.RoleKades, 1, previewBody)
+	var ok domain.ContractDraftPreview
+	_ = json.Unmarshal(w.Body.Bytes(), &ok)
+	if !ok.AuditTersedia || ok.AuditPesan != "" {
+		t.Fatalf("audit berhasil harus auditTersedia=true tanpa pesan: auditTersedia=%v auditPesan=%q", ok.AuditTersedia, ok.AuditPesan)
+	}
+}
+
 func TestCreateManualWorksWithoutAI(t *testing.T) {
 	c := newTC(t, domain.StatusDraft)
 	c.ai.down = true
@@ -194,6 +220,29 @@ func TestCreateManualWorksWithoutAI(t *testing.T) {
 	body.Clauses[0].LegalReferenceID, body.Sumber = 12, "robot"
 	if w := c.do("POST", "/api/v1/contracts", 1, domain.RoleKades, 1, body); w.Code != http.StatusBadRequest {
 		t.Fatalf("sumber tidak valid harus 400, dapat %d", w.Code)
+	}
+}
+
+// Temuan QA PRK-2026-046: pasal dari GET /contracts/options dikirim apa adanya → isi kontrak harus memakai jawaban wizard.
+func TestCreateFillsTemplatePlaceholders(t *testing.T) {
+	c := newTC(t, domain.StatusDraft)
+	body := handlers.CreateContractPayload{CounterpartyID: 10, Jenis: "pengadaan", Judul: "Rehab Posyandu", Nilai: 2e6, Tenggat: "2027-02-27",
+		SkemaPembayaran: "termin", Sumber: "manual", Clauses: usecase.RulePlaceholderClauses()}
+	if w := c.do("POST", "/api/v1/contracts", 1, domain.RoleKades, 1, body); w.Code != http.StatusCreated {
+		t.Fatalf("mau 201, dapat %d: %s", w.Code, w.Body.String())
+	}
+	p := c.store.lastParams
+	all := p.IsiTeks
+	for _, cl := range p.Clauses {
+		all += cl.Isi
+	}
+	for _, want := range []string{"Rehab Posyandu", "Rp 2.000.000", "27 February 2027", "secara: termin."} {
+		if !strings.Contains(all, want) {
+			t.Fatalf("isi kontrak harus memuat %q", want)
+		}
+	}
+	if strings.Contains(all, "{{") || strings.Contains(all, "Rp 0") || strings.Contains(all, "(isi sesuai pekerjaan)") {
+		t.Fatal("isi kontrak tidak boleh menyisakan token/placeholder")
 	}
 }
 

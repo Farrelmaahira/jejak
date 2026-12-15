@@ -47,17 +47,26 @@ JOIN users u ON u.email = x.email
 JOIN LATERAL (SELECT id FROM villages WHERE nama = 'Desa Sukamaju' ORDER BY id LIMIT 1) v ON TRUE
 WHERE NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role::text = x.role);
 
--- Penyedia: peran tanpa desa + profil usaha CV Maju Bersama yang terhubung ke akunnya.
+-- Penyedia: peran tanpa desa + profil usaha yang terhubung ke akunnya. Nama & NPWP tiap akun dibedakan
+-- supaya pilihan pihak kedua di wizard tidak tampil kembar.
 INSERT INTO user_roles (user_id, role)
 SELECT u.id, 'penyedia' FROM users u
 WHERE u.email IN ('penyedia@jejak.id', 'tester@jejak.id')
   AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role = 'penyedia');
 
 INSERT INTO counterparties (user_id, nama, jenis, npwp, alamat)
-SELECT u.id, 'CV Maju Bersama', 'penyedia', '01.234.567.8-405.000', 'Jl. Raya Sukamaju No. 12, Banyumas'
+SELECT u.id, x.nama, 'penyedia', x.npwp, x.alamat
 FROM users u
-WHERE u.email IN ('penyedia@jejak.id', 'tester@jejak.id')
-  AND NOT EXISTS (SELECT 1 FROM counterparties k WHERE k.user_id = u.id);
+JOIN (VALUES ('penyedia@jejak.id', 'CV Maju Bersama', '01.234.567.8-405.000', 'Jl. Raya Sukamaju No. 12, Banyumas'),
+             ('tester@jejak.id',   'CV Uji Coba JEJAK', '09.876.543.2-405.000', 'Jl. Pengujian No. 1, Banyumas'))
+  AS x(email, nama, npwp, alamat) ON x.email = u.email
+WHERE NOT EXISTS (SELECT 1 FROM counterparties k WHERE k.user_id = u.id);
+
+-- DB lama: profil tester dulu ikut bernama CV Maju Bersama dengan NPWP yang sama.
+UPDATE counterparties k
+SET nama = 'CV Uji Coba JEJAK', npwp = '09.876.543.2-405.000', alamat = 'Jl. Pengujian No. 1, Banyumas'
+FROM users u
+WHERE k.user_id = u.id AND u.email = 'tester@jejak.id' AND k.nama = 'CV Maju Bersama';
 
 -- Tester juga diberi akses inspektorat di dua wilayah dan admin daerah.
 INSERT INTO user_roles (user_id, role, region_id)
