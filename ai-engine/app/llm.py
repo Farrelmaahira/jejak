@@ -44,19 +44,21 @@ class Provider:
 
 PROVIDERS = {
     "groq": Provider("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "GROQ_MODEL", "qwen/qwen3.8-27b"),
-    # Gemini OpenAI-compatible endpoint tidak memerlukan parameter reasoning tambahan.
+    # Thinking Gemini aktif secara default dan memperlambat JSON panjang; "low" menekannya. Belum diverifikasi ke API
+    # sungguhan: bila model menolak (400 di log), hapus extra ini untuk kembali ke perilaku sebelumnya.
     "gemini": Provider(
         "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-        "GEMINI_API_KEY", "GEMINI_MODEL", "gemini-3.8-flash",
+        "GEMINI_API_KEY", "GEMINI_MODEL", "gemini-3.8-flash", {"reasoning_effort": "low"},
     ),
 }
-# Urutan per penyedia dari benchmark (kualitas temuan, lalu kecepatan), lalu diselang-seling antarpenyedia: saat Gemini
-# penuh, biasanya kedua model Gemini lambat/503 bersamaan, jadi Groq harus dicoba kedua agar masih dalam deadline 13 dtk.
-DEFAULT_CHAIN = "gemini:gemini-3.8-flash,groq:qwen/qwen3.8-27b,gemini:gemini-3.5-flash,groq:openai/gpt-oss-120b"
-TIMEOUT = float(os.getenv("AI_PROVIDER_TIMEOUT", "6"))  # batas per percobaan (detik)
+# Groq dulu: draf ~1500-1800 token selesai 3-5 dtk di Groq, sedangkan Gemini Flash sering timeout dalam deadline gRPC.
+# gpt-oss di depan qwen karena kuota qwen di akun Groq sering 429.
+DEFAULT_CHAIN = "groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b,gemini:gemini-3.8-flash,gemini:gemini-3.5-flash"
+TIMEOUT = float(os.getenv("AI_PROVIDER_TIMEOUT", "8"))  # batas per percobaan (detik)
 # Dengan deadline, sisa waktu dibagi rata ke model berikutnya, tapi tiap bagian minimal MIN_ATTEMPT detik: draf kontrak
-# berupa JSON panjang, jadi bagian yang lebih pendek hanya membuat semua model gagal.
-MIN_ATTEMPT = 4.0
+# berupa JSON panjang (gpt-oss butuh 4-5 dtk), jadi bagian yang lebih pendek hanya membuat semua model gagal.
+# Model yang gagal cepat (429/503) tidak memakai bagiannya; sisanya jatuh ke model berikutnya.
+MIN_ATTEMPT = 8.0
 REPLY_RESERVE = 0.3  # disisakan untuk membalas pemanggil sebelum deadline
 MIN_TIMEOUT = 1.0  # sisa waktu di bawah ini tidak cukup untuk satu percobaan lagi
 BUSY_MESSAGE = "Layanan AI sedang penuh. Coba lagi beberapa menit lagi, atau lanjutkan menyunting pasal secara manual."
@@ -115,10 +117,23 @@ async def complete(system: str, user: str, parse: Callable[[str], T], deadline: 
             content, used = await call_provider(name, model, system, user, timeout)
             return parse(content), used
         except (httpx.HTTPError, TimeoutError, asyncio.TimeoutError, KeyError, IndexError, ValueError, ValidationError) as e:
-            # Hanya nama model dan kode HTTP / jenis galat; isi kontrak tidak pernah dicatat.
-            reason = e.response.status_code if isinstance(e, httpx.HTTPStatusError) else type(e).__name__
+            # Hanya nama model, kode HTTP + alasan singkat dari penyedia, atau jenis galat; isi kontrak tidak pernah dicatat.
+            reason = http_reason(e.response) if isinstance(e, httpx.HTTPStatusError) else type(e).__name__
             log.warning("%s:%s gagal: %s", name, model, reason)
     raise LlmUnavailable(BUSY_MESSAGE)
+
+
+def http_reason(r: httpx.Response) -> str:
+    """Kode status + error.type/message dari body, dipotong 200 karakter. Field lain (mis. failed_generation Groq) bisa
+    memuat isi kontrak, jadi tidak diambil; potongan yang mirip API key disamarkan."""
+    try:
+        body = r.json()
+        err = (body[0] if isinstance(body, list) else body)["error"]  # Gemini membungkus galat dalam list
+        detail = f"{err.get('type') or err.get('status') or ''} {err.get('message') or ''}".strip()
+    except (ValueError, LookupError, TypeError, AttributeError):
+        return str(r.status_code)
+    detail = re.sub(r"\b(gsk_|AIza|sk-)\S*", "***", " ".join(detail.split()))[:200]
+    return f"{r.status_code} {detail}".rstrip()
 
 
 def json_object(content: str) -> dict:
