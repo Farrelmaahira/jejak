@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -127,7 +129,15 @@ func HandleGetContractOptions(d *Deps) http.HandlerFunc {
 		res.LegalReferences = opts.LegalReferences
 		res.Clauses = []domain.LibraryClause{}
 		if jenis := domain.ContractJenis(strings.ToLower(strings.TrimSpace(r.URL.Query().Get("jenis")))); jenis.Valid() {
-			res.Clauses = usecase.TemplateOrRule(opts.Template(jenis), usecase.CreateContractDraftParams{Judul: "(isi sesuai pekerjaan)", Tenggat: time.Now().AddDate(0, 3, 0)}).Clauses
+			// Tanpa jawaban wizard: pasal dengan token {{...}}; dengan ?judul=&nilai=&tenggat=&skemaPembayaran=&lingkup=
+			// pasal sudah terisi, sama dengan yang akan disimpan (POST /contracts tetap mengisi token yang tersisa).
+			res.Clauses = append([]domain.LibraryClause(nil), usecase.TemplateWithPlaceholders(opts.Template(jenis)).Clauses...)
+			if p, ok := placeholderQuery(r); ok {
+				for i := range res.Clauses {
+					c := &res.Clauses[i]
+					c.Judul, c.Isi = usecase.FillPlaceholderText(c.Judul, p), usecase.FillPlaceholderText(c.Isi, p)
+				}
+			}
 		}
 
 		WriteJSON(w, http.StatusOK, res)
@@ -229,10 +239,16 @@ func HandleWizardPreview(d *Deps) http.HandlerFunc {
 			draftText = usecase.ComposeContractText(params, clauses)
 		}
 
+		// Draf yang sudah jadi tidak dibuang hanya karena audit gagal: kembalikan dengan auditTersedia=false.
+		auditOK, auditMsg := true, ""
 		audit, err := usecase.AuditClauses(r.Context(), d.AIEngine, d.Cache, auditInput(jenis, clauses, tpl, opts))
 		if err != nil {
-			WriteAIError(w, err)
-			return
+			slog.Warn("audit AI gagal saat pratinjau, draf tetap dikembalikan", "err", err)
+			auditOK, auditMsg = false, "Audit AI belum tersedia. Draf tetap bisa disunting; jalankan audit ulang nanti."
+			if errors.Is(err, usecase.ErrAIUnavailable) {
+				auditMsg = usecase.AIUnavailableMessage(err)
+			}
+			audit = domain.AuditResult{Findings: []domain.AuditFinding{}}
 		}
 
 		WriteJSON(w, http.StatusOK, domain.ContractDraftPreview{
@@ -249,6 +265,8 @@ func HandleWizardPreview(d *Deps) http.HandlerFunc {
 			Findings:           audit.Findings,
 			Clauses:            clauses,
 			DraftModel:         draftModel,
+			AuditTersedia:      auditOK,
+			AuditPesan:         auditMsg,
 		})
 	}
 }
@@ -326,11 +344,12 @@ func HandleCreateContractWizard(d *Deps) http.HandlerFunc {
 		tpl := usecase.TemplateOrRule(opts.Template(jenis), params)
 
 		// Pasal dari editor/wizard (jalur manual boleh kosong = mulai dari template kosong).
+		// Token isian dari GET /contracts/options diganti jawaban wizard sebelum disimpan.
 		var clauses []domain.Clause
-		draftText := strings.TrimSpace(req.DrafTeksOverride)
+		draftText := usecase.FillPlaceholderText(strings.TrimSpace(req.DrafTeksOverride), params)
 		switch {
 		case len(req.Clauses) > 0 || sumber == "manual":
-			if clauses, err = usecase.NormalizeClauses(req.Clauses, usecase.LegalRefIDs(opts.LegalReferences)); err != nil {
+			if clauses, err = usecase.NormalizeClauses(usecase.FillPlaceholders(req.Clauses, params), usecase.LegalRefIDs(opts.LegalReferences)); err != nil {
 				writeInvalid(w, err)
 				return
 			}
@@ -442,3 +461,22 @@ func HandleAuditContract(d *Deps) http.HandlerFunc {
 	}
 }
 
+// placeholderQuery membaca jawaban wizard dari query GET /contracts/options; ok=false bila tidak ada satu pun.
+func placeholderQuery(r *http.Request) (usecase.CreateContractDraftParams, bool) {
+	q := r.URL.Query()
+	p := usecase.CreateContractDraftParams{
+		Judul:           strings.TrimSpace(q.Get("judul")),
+		SkemaPembayaran: strings.TrimSpace(q.Get("skemaPembayaran")),
+	}
+	if l := strings.TrimSpace(q.Get("lingkup")); l != "" {
+		p.JawabanForm = map[string]any{"lingkup_pekerjaan": l}
+	}
+	if n, err := strconv.ParseFloat(q.Get("nilai"), 64); err == nil && n > 0 {
+		p.Nilai = n
+	}
+	if t, err := time.Parse("2006-01-02", q.Get("tenggat")); err == nil {
+		p.Tenggat = t
+	}
+	ok := p.Judul != "" || p.SkemaPembayaran != "" || p.JawabanForm != nil || p.Nilai > 0 || !p.Tenggat.IsZero()
+	return p, ok
+}

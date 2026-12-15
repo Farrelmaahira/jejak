@@ -153,21 +153,45 @@ func TestGRPCUnavailableHasNoRuleFallback(t *testing.T) {
 		t.Fatalf("draft harus AI_UNAVAILABLE dengan pesan ai-engine, dapat %v", err)
 	}
 
-	// Audit: gRPC mati → REST /v1/audit dicoba dulu.
+	restCalls := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		restCalls++
 		_, _ = w.Write([]byte(`{"score":70,"fulfilled":7,"total":9,"summary":"s","model":"groq/rest","findings":[]}`))
 	}))
 	defer srv.Close()
-	res, err := usecase.AuditClauses(ctx, newBufClient(t, down, "k", NewREST(srv.URL, "k")), nil, usecase.AuditInput{Clauses: sampleClauses})
-	if err != nil || res.Model != "groq/rest" || res.Total != 9 {
-		t.Fatalf("audit harus lewat REST: %+v err=%v", res, err)
+
+	// Audit: ai-engine menjawab "penuh" lewat gRPC → langsung AI_UNAVAILABLE, REST ke engine yang sama tidak dicoba.
+	_, err = usecase.AuditClauses(ctx, newBufClient(t, down, "k", NewREST(srv.URL, "k")), nil, usecase.AuditInput{Clauses: sampleClauses})
+	if !errors.Is(err, usecase.ErrAIUnavailable) || usecase.AIUnavailableMessage(err) != down.msg || restCalls != 0 {
+		t.Fatalf("engine penuh: mau AI_UNAVAILABLE tanpa REST, dapat err=%v restCalls=%d", err, restCalls)
 	}
 
-	// gRPC dan REST mati → AI_UNAVAILABLE, bukan skor rule engine.
+	// Audit: transport gRPC gagal (engine tak terjangkau) → REST /v1/audit dicoba.
+	res, err := usecase.AuditClauses(ctx, unreachableClient(t, NewREST(srv.URL, "k")), nil, usecase.AuditInput{Clauses: sampleClauses})
+	if err != nil || res.Model != "groq/rest" || res.Total != 9 || restCalls != 1 {
+		t.Fatalf("audit harus lewat REST: %+v err=%v restCalls=%d", res, err, restCalls)
+	}
+
+	// gRPC tak terjangkau dan REST mati → AI_UNAVAILABLE, bukan skor rule engine.
 	srv.Close()
-	if _, err := usecase.AuditClauses(ctx, newBufClient(t, down, "k", NewREST(srv.URL, "k")), nil, usecase.AuditInput{Clauses: sampleClauses}); !errors.Is(err, usecase.ErrAIUnavailable) {
+	if _, err := usecase.AuditClauses(ctx, unreachableClient(t, NewREST(srv.URL, "k")), nil, usecase.AuditInput{Clauses: sampleClauses}); !errors.Is(err, usecase.ErrAIUnavailable) {
 		t.Fatalf("audit harus AI_UNAVAILABLE, dapat %v", err)
 	}
+}
+
+// unreachableClient: listener ditutup sebelum dipanggil, jadi gRPC gagal di lapis transport (dial).
+func unreachableClient(t *testing.T, rest *REST) *Client {
+	t.Helper()
+	lis := bufconn.Listen(1 << 20)
+	lis.Close()
+	conn, err := grpc.NewClient("passthrough:///bufnet",
+		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return lis.DialContext(ctx) }),
+		grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close() })
+	return New(conn, "k", rest)
 }
 
 func TestClientMessageHidesTransportErrors(t *testing.T) {

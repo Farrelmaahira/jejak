@@ -202,6 +202,20 @@ func sortedClauses(in []domain.Clause) []domain.Clause {
 
 // NormalizeClauses memvalidasi input pasal (trust boundary), mengurutkan menurut urutan, lalu menomori ulang 1..n.
 // legalRefIDs: id legal_references yang sah; legalReferenceId lain ditolak (AI/FE tidak boleh mengarang dasar hukum).
+var placeholderRe = regexp.MustCompile(`\{\{\s*([^{}]*?)\s*\}\}`)
+
+var knownTokens = map[string]bool{TokenLingkup: true, TokenNilai: true, TokenTenggat: true, TokenSkema: true}
+
+// unknownPlaceholder mengembalikan token {{...}} pertama yang bukan token isian resmi (mis. salah ketik pengguna).
+func unknownPlaceholder(s string) string {
+	for _, m := range placeholderRe.FindAllStringSubmatch(s, -1) {
+		if tok := "{{" + m[1] + "}}"; !knownTokens[tok] {
+			return m[0]
+		}
+	}
+	return ""
+}
+
 func NormalizeClauses(in []domain.Clause, legalRefIDs map[int64]bool) ([]domain.Clause, error) {
 	if len(in) > MaxClauses {
 		return nil, fmt.Errorf("%w: maksimal %d pasal", domain.ErrInvalidInput, MaxClauses)
@@ -227,6 +241,9 @@ func NormalizeClauses(in []domain.Clause, legalRefIDs map[int64]bool) ([]domain.
 		case c.LegalReferenceID < 0 || (c.LegalReferenceID > 0 && !legalRefIDs[c.LegalReferenceID]):
 			return nil, fmt.Errorf("%w: legalReferenceId pasal %s tidak dikenal", domain.ErrInvalidInput, c.KodePasal)
 		}
+		if tok := unknownPlaceholder(c.Judul + "\n" + c.Isi); tok != "" {
+			return nil, fmt.Errorf("%w: isian %s di pasal %s tidak dikenal; pakai %s, %s, %s, atau %s", domain.ErrInvalidInput, tok, c.KodePasal, TokenLingkup, TokenNilai, TokenTenggat, TokenSkema)
+		}
 		seen[c.KodePasal] = true
 		total += len(c.Isi)
 	}
@@ -247,10 +264,19 @@ func LegalRefIDs(refs []domain.LegalReference) map[int64]bool {
 // TemplateOrRule: bila clause_library jenis ini belum di-seed, pasal baku rule engine menjadi template (semua wajib),
 // sehingga draf AI, audit, dan editor manual memakai kode pasal yang sama.
 func TemplateOrRule(t domain.ContractTemplate, p CreateContractDraftParams) domain.ContractTemplate {
+	return templateOr(t, RuleDraftClauses(p))
+}
+
+// TemplateWithPlaceholders seperti TemplateOrRule, tetapi pasal baku membawa token isian (untuk GET /contracts/options).
+func TemplateWithPlaceholders(t domain.ContractTemplate) domain.ContractTemplate {
+	return templateOr(t, RulePlaceholderClauses())
+}
+
+func templateOr(t domain.ContractTemplate, rule []domain.Clause) domain.ContractTemplate {
 	if len(t.Clauses) > 0 {
 		return t
 	}
-	for _, c := range RuleDraftClauses(p) {
+	for _, c := range rule {
 		t.Clauses = append(t.Clauses, domain.LibraryClause{Clause: c, Wajib: true})
 	}
 	return t

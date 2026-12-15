@@ -93,9 +93,10 @@ func (s *Store) ReviseContract(ctx context.Context, p usecase.ReviseContractPara
 		JawabanForm:     p.JawabanForm,
 	}
 	clauses := p.Clauses
-	teksKontrak := strings.TrimSpace(p.DrafTeksOverride)
+	teksKontrak := usecase.FillPlaceholderText(strings.TrimSpace(p.DrafTeksOverride), draftParams)
 	switch {
-	case clauses != nil: // editor pasal manual
+	case clauses != nil: // editor pasal manual; pasal template yang baru ditambahkan masih membawa token isian
+		clauses = usecase.FillPlaceholders(clauses, draftParams)
 		teksKontrak = usecase.ComposeContractText(draftParams, clauses)
 	case teksKontrak == "":
 		clauses = usecase.RuleDraftClauses(draftParams)

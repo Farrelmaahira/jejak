@@ -241,7 +241,7 @@ func ComposeContractText(p CreateContractDraftParams, clauses []domain.Clause) s
 	sb.WriteString(fmt.Sprintf("TENTANG: %s\n", strings.ToUpper(p.Judul)))
 	sb.WriteString(fmt.Sprintf("JENIS KONTRAK: %s | METODE PEMILIHAN: %s\n\n", strings.ToUpper(string(p.Jenis)), strings.ToUpper(p.MetodePemilihan)))
 
-	sb.WriteString(fmt.Sprintf("Pada hari ini, tanggal %s, bertempat di Kantor Desa %s, kami yang bertanda tangan di bawah ini:\n\n", time.Now().Format("02 January 2006"), p.VillageName))
+	sb.WriteString(fmt.Sprintf("Pada hari ini, tanggal %s, bertempat di Kantor Desa %s, kami yang bertanda tangan di bawah ini:\n\n", TanggalID(time.Now()), p.VillageName))
 
 	sb.WriteString(fmt.Sprintf("1. NAMA        : %s\n", p.KadesName))
 	sb.WriteString(fmt.Sprintf("   JABATAN     : Kepala Desa %s\n", p.VillageName))
@@ -280,18 +280,69 @@ func withDraftDefaults(p CreateContractDraftParams) CreateContractDraftParams {
 	return p
 }
 
-// RuleDraftClauses adalah pasal baku rule engine; dipakai saat DraftContract AI tidak tersedia.
+// Token isian pasal template. GET /contracts/options mengirim pasal dengan token ini (bukan nilai palsu),
+// lalu POST /contracts dan PUT /contracts/{id} menggantinya dengan jawaban wizard lewat FillPlaceholders.
+const (
+	TokenLingkup = "{{lingkup_pekerjaan}}"
+	TokenNilai   = "{{nilai}}"
+	TokenTenggat = "{{tenggat}}"
+	TokenSkema   = "{{skema_pembayaran}}"
+)
+
+// RuleDraftClauses adalah pasal baku rule engine yang sudah diisi; dipakai saat DraftContract AI tidak tersedia.
 func RuleDraftClauses(p CreateContractDraftParams) []domain.Clause {
+	return FillPlaceholders(RulePlaceholderClauses(), p)
+}
+
+// FillPlaceholders mengganti token pada judul dan isi pasal. Token yang datanya kosong (nilai 0, tenggat nol) dibiarkan.
+func FillPlaceholders(clauses []domain.Clause, p CreateContractDraftParams) []domain.Clause {
+	r := placeholderReplacer(p)
+	out := make([]domain.Clause, len(clauses))
+	for i, c := range clauses {
+		c.Judul, c.Isi = r.Replace(c.Judul), r.Replace(c.Isi)
+		out[i] = c
+	}
+	return out
+}
+
+// FillPlaceholderText sama dengan FillPlaceholders untuk teks utuh (drafTeksOverride).
+func FillPlaceholderText(text string, p CreateContractDraftParams) string {
+	return placeholderReplacer(p).Replace(text)
+}
+
+func placeholderReplacer(p CreateContractDraftParams) *strings.Replacer {
 	p = withDraftDefaults(p)
 	lingkup, _ := p.JawabanForm["lingkup_pekerjaan"].(string)
-	if lingkup == "" {
+	if lingkup = strings.TrimSpace(lingkup); lingkup == "" {
 		lingkup = p.Judul
 	}
+	var pairs []string
+	add := func(token, val string, ok bool) {
+		if ok {
+			pairs = append(pairs, token, val)
+		}
+	}
+	add(TokenLingkup, lingkup, lingkup != "")
+	add(TokenNilai, formatRupiah(p.Nilai), p.Nilai > 0)
+	add(TokenTenggat, TanggalID(p.Tenggat), !p.Tenggat.IsZero())
+	add(TokenSkema, p.SkemaPembayaran, true)
+	return strings.NewReplacer(pairs...)
+}
+
+var bulanID = [...]string{"Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"}
+
+// TanggalID memformat tanggal naskah kontrak dalam bahasa Indonesia, mis. "26 Februari 2027".
+func TanggalID(t time.Time) string {
+	return fmt.Sprintf("%02d %s %d", t.Day(), bulanID[t.Month()-1], t.Year())
+}
+
+// RulePlaceholderClauses adalah pasal baku rule engine dengan token isian (lihat FillPlaceholders).
+func RulePlaceholderClauses() []domain.Clause {
 	isi := []struct{ judul, isi string }{
-		{"RUANG LINGKUP PEKERJAAN", fmt.Sprintf("PIHAK KEDUA berkewajiban melaksanakan dan menyelesaikan pekerjaan: %s, sesuai dengan rincian teknis dan penawaran yang telah disepakati.", lingkup)},
-		{"NILAI KONTRAK DAN PEMBIAYAAN", fmt.Sprintf("1. Total nilai pekerjaan yang disepakati adalah sebesar %s (termasuk pajak sesuai ketentuan peraturan perundang-undangan yang berlaku).\n2. Sumber pembiayaan dibebankan pada Anggaran Pendapatan dan Belanja Desa (APBDes) tahun anggaran berjalan.", formatRupiah(p.Nilai))},
-		{"JANGKA WAKTU PELAKSANAAN", fmt.Sprintf("Pekerjaan wajib diselesaikan secara menyeluruh paling lambat tanggal %s, dibuktikan dengan Berita Acara Serah Terima (BAST).", p.Tenggat.Format("02 January 2006"))},
-		{"SISTEM DAN TATA CARA PEMBAYARAN", fmt.Sprintf("1. Skema pembayaran dilaksanakan secara: %s.\n2. Pembayaran ditransfer ke rekening resmi PIHAK KEDUA setelah verifikasi kelengkapan berkas fisik dan administrasi oleh Tim Pelaksana Kegiatan.", p.SkemaPembayaran)},
+		{"RUANG LINGKUP PEKERJAAN", "PIHAK KEDUA berkewajiban melaksanakan dan menyelesaikan pekerjaan: " + TokenLingkup + ", sesuai dengan rincian teknis dan penawaran yang telah disepakati."},
+		{"NILAI KONTRAK DAN PEMBIAYAAN", "1. Total nilai pekerjaan yang disepakati adalah sebesar " + TokenNilai + " (termasuk pajak sesuai ketentuan peraturan perundang-undangan yang berlaku).\n2. Sumber pembiayaan dibebankan pada Anggaran Pendapatan dan Belanja Desa (APBDes) tahun anggaran berjalan."},
+		{"JANGKA WAKTU PELAKSANAAN", "Pekerjaan wajib diselesaikan secara menyeluruh paling lambat tanggal " + TokenTenggat + ", dibuktikan dengan Berita Acara Serah Terima (BAST)."},
+		{"SISTEM DAN TATA CARA PEMBAYARAN", "1. Skema pembayaran dilaksanakan secara: " + TokenSkema + ".\n2. Pembayaran ditransfer ke rekening resmi PIHAK KEDUA setelah verifikasi kelengkapan berkas fisik dan administrasi oleh Tim Pelaksana Kegiatan."},
 		{"HAK DAN KEWAJIBAN", "1. PIHAK PERTAMA berhak menerima hasil pekerjaan sesuai spesifikasi dan berkewajiban melakukan pembayaran tepat waktu.\n2. PIHAK KEDUA berkewajiban menyelesaikan pekerjaan tepat waktu, tepat mutu, serta berhak menerima pembayaran sesuai termin."},
 		{"JAMINAN PEMELIHARAAN DAN GARANSI", "PIHAK KEDUA memberikan jaminan pemeliharaan dan mutu atas hasil pekerjaan selama masa garansi terhitung sejak tanggal penandatanganan BAST."},
 		{"SANKSI DAN DENDA KETERLAMBATAN", "Apabila terjadi keterlambatan penyelesaian pekerjaan yang disebabkan oleh kelalaian PIHAK KEDUA, maka dikenakan denda keterlambatan sebesar 1/1000 (satu permil) untuk setiap hari keterlambatan."},
