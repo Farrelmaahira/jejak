@@ -136,7 +136,7 @@ func TestFillPlaceholders(t *testing.T) {
 	for _, c := range usecase.FillPlaceholders(tpl, p) {
 		filled += c.Isi
 	}
-	for _, want := range []string{"Pengecatan dan atap", "Rp 2.000.000", "27 February 2027", "secara: termin."} {
+	for _, want := range []string{"Pengecatan dan atap", "Rp 2.000.000", "27 Februari 2027", "secara: termin."} {
 		if !strings.Contains(filled, want) {
 			t.Fatalf("isi terisi harus memuat %q:\n%s", want, filled)
 		}

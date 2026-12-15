@@ -314,7 +314,7 @@
                 }
               ]
             },
-            "description": "Opsi wizard + `legalReferences` (daftar dasar hukum sah, juga yang dikirim ke AI) + `clauses` (template clause_library untuk ?jenis=; bila tidak ada, pasal baku dengan token isian `{{lingkup_pekerjaan}}`, `{{nilai}}`, `{{tenggat}}`, `{{skema_pembayaran}}`). Token diganti server dengan jawaban wizard saat POST /contracts dan PUT /contracts/:id, jadi pasal boleh dikirim balik apa adanya. Cache Redis `JEJAK:options:{region_id}` 1 jam."
+            "description": "Opsi wizard + `legalReferences` (daftar dasar hukum sah, juga yang dikirim ke AI) + `clauses` (template clause_library untuk ?jenis=; bila tidak ada, pasal baku dengan token isian `{{lingkup_pekerjaan}}`, `{{nilai}}`, `{{tenggat}}`, `{{skema_pembayaran}}`). Kirim jawaban wizard lewat query opsional `judul`, `nilai`, `tenggat` (YYYY-MM-DD), `skemaPembayaran`, `lingkup` supaya pasal dikembalikan sudah terisi (sama dengan yang disimpan; tanggal berbahasa Indonesia, mis. 26 Februari 2027). Token yang tersisa tetap diganti server saat POST /contracts dan PUT /contracts/:id; token di luar keempat itu (mis. salah ketik `{{nila}}`) ditolak 400. Cache Redis `JEJAK:options:{region_id}` 1 jam."
           },
           "response": []
         },
@@ -423,7 +423,7 @@
                 "contracts"
               ]
             },
-            "description": "Menyimpan kontrak (contracts, contract_parties, contract_versions, contract_clauses, ai_audits+findings, contract_status_history, audit_logs). `sumber`: ai|manual (default ai). `clauses[]` dari pratinjau/editor; urutan dinormalisasi 1..n. Token isian dari GET /contracts/options (`{{nilai}}` dll.) di `clauses` dan `drafTeksOverride` diganti dengan judul/nilai/tenggat/skema dari payload. Bila audit AI tidak tersedia kontrak tetap tersimpan berstatus `draf` tanpa audit. Respons ContractDetail ({id, nomorVersi, sumber, clauses, ...}). Khusus kades."
+            "description": "Menyimpan kontrak (contracts, contract_parties, contract_versions, contract_clauses, ai_audits+findings, contract_status_history, audit_logs). `sumber`: ai|manual (default ai). `clauses[]` dari pratinjau/editor; urutan dinormalisasi 1..n. Token isian dari GET /contracts/options (`{{nilai}}` dll.) di `clauses` dan `drafTeksOverride` diganti dengan judul/nilai/tenggat/skema dari payload; token tak dikenal -> 400. Bila audit AI tidak tersedia kontrak tetap tersimpan berstatus `draf` tanpa audit. Respons ContractDetail ({id, nomorVersi, sumber, clauses, ...}). Khusus kades."
           },
           "response": []
         },

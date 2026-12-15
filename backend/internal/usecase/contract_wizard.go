@@ -241,7 +241,7 @@ func ComposeContractText(p CreateContractDraftParams, clauses []domain.Clause) s
 	sb.WriteString(fmt.Sprintf("TENTANG: %s\n", strings.ToUpper(p.Judul)))
 	sb.WriteString(fmt.Sprintf("JENIS KONTRAK: %s | METODE PEMILIHAN: %s\n\n", strings.ToUpper(string(p.Jenis)), strings.ToUpper(p.MetodePemilihan)))
 
-	sb.WriteString(fmt.Sprintf("Pada hari ini, tanggal %s, bertempat di Kantor Desa %s, kami yang bertanda tangan di bawah ini:\n\n", time.Now().Format("02 January 2006"), p.VillageName))
+	sb.WriteString(fmt.Sprintf("Pada hari ini, tanggal %s, bertempat di Kantor Desa %s, kami yang bertanda tangan di bawah ini:\n\n", TanggalID(time.Now()), p.VillageName))
 
 	sb.WriteString(fmt.Sprintf("1. NAMA        : %s\n", p.KadesName))
 	sb.WriteString(fmt.Sprintf("   JABATAN     : Kepala Desa %s\n", p.VillageName))
@@ -324,9 +324,16 @@ func placeholderReplacer(p CreateContractDraftParams) *strings.Replacer {
 	}
 	add(TokenLingkup, lingkup, lingkup != "")
 	add(TokenNilai, formatRupiah(p.Nilai), p.Nilai > 0)
-	add(TokenTenggat, p.Tenggat.Format("02 January 2006"), !p.Tenggat.IsZero())
+	add(TokenTenggat, TanggalID(p.Tenggat), !p.Tenggat.IsZero())
 	add(TokenSkema, p.SkemaPembayaran, true)
 	return strings.NewReplacer(pairs...)
+}
+
+var bulanID = [...]string{"Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"}
+
+// TanggalID memformat tanggal naskah kontrak dalam bahasa Indonesia, mis. "26 Februari 2027".
+func TanggalID(t time.Time) string {
+	return fmt.Sprintf("%02d %s %d", t.Day(), bulanID[t.Month()-1], t.Year())
 }
 
 // RulePlaceholderClauses adalah pasal baku rule engine dengan token isian (lihat FillPlaceholders).

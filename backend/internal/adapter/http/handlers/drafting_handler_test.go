@@ -236,13 +236,48 @@ func TestCreateFillsTemplatePlaceholders(t *testing.T) {
 	for _, cl := range p.Clauses {
 		all += cl.Isi
 	}
-	for _, want := range []string{"Rehab Posyandu", "Rp 2.000.000", "27 February 2027", "secara: termin."} {
+	for _, want := range []string{"Rehab Posyandu", "Rp 2.000.000", "27 Februari 2027", "secara: termin."} {
 		if !strings.Contains(all, want) {
 			t.Fatalf("isi kontrak harus memuat %q", want)
 		}
 	}
 	if strings.Contains(all, "{{") || strings.Contains(all, "Rp 0") || strings.Contains(all, "(isi sesuai pekerjaan)") {
 		t.Fatal("isi kontrak tidak boleh menyisakan token/placeholder")
+	}
+}
+
+// Editor "Tulis manual" harus menampilkan pasal yang sama dengan yang disimpan: options terisi dari jawaban wizard.
+func TestOptionsFillsClausesFromWizardAnswers(t *testing.T) {
+	c := newTC(t, domain.StatusDraft)
+	c.mux.Handle("GET /api/v1/contracts/options", handlers.RequireAuth(c.secret)(handlers.HandleGetContractOptions(c.deps)))
+	isi := func(path string) string {
+		w := c.do("GET", path, 1, domain.RoleKades, 1, nil)
+		if w.Code != http.StatusOK {
+			t.Fatalf("%s: mau 200, dapat %d: %s", path, w.Code, w.Body.String())
+		}
+		return w.Body.String()
+	}
+	if raw := isi("/api/v1/contracts/options?jenis=hibah"); !strings.Contains(raw, usecase.TokenNilai) {
+		t.Fatalf("tanpa jawaban wizard, pasal harus membawa token: %s", raw)
+	}
+	got := isi("/api/v1/contracts/options?jenis=hibah&judul=Rehab+Posyandu&nilai=4500000&tenggat=2027-02-26&skemaPembayaran=termin")
+	for _, want := range []string{"Rehab Posyandu", "Rp 4.500.000", "26 Februari 2027", "secara: termin."} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("options terisi harus memuat %q: %s", want, got)
+		}
+	}
+	if strings.Contains(got, "{{") {
+		t.Fatalf("options terisi tidak boleh menyisakan token: %s", got)
+	}
+}
+
+func TestCreateRejectsUnknownPlaceholder(t *testing.T) {
+	c := newTC(t, domain.StatusDraft)
+	body := handlers.CreateContractPayload{CounterpartyID: 10, Jenis: "pengadaan", Judul: "Jalan Desa", Nilai: 1e7, Tenggat: "2026-12-31",
+		Sumber: "manual", Clauses: []domain.Clause{{KodePasal: "P-02", Judul: "Nilai", Isi: "sebesar {{nila}}", Urutan: 1}}}
+	w := c.do("POST", "/api/v1/contracts", 1, domain.RoleKades, 1, body)
+	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "{{nila}}") {
+		t.Fatalf("token salah ketik harus 400 menyebut tokennya, dapat %d: %s", w.Code, w.Body.String())
 	}
 }
 

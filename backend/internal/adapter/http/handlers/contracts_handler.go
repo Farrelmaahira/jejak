@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -128,8 +129,15 @@ func HandleGetContractOptions(d *Deps) http.HandlerFunc {
 		res.LegalReferences = opts.LegalReferences
 		res.Clauses = []domain.LibraryClause{}
 		if jenis := domain.ContractJenis(strings.ToLower(strings.TrimSpace(r.URL.Query().Get("jenis")))); jenis.Valid() {
-			// token {{...}} diisi server saat POST /contracts dari jawaban wizard, jadi pasal bisa dikirim balik apa adanya
-			res.Clauses = usecase.TemplateWithPlaceholders(opts.Template(jenis)).Clauses
+			// Tanpa jawaban wizard: pasal dengan token {{...}}; dengan ?judul=&nilai=&tenggat=&skemaPembayaran=&lingkup=
+			// pasal sudah terisi, sama dengan yang akan disimpan (POST /contracts tetap mengisi token yang tersisa).
+			res.Clauses = append([]domain.LibraryClause(nil), usecase.TemplateWithPlaceholders(opts.Template(jenis)).Clauses...)
+			if p, ok := placeholderQuery(r); ok {
+				for i := range res.Clauses {
+					c := &res.Clauses[i]
+					c.Judul, c.Isi = usecase.FillPlaceholderText(c.Judul, p), usecase.FillPlaceholderText(c.Isi, p)
+				}
+			}
 		}
 
 		WriteJSON(w, http.StatusOK, res)
@@ -453,3 +461,22 @@ func HandleAuditContract(d *Deps) http.HandlerFunc {
 	}
 }
 
+// placeholderQuery membaca jawaban wizard dari query GET /contracts/options; ok=false bila tidak ada satu pun.
+func placeholderQuery(r *http.Request) (usecase.CreateContractDraftParams, bool) {
+	q := r.URL.Query()
+	p := usecase.CreateContractDraftParams{
+		Judul:           strings.TrimSpace(q.Get("judul")),
+		SkemaPembayaran: strings.TrimSpace(q.Get("skemaPembayaran")),
+	}
+	if l := strings.TrimSpace(q.Get("lingkup")); l != "" {
+		p.JawabanForm = map[string]any{"lingkup_pekerjaan": l}
+	}
+	if n, err := strconv.ParseFloat(q.Get("nilai"), 64); err == nil && n > 0 {
+		p.Nilai = n
+	}
+	if t, err := time.Parse("2006-01-02", q.Get("tenggat")); err == nil {
+		p.Tenggat = t
+	}
+	ok := p.Judul != "" || p.SkemaPembayaran != "" || p.JawabanForm != nil || p.Nilai > 0 || !p.Tenggat.IsZero()
+	return p, ok
+}
