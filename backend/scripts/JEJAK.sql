@@ -547,6 +547,8 @@ CREATE TABLE "audit_logs" (
 
 CREATE UNIQUE INDEX "contract_versions_index_0" ON "contract_versions" ("contract_id", "nomor_versi");
 
+CREATE UNIQUE INDEX "signatures_version_party_uniq" ON "signatures" ("version_id", "party_id");
+
 COMMENT ON COLUMN "warga_profiles"."village_id" IS 'desa domisili';
 
 COMMENT ON COLUMN "notifications"."jenis" IS 'laporan_ditanggapi, laporan_diteruskan, dst.';

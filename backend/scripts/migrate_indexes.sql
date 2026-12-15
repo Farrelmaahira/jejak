@@ -6,3 +6,6 @@ CREATE INDEX IF NOT EXISTS idx_payment_terms_contract ON payment_terms (contract
 CREATE INDEX IF NOT EXISTS idx_work_progress_contract ON work_progress (contract_id, waktu DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_objek ON audit_logs (jenis_objek, id_objek);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_aktor ON audit_logs (aktor_user_id);
+-- Satu tanda tangan per pihak per versi. Gagal bila sudah ada duplikat: cek dulu dengan
+-- SELECT version_id, party_id FROM signatures GROUP BY 1, 2 HAVING COUNT(*) > 1;
+CREATE UNIQUE INDEX IF NOT EXISTS signatures_version_party_uniq ON signatures (version_id, party_id);

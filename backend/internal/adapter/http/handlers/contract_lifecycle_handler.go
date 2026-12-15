@@ -121,6 +121,7 @@ func HandleReviseContract(d *Deps) http.HandlerFunc {
 			return
 		}
 
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusOK, version)
 	}
 }
@@ -210,6 +211,7 @@ func HandleSubmitContractReview(d *Deps) http.HandlerFunc {
 			return
 		}
 
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusCreated, review)
 	}
 }
@@ -309,10 +311,16 @@ func HandleSignContract(d *Deps) http.HandlerFunc {
 				return
 			}
 			if errors.Is(err, domain.ErrContractNotEditable) {
-				writeContractLocked(w, "kontrak tidak dalam status yang dapat ditandatangani (sudah dibatalkan)")
+				writeContractLocked(w, "kontrak sudah disegel atau dibatalkan, tidak dapat ditandatangani lagi")
 				return
 			}
-			WriteError(w, http.StatusBadRequest, err.Error())
+			if errors.Is(err, domain.ErrInvalidState) {
+				WriteErrorCode(w, http.StatusConflict, "INVALID_STATE", errMsg(err, domain.ErrInvalidState, "kontrak belum dapat ditandatangani"))
+				return
+			}
+			// error DB tak dikenal: jangan bocorkan pesan mentah ke klien
+			slog.Error("gagal menandatangani kontrak", "contract_id", contractID, "err", err)
+			WriteError(w, http.StatusInternalServerError, "gagal menyimpan tanda tangan")
 			return
 		}
 
@@ -328,6 +336,8 @@ func HandleSignContract(d *Deps) http.HandlerFunc {
 			resp.Message = "tanda tangan berhasil dicatat, menunggu tanda tangan pihak lawan"
 		}
 
+		// status (ditinjau → ditandatangani) dan jumlah kontrak tersegel berubah
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusCreated, resp)
 	}
 }

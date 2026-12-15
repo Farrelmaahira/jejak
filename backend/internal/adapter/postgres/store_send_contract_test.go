@@ -162,6 +162,43 @@ func TestStore_SendContract_SecondPartyFlow(t *testing.T) {
 	if n := count(`SELECT COUNT(*) FROM notifications WHERE user_id = $1 AND jenis = 'kontrak_ditinjau' AND tautan = $2`, kadesID, contractLinkFor(id)); n != 1 {
 		t.Fatalf("notifikasi kontrak_ditinjau ke kades harus 1, dapat %d", n)
 	}
+
+	// Tanda tangan → segel: draf ditolak; dua pihak pada versi yang sama → tepat satu segel, status ditandatangani.
+	signKades := usecase.SignContractParams{UserID: kadesID, CallerRole: domain.RoleKades, VillageID: &village}
+	signVendor := usecase.SignContractParams{UserID: penyediaID, CallerRole: domain.RolePenyedia}
+	draft := newContract("Uji tanda tangan draf")
+	signKades.ContractID = draft
+	if _, _, err := store.SignContract(ctx, signKades); !errors.Is(err, domain.ErrInvalidState) {
+		t.Fatalf("tanda tangan draf harus ErrInvalidState, dapat %v", err)
+	}
+	signKades.ContractID, signVendor.ContractID = id, id
+	if _, seal, err := store.SignContract(ctx, signVendor); err != nil || seal != nil {
+		t.Fatalf("tanda tangan penyedia: seal=%v err=%v (belum boleh disegel)", seal, err)
+	}
+	sig, seal, err := store.SignContract(ctx, signKades)
+	if err != nil || seal == nil || len(seal.SHA256) != 64 {
+		t.Fatalf("tanda tangan kedua pihak harus menyegel: seal=%v err=%v", seal, err)
+	}
+	if sig.PeranPihak != "pertama" {
+		t.Fatalf("respons tanda tangan kades harus peranPihak=pertama, dapat %q", sig.PeranPihak)
+	}
+	if _, _, err := store.SignContract(ctx, signVendor); !errors.Is(err, domain.ErrContractNotEditable) {
+		t.Fatalf("tanda tangan setelah segel harus ErrContractNotEditable, dapat %v", err)
+	}
+	if n := count(`SELECT COUNT(*) FROM contracts WHERE id = $1 AND status = 'ditandatangani'`, id); n != 1 {
+		t.Fatal("status harus ditandatangani setelah segel")
+	}
+	life, err := store.GetContractLifecycleDetail(ctx, id, kadesID, domain.RoleKades, &village)
+	if err != nil || life.Seal == nil || life.Seal.SHA256 != seal.SHA256 {
+		t.Fatalf("lifecycle harus memuat segel yang sama: %+v err=%v", life.Seal, err)
+	}
+	roles := map[string]bool{}
+	for _, s := range life.Signatures {
+		roles[s.PeranPihak] = true
+	}
+	if !roles["pertama"] || !roles["kedua"] {
+		t.Fatalf("signatures harus membawa peranPihak pertama & kedua, dapat %v", roles)
+	}
 }
 
 // Temuan kritis yang belum diperbaiki pada audit terakhir memblokir pengiriman.
