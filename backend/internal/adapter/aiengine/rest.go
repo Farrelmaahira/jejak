@@ -91,10 +91,11 @@ func unavailable() error {
 	return &usecase.AIUnavailableError{Message: usecase.DefaultAIUnavailableMessage}
 }
 
-// timeouts sesuai konvensi bagian 2: 13 dtk Draft/Audit, 5 dtk Redact.
+// Deadline per panggilan (gRPC dan REST). 25 dtk Draft/Audit: draf ~1500–1800 token, dan ai-engine membagi
+// sisa deadline ke beberapa model (13 dtk memutus Groq di tengah jawaban). Redact tetap 5 dtk (teks pendek).
 const (
-	auditTimeout  = 13 * time.Second
-	draftTimeout  = 13 * time.Second
+	auditTimeout  = 25 * time.Second
+	draftTimeout  = 25 * time.Second
 	redactTimeout = 5 * time.Second
 )
 

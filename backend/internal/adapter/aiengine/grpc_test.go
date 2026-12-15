@@ -105,8 +105,8 @@ func TestGRPCAuditDraftRedact(t *testing.T) {
 	if f.lastReq.Jenis != aiv1.ContractType_PENGADAAN || f.lastReq.Clauses[0].KodePasal != "P-07" || f.lastReq.MandatoryKodePasal[0] != "P-07" {
 		t.Fatalf("request audit salah: %+v", f.lastReq)
 	}
-	if f.deadline <= 12*time.Second || f.deadline > 13*time.Second {
-		t.Fatalf("deadline audit harus 13 dtk, dapat %v", f.deadline)
+	if f.deadline <= auditTimeout-time.Second || f.deadline > auditTimeout || auditTimeout != 25*time.Second {
+		t.Fatalf("deadline audit harus 25 dtk, dapat %v", f.deadline)
 	}
 
 	d, err := c.DraftContract(ctx, usecase.DraftInput{Jenis: domain.JenisHibah, Jawaban: map[string]string{"lingkup_pekerjaan": "posyandu"}})
