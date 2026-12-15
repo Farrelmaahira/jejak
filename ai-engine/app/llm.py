@@ -50,9 +50,15 @@ PROVIDERS = {
         "GEMINI_API_KEY", "GEMINI_MODEL", "gemini-3.8-flash",
     ),
 }
-# Urutan dari benchmark (kualitas temuan, lalu kecepatan); hasil terakhir di docs/ai-engine.md.
-DEFAULT_CHAIN = "gemini:gemini-3.8-flash,gemini:gemini-3.5-flash,groq:qwen/qwen3.8-27b,groq:openai/gpt-oss-120b"
+# Urutan per penyedia dari benchmark (kualitas temuan, lalu kecepatan), lalu diselang-seling antarpenyedia: saat Gemini
+# penuh, biasanya kedua model Gemini lambat/503 bersamaan, jadi Groq harus dicoba kedua agar masih dalam deadline 13 dtk.
+DEFAULT_CHAIN = "gemini:gemini-3.8-flash,groq:qwen/qwen3.8-27b,gemini:gemini-3.5-flash,groq:openai/gpt-oss-120b"
 TIMEOUT = float(os.getenv("AI_PROVIDER_TIMEOUT", "6"))  # batas per percobaan (detik)
+# Dengan deadline, sisa waktu dibagi rata ke model berikutnya, tapi tiap bagian minimal MIN_ATTEMPT detik: draf kontrak
+# berupa JSON panjang, jadi bagian yang lebih pendek hanya membuat semua model gagal.
+MIN_ATTEMPT = 4.0
+REPLY_RESERVE = 0.3  # disisakan untuk membalas pemanggil sebelum deadline
+MIN_TIMEOUT = 1.0  # sisa waktu di bawah ini tidak cukup untuk satu percobaan lagi
 BUSY_MESSAGE = "Layanan AI sedang penuh. Coba lagi beberapa menit lagi, atau lanjutkan menyunting pasal secara manual."
 
 
@@ -95,12 +101,16 @@ def chain() -> list[tuple[str, str]]:
 async def complete(system: str, user: str, parse: Callable[[str], T], deadline: float | None = None) -> tuple[T, str]:
     """Jalankan rantai sampai ada jawaban yang lolos parse(). deadline = waktu time.monotonic() saat pemanggil
     berhenti menunggu (None = tanpa batas). Mengembalikan (hasil parse, "provider:model" yang menjawab)."""
-    for name, model in chain():
+    models = chain()
+    for i, (name, model) in enumerate(models):
         timeout = TIMEOUT
         if deadline is not None:
-            timeout = min(TIMEOUT, deadline - time.monotonic() - 0.3)  # sisakan 0,3 dtk untuk membalas
-            if timeout < 1:
+            budget = deadline - time.monotonic() - REPLY_RESERVE
+            if budget < MIN_TIMEOUT:
                 break
+            # Satu model lambat tidak boleh menghabiskan deadline: bagi rata ke model tersisa yang masih muat.
+            shares = max(1, min(len(models) - i, int(budget // MIN_ATTEMPT)))
+            timeout = min(TIMEOUT, budget / shares)
         try:
             content, used = await call_provider(name, model, system, user, timeout)
             return parse(content), used

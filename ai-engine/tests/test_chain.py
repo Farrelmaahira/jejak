@@ -17,8 +17,8 @@ from test_grpc import AUDIT, NO_FINDINGS
 
 DEFAULT = [
     ("gemini", "gemini-3.8-flash"),
-    ("gemini", "gemini-3.5-flash"),
     ("groq", "qwen/qwen3.8-27b"),
+    ("gemini", "gemini-3.5-flash"),
     ("groq", "openai/gpt-oss-120b"),
 ]
 
@@ -47,8 +47,8 @@ def test_failures_move_to_next_model_in_order(monkeypatch, default_chain, caplog
     calls = []
     monkeypatch.setattr(llm, "call_provider", fake({
         "gemini:gemini-3.8-flash": http_error(503),
-        "gemini:gemini-3.5-flash": http_error(503),
         "groq:qwen/qwen3.8-27b": http_error(429),
+        "gemini:gemini-3.5-flash": http_error(503),
         "groq:openai/gpt-oss-120b": NO_FINDINGS,
     }, calls))
     with caplog.at_level(logging.WARNING, logger="ai-engine"):
@@ -64,7 +64,7 @@ def test_invalid_output_counts_as_failure(monkeypatch, default_chain):
     calls = []
     unknown_kode = json.dumps({"findings": [{"kode_pasal": "P-99", "tingkat": "SARAN", "pesan": "x"}]})
     monkeypatch.setattr(llm, "call_provider", fake({"gemini:gemini-3.8-flash": unknown_kode, "groq": NO_FINDINGS}, calls))
-    assert rpc("AuditContract", AUDIT).model == "groq:qwen/qwen3.8-27b" and len(calls) == 3
+    assert rpc("AuditContract", AUDIT).model == "groq:qwen/qwen3.8-27b" and len(calls) == 2
 
 
 def test_first_success_stops_the_chain(monkeypatch, default_chain):
@@ -89,6 +89,26 @@ def test_no_attempt_after_deadline(monkeypatch, default_chain):
     with pytest.raises(llm.LlmUnavailable):
         asyncio.run(llm.complete("s", "u", str, deadline=0))  # deadline sudah lewat
     assert calls == []
+
+
+def test_slow_models_leave_time_for_a_later_one_within_deadline(monkeypatch, default_chain):
+    # Kasus produksi (deadline gRPC 13 dtk, batas per percobaan 6 dtk), semua waktu dikecilkan 10x. Dulu dua model
+    # lambat memakan 2 x 6 dtk sehingga model ketiga tidak pernah dicoba.
+    for k, v in {"TIMEOUT": 0.6, "MIN_ATTEMPT": 0.4, "REPLY_RESERVE": 0.03, "MIN_TIMEOUT": 0.1}.items():
+        monkeypatch.setattr(llm, k, v)
+    calls = []
+
+    async def call(name, model, system, user, timeout):
+        calls.append((f"{name}:{model}", timeout))
+        await asyncio.wait_for(asyncio.sleep(0 if len(calls) == 3 else 5), timeout)  # model 1 & 2 menggantung
+        return "ok", f"{name}:{model}"
+
+    monkeypatch.setattr(llm, "call_provider", call)
+    started = time.monotonic()
+    deadline = started + 1.3
+    assert asyncio.run(llm.complete("s", "u", str, deadline)) == ("ok", "gemini:gemini-3.5-flash")
+    assert time.monotonic() < deadline and len(calls) == 3
+    assert all(0.4 <= t < 0.6 for _, t in calls[:2])  # tiap model lambat dapat bagian adil, tidak seluruh batas
 
 
 def test_gemini_request_does_not_send_provider_specific_reasoning(monkeypatch):
