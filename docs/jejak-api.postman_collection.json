@@ -968,7 +968,7 @@
                 "sign"
               ]
             },
-            "description": "Pembubuhan tanda tangan bilateral oleh Kades atau Penyedia (mendukung JSON simulasi atau upload multipart/form-data gambar TTD max 2MB). Jika kedua pihak telah menandatangani, sistem otomatis menyegel (auto-seal) dokumen kontrak."
+            "description": "Pembubuhan tanda tangan bilateral oleh Kades atau Penyedia (mendukung JSON simulasi atau upload multipart/form-data gambar TTD max 2MB). Jika kedua pihak telah menandatangani versi terakhir yang sama, sistem otomatis menyegel (auto-seal) dokumen kontrak. Hanya pada status ditinjau: draf/diaudit -> 409 INVALID_STATE; sudah disegel/dibatalkan -> kontrak terkunci; pihak yang sama dua kali -> 409; error server -> 500 tanpa detail internal. Respons signature dan lifecycle signatures[] membawa peranPihak (pertama/kedua)."
           },
           "response": []
         },
