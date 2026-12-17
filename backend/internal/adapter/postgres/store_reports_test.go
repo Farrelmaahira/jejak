@@ -65,6 +65,9 @@ func TestStore_Reports_Workflow(t *testing.T) {
 		if len(detail.KlausulList) == 0 {
 			t.Errorf("expected clauses to be populated")
 		}
+		if detail.TandaTangan == nil {
+			t.Errorf("tandaTangan harus berupa array (boleh kosong), bukan null")
+		}
 	}
 
 	// 3. Test SaveUploadedFile

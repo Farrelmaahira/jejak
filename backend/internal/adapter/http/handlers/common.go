@@ -1,12 +1,16 @@
 package handlers
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net"
 	"net/http"
 	"net/netip"
 	"strconv"
 	"strings"
+	"time"
 
 	"jejak-backend/internal/usecase"
 )
@@ -101,6 +105,29 @@ func WriteJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
+}
+
+// WriteJSONCached seperti WriteJSON 200, plus ETag dan Cache-Control: browser memakai salinannya
+// selama maxAge, lalu cukup menerima 304 tanpa isi bila datanya belum berubah.
+// shortcut: If-None-Match dicocokkan utuh (satu ETag), cukup untuk browser; daftar ETag belum didukung.
+func WriteJSONCached(w http.ResponseWriter, r *http.Request, v any, maxAge time.Duration) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		WriteError(w, http.StatusInternalServerError, "gagal menyusun respons")
+		return
+	}
+	sum := sha256.Sum256(b)
+	etag := `"` + hex.EncodeToString(sum[:12]) + `"`
+	w.Header().Set("ETag", etag)
+	// private: respons bergantung pada token (cakupan desa warga), jadi tidak boleh disimpan cache bersama.
+	w.Header().Set("Cache-Control", fmt.Sprintf("private, max-age=%d", int(maxAge.Seconds())))
+	if r.Header.Get("If-None-Match") == etag {
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(append(b, '\n'))
 }
 
 // WriteError mengirimkan response JSON error terstandarisasi.
