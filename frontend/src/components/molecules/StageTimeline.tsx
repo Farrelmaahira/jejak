@@ -21,7 +21,8 @@ export default function StageTimeline({ c }: StageTimelineProps) {
           <li key={s} className={cn(done && 'text-ink [&_span]:bg-ink [&_span]:border-ink! [&_span]:text-white', now && 'text-blue [&_span]:bg-blue [&_span]:border-blue! [&_span]:[box-shadow:0.2rem_0.2rem_0_var(--color-ink)] [&_span]:text-white', !done && !now && 'text-dim')}>
             <span>{done || (now && s === 'selesai') ? <Icon name="check" /> : i + 1}</span>
             <strong>{statusLabels[s]}</strong>
-            <small>{h && i <= at ? fmtDate(h.at) : '-'}</small>
+            {/* a done stage with no date in this account's history (the second party does not get every step) shows only its check */}
+            <small>{h && i <= at ? fmtDate(h.at) : done ? '' : '-'}</small>
           </li>
         )
       })}

@@ -39,7 +39,7 @@ export default function RegisterPasswordStep({
           id="reg-password"
           label="Kata sandi"
           autoComplete="new-password"
-          placeholder="Minimal 8 karakter"
+          hint="Minimal 8 karakter."
           autoFocus
           value={password}
           onChange={(e) => onPassword(e.target.value)}
@@ -51,7 +51,6 @@ export default function RegisterPasswordStep({
         id="reg-confirm"
         label="Konfirmasi kata sandi"
         autoComplete="new-password"
-        placeholder="Ketik ulang kata sandi"
         value={confirm}
         onChange={(e) => onConfirm(e.target.value)}
         error={fieldError("confirm")}

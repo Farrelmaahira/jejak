@@ -63,7 +63,7 @@ export function toDContract(l: ContractLifecycleResponse, audit: ContractAudit |
     villageId: k.villageId ? villageById(k.villageId)!.id : (role.villageId ?? ''),
     template,
     title: k.judul,
-    counterpartyId: role.role === 'pihak_kedua' ? (role.counterpartyId ?? 'cp-maju') : String(k.counterpartyId ?? 'cp-maju'),
+    counterpartyId: role.role === 'pihak_kedua' && role.counterpartyId ? role.counterpartyId : String(k.counterpartyId ?? ''),
     status: toContractStatus(k.status),
     createdAt: k.createdAt.slice(0, 10),
     versions,

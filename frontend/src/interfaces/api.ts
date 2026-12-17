@@ -29,6 +29,8 @@ export interface ApiFinding {
   kodePasal: string;
   tingkat: 'kritis' | 'saran';
   pesan: string;
+  /* the clause text the AI proposes instead (only in a freshly run audit or preview) */
+  usulan?: string;
 }
 
 export interface ContractAudit {
@@ -198,3 +200,9 @@ export interface Me {
 }
 
 export interface ReportActionResult { action: { id: number; reportId: number; aktorUserId: number; aktorNama?: string; tindakan: string; catatan?: string; diteruskanKeRole?: string; waktu: string }; status: string }
+
+/* GET /ai/status: siap false and models [] while the AI engine is still starting (cold start). models are "provider:model" ids. */
+export interface AiStatus { siap: boolean; models: string[] }
+
+/* A pending automatic retry of an AI call: seconds left before attempt `attempt` of `of` */
+export interface AiRetryWait { seconds: number; attempt: number; of: number }

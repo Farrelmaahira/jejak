@@ -1,16 +1,15 @@
-﻿import { auditActions } from '@/data/audit-actions'
-import type { ActivityItem } from '@/interfaces/activity'
+﻿import type { ActivityItem } from '@/interfaces/activity'
 import type { AuditLogItem } from '@/interfaces/api'
+import { auditLabelOf } from '@/lib/dash/audit-label-of'
 import { roleLabelOf } from '@/lib/dash/role-label-of'
 
-/* GET /audit-logs row -> feed line. The server names the contract by id and title. */
+/* GET /audit-logs row -> feed line. The contract is named by its title (the internal id means nothing to a reader). */
 export const toActivity = (l: AuditLogItem): ActivityItem => ({
   id: String(l.id),
   at: l.waktu,
   actor: l.aktorNama,
   role: roleLabelOf(l.aktorRole),
-  action: auditActions[l.aksi]?.label ?? l.aksi,
-  detail: l.contractJudul || undefined,
-  contractLabel: l.contractId ? `#${l.contractId}` : undefined,
+  action: auditLabelOf(l),
+  contractLabel: l.contractId ? l.contractJudul || 'ini' : undefined,
   contractHref: l.contractId ? `/dashboard/kontrak/${l.contractId}` : undefined,
 })

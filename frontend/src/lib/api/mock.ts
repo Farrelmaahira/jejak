@@ -28,7 +28,6 @@ import type { CreatedReportResponse, PublicContractSummary } from "./reports";
 
 /* Mode demo hanya aktif bila diminta eksplisit; tanpa env ini frontend selalu memakai backend. */
 export const DUMMY = process.env.NEXT_PUBLIC_DUMMY === "1";
-process.env.NEXT_PUBLIC_DUMMY = "1";
 
 const T0 = "2026-11-01T09:00:00Z";
 const T1 = "2026-11-05T14:30:00Z";
@@ -565,6 +564,8 @@ export async function dummyApiRequest<T>(
 
   if (method === "GET") {
     if (p === "/auth/me") return ok(dummyMe as T);
+    // the requested model is ignored by every dummy AI answer
+    if (p === "/ai/status") return ok({ siap: true, models: ["dummy:model"] } as T);
     if (p === "/notifications")
       return ok({ items: dummyNotifications, unreadCount: 1, nextBefore: null } as T);
     if (p === "/audit-logs") return ok({ items: dummyAuditLogs, nextBefore: null } as AuditLogPage as T);

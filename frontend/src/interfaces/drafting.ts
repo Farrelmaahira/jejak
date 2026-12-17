@@ -34,6 +34,8 @@ export interface Finding {
   clauseKey?: string
   fixable: boolean
   applied?: boolean
+  /* the clause text the AI proposes instead; "Terapkan" puts it in the clause */
+  usulan?: string
 }
 
 export interface Audit { at: string; score: number; findings: Finding[] }

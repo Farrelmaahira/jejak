@@ -22,7 +22,7 @@ export default function ExecutionPanel({ c }: ExecutionPanelProps) {
       <CheckList
         items={[
           { icon: 'sign', label: 'Tanda tangan lengkap', on: Boolean(c.signatures.desa && c.signatures.pihak && c.signatures.meterai) },
-          { icon: 'shield', label: 'Disegel SHA-256', on: c.seals.length > 0 },
+          { icon: 'shield', label: 'Isi dikunci dengan segel', on: c.seals.length > 0 },
           { icon: 'globe', label: 'Tampil di portal warga', on: Boolean(c.publication) },
           { icon: 'doc', label: 'SPK terbit', on: Boolean(c.spk) },
         ]}

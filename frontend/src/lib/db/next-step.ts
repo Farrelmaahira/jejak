@@ -4,23 +4,28 @@ import { openCritical } from '@/lib/db/open-critical'
 import { daysUntil } from '@/lib/dates/days-until'
 import { fmtDate } from '@/lib/dates/fmt-date'
 
-/* What should happen next, in plain words. Used on the overview tab and in "perlu tindakan" lists. */
-export function nextStep(c: DContract): { tab: string; text: string; who: RoleKey } | null {
+/* What should happen next, in plain words: `text` tells the one who acts (who) what to do, `wait` tells everyone else what they are waiting for.
+   Used by the banner of a contract, the contract list and the "perlu tindakan" lists. */
+export function nextStep(c: DContract): { tab: string; text: string; wait: string; who: RoleKey } | null {
+  const desa = (tab: string, text: string, wait: string) => ({ tab, text, wait, who: 'perangkat_desa' as const })
+  const pihak = (tab: string, text: string, wait: string) => ({ tab, text, wait, who: 'pihak_kedua' as const })
   if (c.status === 'draf' || c.status === 'diaudit')
-    return openCritical(c) ? { tab: 'audit', text: 'Perbaiki temuan kritis dari audit AI', who: 'perangkat_desa' } : { tab: 'draf', text: 'Kirim draf ke pihak kedua untuk ditinjau', who: 'perangkat_desa' }
+    // a server contract is checked in the AI panel next to the clauses ('draf'); the local check ('audit') is only for local drafts
+    return openCritical(c) && !c.apiId ? desa('audit', 'Perbaiki masalah penting yang ditemukan AI', 'Desa sedang menyiapkan isi kontrak') : desa('draf', 'Kirim kontrak ke pihak kedua untuk ditinjau', 'Desa sedang menyiapkan isi kontrak')
   if (c.status === 'ditinjau') {
-    if (c.reviewDecision === 'revisi') return { tab: 'draf', text: 'Pihak kedua meminta revisi. Perbarui pasal lalu kirim versi baru', who: 'perangkat_desa' }
-    if (c.reviewDecision !== 'setuju') return { tab: 'peninjauan', text: 'Menunggu tinjauan pihak kedua', who: 'pihak_kedua' }
-    if (!c.signatures.desa || !c.signatures.meterai) return { tab: 'tanda-tangan', text: 'Tanda tangani kontrak dan bubuhkan e-meterai', who: 'perangkat_desa' }
-    return { tab: 'tanda-tangan', text: 'Menunggu tanda tangan pihak kedua', who: 'pihak_kedua' }
+    if (c.reviewDecision === 'revisi') return desa('draf', 'Pihak kedua meminta perubahan. Ubah pasal lalu kirim ulang', 'Menunggu desa mengubah isi kontrak')
+    if (c.reviewDecision !== 'setuju') return pihak('peninjauan', 'Tinjau isi kontrak, lalu setujui atau minta perubahan', 'Menunggu pihak kedua meninjau kontrak')
+    if (!c.signatures.desa || !c.signatures.meterai) return desa('tanda-tangan', 'Tanda tangani kontrak dan bubuhkan e-meterai', 'Menunggu tanda tangan desa')
+    return pihak('tanda-tangan', 'Tanda tangani kontrak', 'Menunggu tanda tangan pihak kedua')
   }
   if (c.status === 'ditandatangani')
-    return !c.seals.length ? { tab: 'segel', text: 'Segel dokumen dengan hash SHA-256', who: 'perangkat_desa' } : { tab: 'publikasi', text: 'Publikasikan kontrak ke portal warga', who: 'perangkat_desa' }
-  if (c.status === 'dipublikasikan') return { tab: 'spk', text: 'Terbitkan SPK supaya pekerjaan bisa dimulai', who: 'perangkat_desa' }
+    return !c.seals.length ? desa('segel', 'Segel dokumen supaya isinya terkunci', 'Menunggu desa menyegel dokumen') : desa('publikasi', 'Tampilkan kontrak di portal warga', 'Menunggu desa menampilkan kontrak di portal warga')
+  if (c.status === 'dipublikasikan') return desa('spk', 'Terbitkan SPK supaya pekerjaan bisa dimulai', 'Menunggu desa menerbitkan SPK')
   if (c.status === 'berjalan') {
     const due = c.terms.find((t) => !t.paidDate && daysUntil(t.planDate) <= 7)
-    if (due) return { tab: 'termin', text: `${due.label} jatuh tempo ${fmtDate(due.planDate)}`, who: 'perangkat_desa' }
-    return { tab: 'progres', text: 'Perbarui progres pekerjaan secara berkala', who: 'perangkat_desa' }
+    if (due) return desa('termin', `${due.label} jatuh tempo ${fmtDate(due.planDate)}`, `${due.label} jatuh tempo ${fmtDate(due.planDate)}`)
+    // the second party does the work, so it reports progress (the village may add updates too)
+    return pihak('progres', 'Laporkan progres pekerjaan', 'Pekerjaan sedang berjalan')
   }
   return null
 }

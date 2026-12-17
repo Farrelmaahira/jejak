@@ -6,7 +6,6 @@ interface BuatKontrakFooterProps {
   thinking: boolean;
   loadingTemplate: boolean;
   canNext: boolean;
-  critical: number;
   onBack: () => void;
   onNext: () => void;
   onManual: () => void;
@@ -20,7 +19,6 @@ export default function BuatKontrakFooter({
   thinking,
   loadingTemplate,
   canNext,
-  critical,
   onBack,
   onNext,
   onManual,
@@ -62,7 +60,7 @@ export default function BuatKontrakFooter({
           <Btn variant="ghost" onClick={() => onFinish(false)} disabled={busy}>
             {busy ? "Menyimpan..." : "Simpan sebagai draf"}
           </Btn>
-          <Btn onClick={() => onFinish(true)} disabled={critical > 0 || busy}>
+          <Btn onClick={() => onFinish(true)} disabled={busy}>
             {busy ? "Mengirim..." : "Simpan dan kirim ke pihak kedua"}
           </Btn>
         </div>

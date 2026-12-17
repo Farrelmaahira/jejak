@@ -6,10 +6,11 @@ import { validateSpk } from '@/lib/dash/validate-spk'
 import { daysFromNow } from '@/lib/dates/days-from-now'
 import { deadlineOf } from '@/lib/db/deadline-of'
 import { saveSpk } from '@/lib/db/save-spk'
+import { shownCode } from '@/lib/db/shown-code'
 
-/* The SPK form: a suggested number and dates for a new SPK, or the current one for a change. */
+/* The SPK form: a suggested number and dates for a new SPK (only a suggestion until saved), or the current one for a change. */
 export function useSpkForm(c: DContract, session: Session, reload: () => void) {
-  const [form, setForm] = useState<Spk>(c.spk ?? { number: `SPK/${c.code.slice(-3)}/${new Date().getFullYear()}`, date: daysFromNow(0), start: daysFromNow(1), end: deadlineOf(c) })
+  const [form, setForm] = useState<Spk>(c.spk ?? { number: `SPK/${shownCode(c).slice(-3)}/${new Date().getFullYear()}`, date: daysFromNow(0), start: daysFromNow(1), end: deadlineOf(c) })
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
   const [serverError, setServerError] = useState('')

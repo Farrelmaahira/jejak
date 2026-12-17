@@ -14,8 +14,6 @@ interface Input {
   audit: Audit | null
   source: ClauseSource
   session: Session
-  /* the person confirmed the open critical findings */
-  confirmCritical?: boolean
 }
 
 /* Saves the wizard contract and, when asked, sends it to the second party. If the send fails the draft stays saved and `failed` says why. */
@@ -24,14 +22,15 @@ export function useFinishContract(i: Input) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<{ code: string; message: string } | null>(null)
 
-  const finish = async (send: boolean) => {
+  // confirm: the person chose to send without following the AI's open suggestions
+  const finish = async (send: boolean, confirm = false) => {
     const party = partyApiId(i.partyId)
     if (!i.template || !i.audit || busy) return
     if (party === null) return setFailed({ code: '', message: PARTY_NOT_ON_SERVER })
     setBusy(true)
     const saved = await saveWizardContract({ template: i.template, answers: i.answers, partyId: i.partyId, party, clauses: i.clauses, audit: i.audit, source: i.source }, i.session)
     // sent only on the server's word: a draft the server never got has nothing to send
-    const error = !send ? '' : saved.apiId ? await sendForReview(saved, i.session, i.confirmCritical) : 'Draf tersimpan di perangkat ini tetapi belum sampai ke server, jadi belum bisa dikirim.'
+    const error = !send ? '' : saved.apiId ? await sendForReview(saved, i.session, confirm) : 'Draf tersimpan di perangkat ini tetapi belum sampai ke server, jadi belum bisa dikirim.'
     setBusy(false)
     if (error) return setFailed({ code: saved.code, message: `Draf ${saved.code} tersimpan, tetapi belum terkirim. ${error}` })
     router.push(`/dashboard/kontrak/${saved.code}`)

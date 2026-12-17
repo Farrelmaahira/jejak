@@ -1,6 +1,5 @@
 'use client'
 
-import LetterPanel from '@/components/organisms/LetterPanel'
 import SignStepsPanel from '@/components/organisms/SignStepsPanel'
 import type { DContract } from '@/interfaces/db'
 import type { Session } from '@/interfaces/auth'
@@ -10,11 +9,7 @@ interface TandaTanganSectionProps {
   session: Session
 }
 
+/* The signing steps; the letter itself is read from the clauses before signing and from the document card after (LetterPanel) */
 export default function TandaTanganSection({ c, session }: TandaTanganSectionProps) {
-  return (
-    <>
-      <SignStepsPanel c={c} session={session} />
-      <LetterPanel c={c} />
-    </>
-  )
+  return <SignStepsPanel c={c} session={session} />
 }

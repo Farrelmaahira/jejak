@@ -11,13 +11,11 @@ interface VersionSelectProps {
 /* Dropdown to read an older version of a contract; each option says who wrote it (AI or manual) */
 export default function VersionSelect({ versions, value, latestNo, onChange }: VersionSelectProps) {
   return (
-    <FormField label="Pilih versi" hideLabel>
+    <FormField label="Pilih isi yang dibaca" hideLabel>
       <select value={value} onChange={(e) => onChange(Number(e.target.value))}>
         {versions.map((v) => (
           <option key={v.no} value={v.no}>
-            Versi {v.no}
-            {v.source ? `, ${v.source === 'ai' ? 'AI' : 'Manual'}` : ''}
-            {v.no === latestNo ? ' (terbaru)' : ''}
+            {v.no === latestNo ? 'Isi terbaru' : `Isi sebelumnya (${v.no})`}
           </option>
         ))}
       </select>

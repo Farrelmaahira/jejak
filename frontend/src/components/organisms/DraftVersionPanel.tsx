@@ -16,7 +16,6 @@ interface DraftVersionPanelProps {
   revising: boolean;
 }
 
-/* One version of the contract: read it, pick another version, or edit its clauses */
 export default function DraftVersionPanel({
   c,
   editor: e,
@@ -26,16 +25,26 @@ export default function DraftVersionPanel({
   const { ver, latest, editing } = e;
   const desc = editing
     ? revising
-      ? "Simpan akan membuat versi baru dan mengirimkannya untuk ditinjau ulang."
-      : "Perubahan langsung diaudit ulang oleh AI."
+      ? "Setelah dikirim ulang, pihak kedua meninjau lagi isi yang baru."
+      : "Perubahan langsung diperiksa ulang oleh AI."
     : `Dibuat ${fmtDateTime(ver.at)}${ver.note ? `, ${ver.note}` : ""}`;
 
   return (
     <Panel
-      title={editing ? `Mengubah versi ${latest.no}` : `Versi ${ver.no}`}
+      title={editing ? "Mengubah pasal" : ver.no === latest.no ? "Isi terbaru" : `Isi sebelumnya (${ver.no})`}
       desc={desc}
       action={
-        !editing && (
+        editing ? (
+          // save and cancel also at the top, so a long list of clauses never hides them
+          <div className="items-center flex flex-wrap gap-10">
+            <Btn small onClick={e.save} disabled={e.saving}>
+              {e.saving ? "Menyimpan..." : revising ? "Kirim ulang ke pihak kedua" : "Simpan perubahan"}
+            </Btn>
+            <Btn small variant="ghost" onClick={e.cancel}>
+              Batal
+            </Btn>
+          </div>
+        ) : (
           <div className="items-center flex flex-wrap gap-10">
             <SourceBadge source={ver.source} />
             {c.versions.length > 1 && (
@@ -52,10 +61,10 @@ export default function DraftVersionPanel({
               icon="doc"
               onClick={() => downloadVersion(c, ver)}
             >
-              Unduh (simulasi PDF)
+              Unduh
             </Btn>
             {canEdit && (
-              <Btn small icon="sign" onClick={e.start}>
+              <Btn small icon="sign" onClick={() => e.start()}>
                 Ubah pasal
               </Btn>
             )}

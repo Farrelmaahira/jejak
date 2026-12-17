@@ -22,6 +22,7 @@ import { valueOf } from '@/lib/db/value-of'
 import { counterpartyById } from '@/lib/master/counterparty-by-id'
 import { villageById } from '@/lib/master/village-by-id'
 import { cn } from '@/lib/utils'
+import { shownCode } from '@/lib/db/shown-code'
 
 interface ContractRowProps {
   c: DContract
@@ -39,7 +40,7 @@ export default function ContractRow({ c, role, mine }: ContractRowProps) {
   return (
     <tr>
       <td>
-        <ContractLink href={`/dashboard/kontrak/${c.code}`} code={c.code} title={c.title} sub={`${templates[c.template].label}, tenggat ${fmtDate(deadlineOf(c))}`} />
+        <ContractLink href={`/dashboard/kontrak/${c.code}`} code={shownCode(c)} title={c.title} sub={`${templates[c.template].label}, tenggat ${fmtDate(deadlineOf(c))}`} />
         {!c.apiId && <Badge tone="muted">Contoh lokal</Badge>}
       </td>
       {role === 'inspektorat' && <td data-label="Desa">{villageById(c.villageId)?.name}</td>}
@@ -63,12 +64,12 @@ export default function ContractRow({ c, role, mine }: ContractRowProps) {
         {step ? (
           <Link className={cn('items-start inline-flex text-[1.35rem] gap-6 leading-[1.35] max-w-260 [&:hover]:[text-decoration:underline] d-step', mine ? 'text-blue font-[450]' : 'text-dim')} href={`/dashboard/kontrak/${c.code}?tab=${step.tab}`}>
             {mine && <Icon name="arrow" />}
-            {step.text}
+            {mine ? step.text : step.wait}
           </Link>
         ) : (
           <span className={MUTED}>{statusLabels[c.status]}</span>
         )}
-        {critical > 0 && <small className="text-red block">{critical} temuan kritis</small>}
+        {critical > 0 && <small className="text-red block">{critical} masalah penting</small>}
       </td>
     </tr>
   )

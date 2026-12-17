@@ -14,6 +14,7 @@ import Empty from '@/components/molecules/Empty'
 import { rpShort } from '@/lib/dash/rp-short'
 import { valueOf } from '@/lib/db/value-of'
 import { isLate } from '@/lib/db/is-late'
+import { shownCode } from '@/lib/db/shown-code'
 
 export default function InspHome() {
   const { session, role: r, contracts, villageRows, openEsc, risky } = useInspHome()
@@ -38,7 +39,7 @@ export default function InspHome() {
                     <span className="grid gap-3 [&_strong]:font-[420] [&_small]:text-[1.25rem] [&_small]:text-dim">
                       <strong>{c.title}</strong>
                       <small>
-                        <code>{c.code}</code> {villageById(c.villageId)?.name}
+                        <code>{shownCode(c)}</code> {villageById(c.villageId)?.name}
                       </small>
                       <span className="flex flex-wrap gap-4 mt-4">
                         {reasons.length ? reasons.map((t) => <Badge key={t} tone="outline">{t}</Badge>) : <Badge tone="done">Tidak ada catatan</Badge>}

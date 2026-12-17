@@ -3,6 +3,8 @@
 /* audit_logs.aksi written by the backend (plan section 7.4) -> readable label and chip group */
 export const auditActions: Record<string, { label: string; kind: Exclude<AuditFilter, 'semua'> }> = {
   'contract.create': { label: 'Membuat kontrak', kind: 'kontrak' },
+  'contract.send': { label: 'Mengirim kontrak ke penyedia', kind: 'kontrak' },
+  'contract.cancel': { label: 'Membatalkan kontrak', kind: 'kontrak' },
   'contract.revise': { label: 'Merevisi kontrak', kind: 'kontrak' },
   'contract.audit': { label: 'Mengaudit kontrak', kind: 'kontrak' },
   'contract.publish': { label: 'Mempublikasikan kontrak', kind: 'kontrak' },

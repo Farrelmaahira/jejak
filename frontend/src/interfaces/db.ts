@@ -33,6 +33,8 @@ export interface DContract {
   code: string
   /* backend contracts.id, set once POST /contracts succeeded; absent = local-only prototype contract */
   apiId?: number
+  /* the server's contract number (contracts.nomor), shown on screen; code stays the key of the URL and the local store */
+  number?: string
   villageId: string
   template: TemplateKey
   title: string

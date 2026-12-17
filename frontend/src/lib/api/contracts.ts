@@ -39,6 +39,8 @@ export interface CounterpartyResponse {
   id: number;
   userId?: number;
   nama: string;
+  /* the account holder's name (users.nama), once the server sends it */
+  namaKontak?: string;
   jenis: string;
   email?: string;
   npwp?: string;
@@ -55,6 +57,10 @@ export interface WizardPreviewPayload {
   metodePemilihan: string;
   jawabanForm: Record<string, unknown>;
   drafTeksOverride?: string;
+  /* the edited clauses: the server only checks them again and never drafts anew */
+  clauses?: ApiClause[];
+  /* "provider:model" from GET /ai/status, tried first; absent = the server chooses */
+  model?: string;
 }
 
 export interface CreateContractPayload {

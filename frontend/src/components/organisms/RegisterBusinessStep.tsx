@@ -61,7 +61,8 @@ export default function RegisterBusinessStep({
         id="reg-npwp"
         label="NPWP (opsional)"
         inputMode="numeric"
-        placeholder="15 atau 16 angka"
+        placeholder="Contoh: 01.234.567.8-405.000"
+        hint="15 atau 16 angka."
         value={npwp}
         onChange={(e) => onNpwp(e.target.value)}
         error={fieldError("npwp")}
@@ -70,7 +71,7 @@ export default function RegisterBusinessStep({
         id="reg-address"
         label="Alamat"
         autoComplete="street-address"
-        placeholder="Nama jalan, desa, kecamatan, kota"
+        placeholder="Contoh: Jl. Merdeka 12, Desa Sukamaju, Kec. Ciawi, Kab. Bogor"
         value={address}
         onChange={(e) => onAddress(e.target.value)}
         error={fieldError("address")}

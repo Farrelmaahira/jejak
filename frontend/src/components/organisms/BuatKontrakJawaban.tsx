@@ -34,7 +34,7 @@ export default function BuatKontrakJawaban({ info, template, answers, valueText,
         <FormField label={`Nilai kontrak${template === 'sewa' ? ' per tahun' : ''}`} error={errors.value}>
           <div className="items-center flex relative [&_b]:text-[1.4rem] [&_b]:font-[400] [&_b]:left-14 [&_b]:text-dim [&_b]:absolute [&_input]:pl-42!">
             <b>Rp</b>
-            <input inputMode="numeric" value={valueText} onChange={(e) => onValue(e.target.value)} placeholder="0" />
+            <input inputMode="numeric" value={valueText} onChange={(e) => onValue(e.target.value)} placeholder="Contoh: 150.000.000" />
           </div>
         </FormField>
         <FormField label="Tenggat selesai" error={errors.deadline}>

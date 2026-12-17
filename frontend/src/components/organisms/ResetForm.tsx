@@ -70,7 +70,7 @@ export default function ResetForm({ token }: ResetFormProps) {
               id="reset-password"
               label="Kata sandi baru"
               autoComplete="new-password"
-              placeholder="Minimal 8 karakter"
+              hint="Minimal 8 karakter."
               autoFocus
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -80,7 +80,6 @@ export default function ResetForm({ token }: ResetFormProps) {
               id="reset-confirm"
               label="Konfirmasi kata sandi"
               autoComplete="new-password"
-              placeholder="Ketik ulang kata sandi"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               error={fieldError('confirm')}

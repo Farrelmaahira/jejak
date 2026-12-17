@@ -58,9 +58,9 @@ export const flowTone: Record<ReportFlow, string> = {
 
 export const placeholderFor: Partial<Record<string, string>> = {
   perangkat_desa:
-    "Tulis tanggapan untuk warga. Contoh: Penyedia akan memperbaiki retakan paling lambat Jumat.",
-  bpd: "Catatan untuk desa atau Inspektorat. Wajib diisi untuk klarifikasi, eskalasi, dan selesai.",
-  inspektorat: "Tulis hasil pemeriksaan atau alasan penutupan.",
+    "Contoh: Penyedia akan memperbaiki retakan paling lambat Jumat.",
+  bpd: "Contoh: Mohon desa menjelaskan foto progres minggu lalu.",
+  inspektorat: "Contoh: Hasil cek lapangan sesuai laporan, kasus ditutup.",
 };
 
 export const buatKontrakSteps = [

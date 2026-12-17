@@ -1,4 +1,4 @@
-﻿import type { IllustrationName } from '@/data/illustrations'
+import type { IllustrationName } from '@/data/illustrations'
 
 /* Static copy shown on the landing pages. */
 
@@ -48,4 +48,18 @@ export interface FaqEntry {
 export interface ReportCategory {
   title: string
   note: string
+}
+
+/* One corruption pattern in the landing page panels */
+export interface PatternFinding {
+  icon: string
+  title: string
+  note: string
+  illustration: IllustrationName
+  /* placeholder photo under /public/photos shown while the panel is closed (credits in public/photos/credits.json) */
+  photo: string
+  /* two short keywords shown while the panel is closed */
+  keywords: string[]
+  /* the last panel is the gap JEJAK fills, drawn in blue */
+  answer?: boolean
 }

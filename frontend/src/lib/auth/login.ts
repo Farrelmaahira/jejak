@@ -76,7 +76,7 @@ export async function login(
       const normalizedVillageId = villageIdMap[rawVillageId] || rawVillageId;
 
       // a second party works as its own business; the server's contract list is scoped to it, so the local scope needs the same id
-      const counterpartyId = roleKey === "pihak_kedua" ? (await ownCounterpartyId(Number(data.userId))) || "cp-maju" : undefined;
+      const counterpartyId = roleKey === "pihak_kedua" ? await ownCounterpartyId() : undefined;
       const userRole: UserRole = {
         id: `r-${data.userId}`,
         role: roleKey,
