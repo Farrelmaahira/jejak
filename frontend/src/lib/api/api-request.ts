@@ -42,7 +42,8 @@ export async function apiRequest<T>(
             : JSON.stringify(init.body),
     });
   } catch {
-    return dummyApiRequest<T>(path, init);
+    // Never mock data here: a cold or unreachable server must show as an error, not as a "dummy" draft.
+    return { ok: false, status: 0, code: "NETWORK", error: "Server belum dapat dihubungi. Server mungkin sedang dinyalakan; tunggu sekitar 20 detik lalu coba lagi." };
   }
   // token yang dikirim ditolak = sesi berakhir: keluar sekarang, useRequireSession mengalihkan dashboard ke /masuk
   if (res.status === 401 && token) logout();

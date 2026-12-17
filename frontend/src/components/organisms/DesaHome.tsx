@@ -20,18 +20,17 @@ export default function DesaHome() {
       <PageHead
         label={`Beranda, ${wilayahLabel(role)}`}
         title={`${greeting()}, ${session.name.split(' ')[0]}.`}
-        desc="Ringkasan kontrak desa hari ini. Mulai dari daftar “Perlu tindakan”."
-        actions={<Btn to="/dashboard/kontrak/baru" icon="plus">Buat kontrak</Btn>}
+        desc="Kerjakan dari daftar di bawah, satu per satu. Setiap tombol membuka tempat yang tepat."
+        actions={<Btn to="/dashboard/kontrak/baru" icon="plus">Buat kontrak baru</Btn>}
       />
+      {/* what waits for the village head comes first; numbers and history below */}
+      <Panel title="Yang perlu Anda lakukan" desc={todos.length ? `${todos.length} hal menunggu Anda` : undefined}>
+        <TodoList items={todos} empty="Semua beres. Tidak ada yang menunggu Anda." />
+      </Panel>
       <DesaStats home={home} />
-      <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
-        <Panel title="Perlu tindakan" desc={todos.length ? `${todos.length} hal menunggu Anda` : undefined}>
-          <TodoList items={todos} empty="Semua beres. Tidak ada yang menunggu Anda." />
-        </Panel>
-        <Panel title="Aktivitas terakhir" action={<TextLink href="/dashboard/audit-segel">Lihat semua</TextLink>}>
-          <ActivityFeed limit={7} />
-        </Panel>
-      </div>
+      <Panel title="Aktivitas terakhir" action={<TextLink href="/dashboard/audit-segel">Lihat semua</TextLink>}>
+        <ActivityFeed limit={7} />
+      </Panel>
     </>
   )
 }

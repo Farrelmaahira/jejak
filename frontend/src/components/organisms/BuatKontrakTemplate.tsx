@@ -3,6 +3,8 @@
 import Btn from '@/components/atoms/Btn'
 import ErrorText from '@/components/atoms/ErrorText'
 import FormAlert from '@/components/atoms/FormAlert'
+import AiControls from '@/components/molecules/AiControls'
+import ConfirmDialog from '@/components/molecules/ConfirmDialog'
 import NotAllowed from '@/components/molecules/NotAllowed'
 import PageHead from '@/components/molecules/PageHead'
 import Panel from '@/components/molecules/Panel'
@@ -15,6 +17,7 @@ import BuatKontrakJejak from '@/components/organisms/BuatKontrakJejak'
 import BuatKontrakPihak from '@/components/organisms/BuatKontrakPihak'
 import { useBuatKontrak } from '@/hooks/use-buat-kontrak'
 import { buatKontrakSteps } from '@/data/dash'
+import { partyWithEmail } from '@/lib/master/party-label'
 
 export default function BuatKontrakTemplate() {
   const w = useBuatKontrak()
@@ -31,7 +34,14 @@ export default function BuatKontrakTemplate() {
         {step === 2 && t && template && <BuatKontrakJawaban info={t} template={template} answers={w.answers} valueText={w.valueText} errors={w.errors} regionId={w.regionId} onChange={w.setAnswer} onValue={w.setValue} />}
         {step === 3 && t && template && <BuatKontrakDraf info={t} template={template} draft={draft} onRetry={draft.draftWithAI} onManual={w.writeManual} />}
         {w.reviewing && t && template && draft.audit && (
-          <BuatKontrakJejak info={t} template={template} partyName={w.party?.name} partyId={w.partyId} villageId={w.role.villageId!} answers={w.answers} clauses={draft.clauses} audit={draft.audit} critical={draft.critical} confirmed={w.confirmCritical} onConfirm={w.setConfirmCritical} letterDate={w.letterDate} />
+          <BuatKontrakJejak info={t} template={template} partyName={w.party?.name} partyId={w.partyId} villageId={w.role.villageId!} answers={w.answers} clauses={draft.clauses} audit={draft.audit} critical={draft.critical} letterDate={w.letterDate} />
+        )}
+        {step === 2 && <AiControls ai={w.ai} model={w.aiModel} onModel={w.setAiModel} />}
+        {/* the last chance to see who receives it: two accounts can share a business name */}
+        {w.reviewing && w.party && (
+          <p className="bg-soft rounded-[1.2rem] text-[1.5rem] leading-[1.5] py-12 px-16 [&_strong]:font-[450]">
+            Akan dikirim ke: <strong>{partyWithEmail(w.party)}</strong>
+          </p>
         )}
         {w.errors.step && <ErrorText as="p">{w.errors.step}</ErrorText>}
         {w.fin.failed ? (
@@ -43,17 +53,26 @@ export default function BuatKontrakTemplate() {
           <BuatKontrakFooter
             step={step}
             busy={w.fin.busy}
-            thinking={draft.thinking}
+            // while a failed draft waits to be retried the user may go back, which cancels it
+            thinking={draft.thinking && !draft.wait}
             loadingTemplate={draft.loadingTemplate}
             canNext={!draft.thinking && !(step === 3 && (draft.error || !draft.audit))}
-            critical={w.confirmCritical ? 0 : draft.critical}
             onBack={w.back}
             onNext={w.next}
             onManual={w.writeManual}
-            onFinish={w.fin.finish}
+            onFinish={(send) => (send ? w.send() : void w.fin.finish(false))}
           />
         )}
       </Panel>
+      <ConfirmDialog
+        open={w.asking}
+        title={`Kirim tanpa mengikuti ${draft.critical} saran AI?`}
+        text="AI hanya memberi saran. Kontrak tetap sah dikirim, dan pilihan Anda dicatat."
+        confirmLabel="Ya, kirim"
+        cancelLabel="Lihat saran dulu"
+        onConfirm={w.sendAnyway}
+        onCancel={w.cancelAsk}
+      />
     </>
   )
 }

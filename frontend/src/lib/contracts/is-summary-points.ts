@@ -2,7 +2,7 @@ import type { SummaryPoints } from '@/interfaces/contract'
 
 const isText = (v: unknown): v is string => typeof v === 'string'
 
-/* The summarize response comes from outside, so check its shape before showing it */
+/* The summary (GET /public/contracts/{id}/ringkasan) comes from outside, so check its shape before showing it */
 export function isSummaryPoints(value: unknown): value is SummaryPoints {
   if (!value || typeof value !== 'object') return false
   const v = value as { lead?: unknown; items?: unknown }

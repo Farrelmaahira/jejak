@@ -10,7 +10,8 @@ export function toContractAudit(raw: unknown): ContractAudit | null {
     findings: d.findings.map((f) => {
       const x = (f ?? {}) as Record<string, unknown>
       // fail closed: an unknown severity is shown as critical, never silently downgraded
-      return { kodePasal: String(x.kodePasal ?? ''), tingkat: x.tingkat === 'saran' ? 'saran' : 'kritis', pesan: String(x.pesan ?? '') }
+      const usulan = typeof x.usulan === 'string' && x.usulan.trim() ? x.usulan : undefined
+      return { kodePasal: String(x.kodePasal ?? ''), tingkat: x.tingkat === 'saran' ? 'saran' : 'kritis', pesan: String(x.pesan ?? ''), ...(usulan && { usulan }) }
     }),
   }
 }

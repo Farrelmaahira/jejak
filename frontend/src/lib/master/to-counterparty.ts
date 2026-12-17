@@ -10,7 +10,7 @@ export function toCounterparty(c: CounterpartyResponse): Counterparty {
     name: c.nama,
     type: TYPES[c.jenis?.toLowerCase() ?? ''] ?? 'Penyedia',
     email: c.email ?? '',
-    contact: c.nama,
+    contact: c.namaKontak || c.nama,
     address: c.alamat || '-',
     invited: false,
   }

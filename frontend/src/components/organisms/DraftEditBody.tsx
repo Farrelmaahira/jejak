@@ -25,7 +25,7 @@ export default function DraftEditBody({ c, editor: e, revising }: DraftEditBodyP
       )}
       {e.error && <FormAlert>{e.error}</FormAlert>}
       <div className="items-center flex flex-wrap gap-10">
-        <Btn onClick={e.save} disabled={e.saving}>{e.saving ? 'Menyimpan...' : revising ? `Kirim versi ${e.latest.no + 1}` : 'Simpan perubahan'}</Btn>
+        <Btn onClick={e.save} disabled={e.saving}>{e.saving ? 'Menyimpan...' : revising ? 'Kirim ulang ke pihak kedua' : 'Simpan perubahan'}</Btn>
         <Btn variant="ghost" onClick={e.cancel}>Batal</Btn>
       </div>
     </>

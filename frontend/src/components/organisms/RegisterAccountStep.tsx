@@ -37,7 +37,7 @@ export default function RegisterAccountStep({
         label="Email"
         type="email"
         autoComplete="email"
-        placeholder="nama@usaha.id"
+        placeholder="Contoh: budi@usaha.id"
         value={email}
         onChange={(e) => onEmail(e.target.value)}
         error={fieldError("email")}

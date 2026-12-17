@@ -1,7 +1,5 @@
 import Badge from '@/components/atoms/Badge'
-import Callout from '@/components/atoms/Callout'
 import StepTitle from '@/components/atoms/StepTitle'
-import ConfirmCritical from '@/components/molecules/ConfirmCritical'
 import SummaryList from '@/components/molecules/SummaryList'
 import BuatKontrakSurat from '@/components/organisms/BuatKontrakSurat'
 import type { Answers, Audit, Clause, TemplateInfo, TemplateKey } from '@/interfaces/drafting'
@@ -17,14 +15,13 @@ interface BuatKontrakJejakProps {
   answers: Answers
   clauses: Clause[]
   audit: Audit
+  /* AI suggestions not followed; sending still works (after one question) */
   critical: number
-  confirmed: boolean
-  onConfirm: (checked: boolean) => void
   letterDate: string
 }
 
-/* Wizard step 5: summary of the answers, the audit score and the letter preview */
-export default function BuatKontrakJejak({ info, template, partyName, partyId, villageId, answers, clauses, audit, critical, confirmed, onConfirm, letterDate }: BuatKontrakJejakProps) {
+/* Wizard step 5: summary of the answers, the AI suggestions left and the letter preview */
+export default function BuatKontrakJejak({ info, template, partyName, partyId, villageId, answers, clauses, audit, critical, letterDate }: BuatKontrakJejakProps) {
   return (
     <div>
       <StepTitle>Periksa lalu simpan</StepTitle>
@@ -36,16 +33,10 @@ export default function BuatKontrakJejak({ info, template, partyName, partyId, v
           ['Nilai', formatRp(answers.value)],
           ['Tenggat', fmtDate(answers.deadline)],
           ['Pembayaran', answers.scheme === 'Termin' ? `${answers.terms} termin` : 'Sekaligus'],
-          ['Skor audit AI', <>{audit.score}/100 {critical > 0 && <Badge tone="red">{critical} temuan kritis</Badge>}</>],
+          ['Saran AI', <>{critical > 0 ? <Badge tone="tint">{critical} saran belum diikuti</Badge> : 'Semua saran sudah ditinjau'} <small className="text-dim">(kelengkapan {audit.score} dari 100)</small></>],
           ['Jumlah pasal', clauses.length],
         ]}
       />
-      {critical > 0 && (
-        <Callout tone="red" icon="alert">
-          Masih ada temuan kritis. Draf bisa disimpan. Untuk mengirim ke pihak kedua, perbaiki temuannya atau konfirmasi di bawah.
-        </Callout>
-      )}
-      {critical > 0 && <ConfirmCritical count={critical} checked={confirmed} onChange={onConfirm} />}
       <BuatKontrakSurat template={template} answers={answers} clauses={clauses} villageId={villageId} partyId={partyId} date={letterDate} />
     </div>
   )

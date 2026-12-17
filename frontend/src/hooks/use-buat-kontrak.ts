@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useAiStatus } from '@/hooks/use-ai-status'
 import { useDash } from '@/hooks/use-dash'
 import { useContractDraft } from '@/hooks/use-contract-draft'
 import { useFinishContract } from '@/hooks/use-finish-contract'
@@ -21,6 +22,10 @@ export function useBuatKontrak() {
   const { session } = useDash()
   const parties = counterpartyStore.use()
   useSyncCounterparties()
+  // the wizard opens before "Bantu dengan AI" is pressed: asking the AI status wakes the engine now
+  const ai = useAiStatus()
+  // "provider:model" picked by the user; empty = the server chooses
+  const [aiModel, setAiModel] = useState('')
   const [step, setStep] = useState(0)
   const [template, setTemplate] = useState<TemplateKey | null>(null)
   const [partyId, setPartyId] = useState('')
@@ -33,11 +38,17 @@ export function useBuatKontrak() {
   const t = template ? templates[template] : null
   // only parties the server knows (the demo accounts' businesses): local sample parties cannot receive a contract
   const choices = useMemo(() => (t ? parties.filter((p) => partyApiId(p.id) !== null && t.partyTypes.includes(p.type)) : []), [parties, t])
-  const draft = useContractDraft({ template, answers, partyId, regionId, villageId: role.villageId, onAnswers: setAnswers })
+  const draft = useContractDraft({ template, answers, partyId, regionId, villageId: role.villageId, aiModel, onAnswers: setAnswers })
   // only the letter's date: signing waits until the second party approves, on the server (see SignStepsPanel)
   const [letterDate, setLetterDate] = useState('')
-  const [confirmCritical, setConfirmCritical] = useState(false)
-  const fin = useFinishContract({ template, answers, partyId, clauses: draft.clauses, audit: draft.audit, source: draft.source, session, confirmCritical })
+  const fin = useFinishContract({ template, answers, partyId, clauses: draft.clauses, audit: draft.audit, source: draft.source, session })
+  // sending is always possible: with AI suggestions not followed, one question first (the server records the choice)
+  const [asking, setAsking] = useState(false)
+  const send = () => (draft.critical ? setAsking(true) : void fin.finish(true))
+  const sendAnyway = () => {
+    setAsking(false)
+    void fin.finish(true, true)
+  }
 
   const pickTemplate = (k: TemplateKey) => {
     setTemplate(k)
@@ -81,8 +92,8 @@ export function useBuatKontrak() {
   }
 
   return {
-    session, role, regionId, step, back: () => setStep((s) => s - 1), template, t, choices, partyId, setPartyId,
-    party: parties.find((p) => p.id === partyId), answers, setAnswer, valueText, setValue, errors, fin, confirmCritical, setConfirmCritical,
+    session, role, regionId, step, back: () => { draft.cancel(); setStep((s) => s - 1) }, ai, aiModel, setAiModel, template, t, choices, partyId, setPartyId,
+    party: parties.find((p) => p.id === partyId), answers, setAnswer, valueText, setValue, errors, fin, asking, cancelAsk: () => setAsking(false), send, sendAnyway,
     draft, letterDate, pickTemplate, writeManual, next, reviewing: step === REVIEW_STEP,
   }
 }

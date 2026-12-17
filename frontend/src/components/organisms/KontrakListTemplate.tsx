@@ -27,7 +27,7 @@ export default function KontrakListTemplate() {
         {list.length ? (
           <DataTable columns={columns}>
             {list.map((c) => (
-              <ContractRow key={c.apiId ?? c.code} c={c} role={role} mine={needsMe(c)} />
+              <ContractRow key={c.code} c={c} role={role} mine={needsMe(c)} />
             ))}
           </DataTable>
         ) : (

@@ -39,7 +39,7 @@ export default function ForgotForm({ initialEmail }: ForgotFormProps) {
               label="Email"
               type="email"
               autoComplete="email"
-              placeholder="nama@desa.id"
+              placeholder="Contoh: budi@desa.id"
               autoFocus
               value={email}
               onChange={(e) => setEmail(e.target.value)}

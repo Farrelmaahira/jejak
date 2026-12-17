@@ -22,6 +22,7 @@ export function fromServerAudit(
       text: f.pesan,
       clauseKey: f.kodePasal || undefined,
       fixable: false,
+      usulan: f.usulan,
       applied:
         Boolean(f.kodePasal) &&
         textOf(clauses, f.kodePasal) !== textOf(original, f.kodePasal),

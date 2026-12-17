@@ -31,7 +31,7 @@ export default function ProgressFormPanel({ c, form: f }: ProgressFormPanelProps
             </select>
           </FormField>
           <FormField label="Tautan foto bukti (https, satu per baris)">
-            <textarea rows={2} value={f.links} onChange={(e) => f.setLinks(e.target.value)} placeholder="https://..." />
+            <textarea rows={2} value={f.links} onChange={(e) => f.setLinks(e.target.value)} placeholder="Contoh: https://drive.google.com/foto-pondasi" />
           </FormField>
         </>
       ) : (

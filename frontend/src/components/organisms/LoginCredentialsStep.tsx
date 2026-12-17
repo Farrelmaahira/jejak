@@ -55,7 +55,7 @@ export default function LoginCredentialsStep({ email, password, error, busy, res
         label="Email"
         type="email"
         autoComplete="email"
-        placeholder="nama@desa.id"
+        placeholder="Contoh: budi@desa.id"
         autoFocus
         value={email}
         onChange={(e) => onEmail(e.target.value)}
@@ -66,7 +66,6 @@ export default function LoginCredentialsStep({ email, password, error, busy, res
           id="login-password"
           label="Kata sandi"
           autoComplete="current-password"
-          placeholder="Minimal 8 karakter"
           value={password}
           onChange={(e) => onPassword(e.target.value)}
           error={fieldError('password')}

@@ -2,6 +2,7 @@ import type { Todo } from '@/interfaces/dash'
 import Empty from '@/components/molecules/Empty'
 import Link from 'next/link'
 import Icon from '@/components/atoms/Icon'
+import { shownCode } from '@/lib/db/shown-code'
 
 interface TodoListProps { items: Todo[]; empty: string }
 
@@ -18,7 +19,7 @@ export default function TodoList({ items, empty }: TodoListProps) {
             <span className="grid gap-2 min-w-0 [&_strong]:text-[1.45rem] [&_strong]:font-[420] [&_small]:text-[1.25rem]! [&_small]:text-dim [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [.d-todo_a.is-new_&_strong]:font-[500]">
               <strong>{t.text}</strong>
               <small>
-                <code>{t.c.code}</code> {t.c.title}
+                <code>{shownCode(t.c)}</code> {t.c.title}
               </small>
             </span>
             {t.when && <span className="text-[1.25rem] text-dim overflow-hidden text-ellipsis whitespace-nowrap max-md:[grid-column:2] max-md:-mt-8">{t.when}</span>}

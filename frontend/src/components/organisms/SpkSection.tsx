@@ -1,6 +1,8 @@
 'use client'
 
 import Btn from '@/components/atoms/Btn'
+import LoadingRegion from '@/components/atoms/LoadingRegion'
+import Skeleton from '@/components/atoms/Skeleton'
 import Hint from '@/components/atoms/Hint'
 import Panel from '@/components/molecules/Panel'
 import SummaryList from '@/components/molecules/SummaryList'
@@ -23,10 +25,22 @@ export default function SpkSection({ c: local, session }: SpkSectionProps) {
   const spk = useSpkForm(c, session, t.reload)
   const isDesa = session.role.role === 'perangkat_desa'
 
+  const title = 'Surat Perintah Kerja'
+  const desc = 'SPK menandai pekerjaan resmi dimulai. Setelah kontrak dipublikasikan dan SPK terbit, status menjadi Berjalan.'
+  // while the server answers, the same panel with placeholder values, so nothing below moves when it arrives
+  if (t.server && !t.result)
+    return (
+      <Panel title={title} desc={desc}>
+        <LoadingRegion label="Memuat SPK dari server">
+          <SummaryList rows={['Nomor', 'Tanggal', 'Mulai', 'Selesai'].map((l) => [l, <Skeleton key={l} className="h-16 my-3 w-2/5" />])} />
+        </LoadingRegion>
+        {isDesa && <Skeleton className="h-36 rounded-[3rem] w-110" />}
+      </Panel>
+    )
   if (t.server && !t.result?.ok) return <TerminState result={t.result} />
 
   return (
-    <Panel title="Surat Perintah Kerja" desc="SPK menandai pekerjaan resmi dimulai. Setelah kontrak dipublikasikan dan SPK terbit, status menjadi Berjalan.">
+    <Panel title={title} desc={desc}>
       {isDesa && (spk.editing || !c.spk) ? (
         <SpkForm c={c} spk={spk} />
       ) : c.spk ? (

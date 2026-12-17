@@ -1,5 +1,6 @@
 import AuditUnavailableNotice from "@/components/molecules/AuditUnavailableNotice";
 import Badge from "@/components/atoms/Badge";
+import FormAlert from "@/components/atoms/FormAlert";
 import Hint from "@/components/atoms/Hint";
 import StepTitle from "@/components/atoms/StepTitle";
 import AuditPanel from "@/components/organisms/AuditPanel";
@@ -37,7 +38,8 @@ export default function BuatKontrakDraf({
     edit,
     applySuggestion,
   } = draft;
-  if (error && !thinking)
+  // a failed first draft replaces the step; a failed new check keeps the edited clauses on screen
+  if (error && !thinking && !clauses.length)
     return (
       <DraftError
         error={error}
@@ -46,7 +48,7 @@ export default function BuatKontrakDraf({
         onManual={onManual}
       />
     );
-  if (thinking || !audit) return <DraftLoading />;
+  if (thinking || !audit) return <DraftLoading wait={draft.wait} />;
   return (
     <div className="[align-items:start] grid gap-24 lg:grid-cols-[minmax(0,1.5fr)_minmax(32rem,1fr)] d-draft">
       <div>
@@ -67,12 +69,13 @@ export default function BuatKontrakDraf({
         ) : (
           <>
             <Hint>
-              Klik pasal untuk mengubah isinya. Hasil audit diperbarui otomatis.
+              Tekan Ubah pada pasal mana pun untuk menyunting isinya. Saran AI ada di bawah pasalnya.
             </Hint>
             {model !== null && (
-              <p className="items-center flex flex-wrap gap-8 text-[1.3rem] text-dim mt-6">
+              // the model id is technical: kept as a tooltip, the line itself stays plain
+              <p title={model ? `Model: ${model}` : undefined} className="items-center flex flex-wrap gap-8 text-[1.3rem] text-dim mt-6">
                 <Badge tone="blue">AI</Badge>
-                {model && `Disusun oleh ${model}`}
+                Disusun oleh AI
               </p>
             )}
             <ClauseList
@@ -81,13 +84,24 @@ export default function BuatKontrakDraf({
               onEdit={(key, text) =>
                 edit(clauses.map((c) => (c.key === key ? { ...c, text } : c)))
               }
+              onApply={draft.applyUsulan}
+              onDismiss={draft.dismiss}
             />
           </>
         )}
       </div>
       <div className="grid gap-16">
         {draft.auditNotice && <AuditUnavailableNotice message={draft.auditNotice} />}
-        <AuditPanel audit={audit} onApply={applySuggestion} fromServer={draft.fromServer} />
+        {error && <FormAlert>{error}</FormAlert>}
+        <AuditPanel
+          audit={audit}
+          onApply={applySuggestion}
+          onDismiss={draft.dismiss}
+          fromServer={draft.fromServer}
+          inline={mode === "ai"}
+          onRecheck={mode === "ai" ? draft.recheck : undefined}
+          checking={draft.checking}
+        />
       </div>
     </div>
   );

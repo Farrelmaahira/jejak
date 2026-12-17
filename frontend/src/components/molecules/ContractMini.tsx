@@ -4,6 +4,7 @@ import StatusBadge from "@/components/atoms/StatusBadge";
 import Bar from "@/components/atoms/Bar";
 import { progressOf } from "@/lib/db/progress-of";
 import { isLate } from "@/lib/db/is-late";
+import { shownCode } from "@/lib/db/shown-code";
 
 interface ContractMiniProps {
   c: DContract;
@@ -16,7 +17,7 @@ export default function ContractMini({ c }: ContractMiniProps) {
       href={`/dashboard/kontrak/${c.code}`}
     >
       <div className="items-center flex justify-between [&_code]:text-[1.2rem] [&_code]:text-dim">
-        <code>{c.code}</code>
+        <code>{shownCode(c)}</code>
         <StatusBadge status={c.status} />
       </div>
       <strong>{c.title}</strong>

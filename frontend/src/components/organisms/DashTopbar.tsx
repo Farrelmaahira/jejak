@@ -30,7 +30,7 @@ export default function DashTopbar({
         <Icon name="sidebar" />
       </button>
       <p className="flex-1 text-[1.3rem] tracking-[0.04em] text-dim uppercase [&_span::before]:content-['/'] [&_span::before]:my-0 [&_span::before]:mx-8">
-        Dashboard <span>{roleLabels[session.role.role]}</span>
+        Dashboard <span>{session.role.title || roleLabels[session.role.role]}</span>
       </p>
       <Notifications session={session} />
       <DashUserMenu session={session} onSignOut={onSignOut} />

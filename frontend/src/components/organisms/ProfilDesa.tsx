@@ -1,26 +1,28 @@
-﻿'use client'
+﻿"use client";
 
-import { useDash } from '@/hooks/use-dash'
-import { db } from '@/lib/db/db'
-import { counterpartyStore } from '@/lib/master/counterparty-store'
-import { villageById } from '@/lib/master/village-by-id'
-import { regionRules, villageHeads } from '@/data/master'
-import { usersForVillage } from '@/lib/auth/users-for-village'
-import { scopeContracts } from '@/lib/db/scope-contracts'
-import Panel from '@/components/molecules/Panel'
-import { regionById } from '@/lib/master/region-by-id'
-import { formatRp } from '@/lib/contracts/format-rp'
-import Link from 'next/link'
-import Badge from '@/components/atoms/Badge'
+import { useDash } from "@/hooks/use-dash";
+import { db } from "@/lib/db/db";
+import { counterpartyStore } from "@/lib/master/counterparty-store";
+import { villageById } from "@/lib/master/village-by-id";
+import { regionRules, villageHeads } from "@/data/master";
+import { usersForVillage } from "@/lib/auth/users-for-village";
+import { scopeContracts } from "@/lib/db/scope-contracts";
+import Panel from "@/components/molecules/Panel";
+import { regionById } from "@/lib/master/region-by-id";
+import { formatRp } from "@/lib/contracts/format-rp";
+import Link from "next/link";
+import Badge from "@/components/atoms/Badge";
 
 export default function ProfilDesa() {
-  const { session } = useDash()
-  const d = db.use()
-  const parties = counterpartyStore.use()
-  const v = villageById(session.role.villageId)!
-  const rule = regionRules[v.regionId]
-  const people = usersForVillage(v.id)
-  const used = new Set(scopeContracts(d, session.role).map((c) => c.counterpartyId))
+  const { session } = useDash();
+  const d = db.use();
+  const parties = counterpartyStore.use();
+  const v = villageById(session.role.villageId)!;
+  const rule = regionRules[v.regionId];
+  const people = usersForVillage(v.id);
+  const used = new Set(
+    scopeContracts(d, session.role).map((c) => c.counterpartyId),
+  );
   return (
     <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
       <Panel title={`Desa ${v.name}`}>
@@ -45,12 +47,15 @@ export default function ProfilDesa() {
             <dt>Batas pengadaan langsung</dt>
             <dd>
               {formatRp(rule.directMax)}
-              <small className="block text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">{rule.basis}</small>
+              <small className="block text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">
+                {rule.basis}
+              </small>
             </dd>
           </div>
         </dl>
         <p className="text-[1.25rem] leading-[1.5] text-dim [&_a]:border-b-[0.1rem] [&_a]:border-b-current [&_a]:[border-bottom-style:solid]">
-          Data wilayah dikelola <Link href="/dashboard/admin-daerah">Admin Daerah</Link>.
+          Data wilayah dikelola{" "}
+          <Link href="/dashboard/admin-daerah">Admin Daerah</Link>.
         </p>
       </Panel>
       <div className="grid gap-20 [&>*]:min-w-0">
@@ -64,7 +69,13 @@ export default function ProfilDesa() {
                     {p.role.title}, {p.email}
                   </small>
                 </div>
-                <Badge tone={p.status === 'aktif' ? 'done' : 'muted'}>{p.status === 'aktif' ? 'Aktif' : p.status === 'dikunci' ? 'Dikunci' : 'Menunggu'}</Badge>
+                <Badge tone={p.status === "aktif" ? "done" : "muted"}>
+                  {p.status === "aktif"
+                    ? "Aktif"
+                    : p.status === "dikunci"
+                      ? "Dikunci"
+                      : "Menunggu"}
+                </Badge>
               </li>
             ))}
           </ul>
@@ -81,12 +92,14 @@ export default function ProfilDesa() {
                       {p.type}, {p.contact}, {p.email}
                     </small>
                   </div>
-                  {p.invited && !used.has(p.id) && <Badge tone="tint">Diundang</Badge>}
+                  {p.invited && !used.has(p.id) && (
+                    <Badge tone="tint">Diundang</Badge>
+                  )}
                 </li>
               ))}
           </ul>
         </Panel>
       </div>
     </div>
-  )
+  );
 }

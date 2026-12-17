@@ -24,7 +24,7 @@ export default function ReviewThread({ c, review: rv, session, canAnswer }: Revi
   return (
     <li className={cn(rv.resolved && 'bg-soft text-dim')}>
       <header>
-        <Badge tone="outline">{clause?.title ?? rv.clauseKey} (v{rv.versionNo})</Badge>
+        <Badge tone="outline">{clause?.title ?? rv.clauseKey}</Badge>
         {rv.resolved ? <Badge tone="done">Selesai</Badge> : <Badge tone="tint">Terbuka</Badge>}
       </header>
       <p>{rv.text}</p>
@@ -41,7 +41,7 @@ export default function ReviewThread({ c, review: rv, session, canAnswer }: Revi
       ))}
       {!rv.resolved && canAnswer && (
         <div className="[&_input]:bg-white [&_input]:border-[0.15rem] [&_input]:border-[#d6d6d2] [&_input]:border-solid [&_input]:rounded-[1.2rem] [&_input]:text-ink [&_input]:[outline:none] [&_input]:[transition:border-color_0.2s,_box-shadow_0.2s] [&_input:focus]:border-blue [&_input:focus]:[box-shadow:0.3rem_0.3rem_0_var(--color-blue)] items-center flex flex-wrap gap-6 [&_input]:flex-[1_1_20rem] [&_input]:text-[1.4rem] [&_input]:min-h-38 [&_input]:py-6 [&_input]:px-12 [&_input]:w-auto">
-          <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Balas komentar" aria-label="Balas komentar" />
+          <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Contoh: Sudah kami ubah sesuai komentar." aria-label="Balas komentar" />
           <Btn
             small
             variant="ghost"

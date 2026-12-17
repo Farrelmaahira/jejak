@@ -1,5 +1,6 @@
 ﻿import Badge from "@/components/atoms/Badge";
 import type { Counterparty } from "@/interfaces/master";
+import { partyLabel } from "@/lib/master/party-label";
 import { cn } from "@/lib/utils";
 
 interface PartyOptionProps {
@@ -31,10 +32,10 @@ export default function PartyOption({
         onChange={onPick}
       />
       <span>
-        <strong>{party.name}</strong>
-        <small>
-          {party.type}, {party.contact}, {party.email}
-        </small>
+        <strong>{partyLabel(party)}</strong>
+        {/* the account email is what tells two accounts of one business apart, so it is never cut off */}
+        <span className="text-[1.4rem] [overflow-wrap:anywhere]">{party.email || "Email akun belum ada"}</span>
+        <small>{party.type}</small>
       </span>
       {party.invited && <Badge tone="tint">Diundang</Badge>}
     </label>
