@@ -545,6 +545,22 @@ func TestPreviewPassesChosenModelAndRejectsBadOne(t *testing.T) {
 	}
 }
 
+func TestPreviewReauditsEditedClausesWithoutRedrafting(t *testing.T) {
+	c := newTC(t, domain.StatusDraft)
+	body := previewBody
+	body.Clauses = []domain.Clause{{KodePasal: "P-01", Judul: "Lingkup", Isi: "Isi yang disunting kades.", Urutan: 1}}
+	w := c.do("POST", "/api/v1/contracts/wizard/preview", 1, domain.RoleKades, 1, body)
+	var got domain.ContractDraftPreview
+	_ = json.Unmarshal(w.Body.Bytes(), &got)
+	if w.Code != http.StatusOK || c.ai.draftCalls != 0 || c.ai.auditCalls != 1 || len(got.Clauses) != 1 || got.Clauses[0].Isi != "Isi yang disunting kades." || got.DraftModel != "disunting" {
+		t.Fatalf("pasal sunting harus diaudit tanpa draf ulang: %d draft=%d audit=%d %s", w.Code, c.ai.draftCalls, c.ai.auditCalls, w.Body.String())
+	}
+	body.Clauses = append(body.Clauses, domain.Clause{KodePasal: "P-01", Isi: "dobel"})
+	if w := c.do("POST", "/api/v1/contracts/wizard/preview", 1, domain.RoleKades, 1, body); w.Code != http.StatusBadRequest {
+		t.Fatalf("kode pasal dobel harus 400, dapat %d", w.Code)
+	}
+}
+
 func TestAIStatus(t *testing.T) {
 	c := newTC(t, domain.StatusDraft)
 	var got handlers.AIStatusResponse
