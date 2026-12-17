@@ -73,6 +73,7 @@ message Finding {
   string kode_pasal = 1;   // kosong = temuan umum
   Severity tingkat = 2;
   string pesan = 3;
+  string usulan = 4;       // isi pasal pengganti yang diusulkan AI; kosong = tidak ada usulan teks
 }
 
 message AuditContractResponse {

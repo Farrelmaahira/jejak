@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x08\x61i.proto\x12\x0bjejak.ai.v1\"Q\n\x0eLegalReference\x12\n\n\x02id\x18\x01 \x01(\x03\x12\x11\n\tperaturan\x18\x02 \x01(\t\x12\x13\n\x0bnomor_pasal\x18\x03 \x01(\t\x12\x0b\n\x03isi\x18\x04 \x01(\t\"d\n\x06\x43lause\x12\x12\n\nkode_pasal\x18\x01 \x01(\t\x12\r\n\x05judul\x18\x02 \x01(\t\x12\x0b\n\x03isi\x18\x03 \x01(\t\x12\x0e\n\x06urutan\x18\x04 \x01(\x05\x12\x1a\n\x12legal_reference_id\x18\x05 \x01(\x03\"\xa4\x02\n\x14\x44raftContractRequest\x12(\n\x05jenis\x18\x01 \x01(\x0e\x32\x19.jejak.ai.v1.ContractType\x12?\n\x07jawaban\x18\x02 \x03(\x0b\x32..jejak.ai.v1.DraftContractRequest.JawabanEntry\x12+\n\x0e\x63lause_library\x18\x03 \x03(\x0b\x32\x13.jejak.ai.v1.Clause\x12\x35\n\x10legal_references\x18\x04 \x03(\x0b\x32\x1b.jejak.ai.v1.LegalReference\x12\r\n\x05model\x18\x05 \x01(\t\x1a.\n\x0cJawabanEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t:\x02\x38\x01\"L\n\x15\x44raftContractResponse\x12$\n\x07\x63lauses\x18\x01 \x03(\x0b\x32\x13.jejak.ai.v1.Clause\x12\r\n\x05model\x18\x02 \x01(\t\"\xca\x01\n\x14\x41uditContractRequest\x12(\n\x05jenis\x18\x01 \x01(\x0e\x32\x19.jejak.ai.v1.ContractType\x12$\n\x07\x63lauses\x18\x02 \x03(\x0b\x32\x13.jejak.ai.v1.Clause\x12\x1c\n\x14mandatory_kode_pasal\x18\x03 \x03(\t\x12\x35\n\x10legal_references\x18\x04 \x03(\x0b\x32\x1b.jejak.ai.v1.LegalReference\x12\r\n\x05model\x18\x05 \x01(\t\"T\n\x07\x46inding\x12\x12\n\nkode_pasal\x18\x01 \x01(\t\x12&\n\x07tingkat\x18\x02 \x01(\x0e\x32\x15.jejak.ai.v1.Severity\x12\r\n\x05pesan\x18\x03 \x01(\t\"\\\n\x15\x41uditContractResponse\x12&\n\x08\x66indings\x18\x01 \x03(\x0b\x32\x14.jejak.ai.v1.Finding\x12\x0c\n\x04skor\x18\x02 \x01(\x01\x12\r\n\x05model\x18\x03 \x01(\t\"!\n\x11RedactTextRequest\x12\x0c\n\x04text\x18\x01 \x01(\t\":\n\x12RedactTextResponse\x12\x0c\n\x04text\x18\x01 \x01(\t\x12\x16\n\x0eredacted_kinds\x18\x02 \x03(\t\"\x96\x01\n\x18SummarizeContractRequest\x12\r\n\x05judul\x18\x01 \x01(\t\x12\r\n\x05jenis\x18\x02 \x01(\t\x12\r\n\x05nilai\x18\x03 \x01(\x01\x12\x0f\n\x07tenggat\x18\x04 \x01(\t\x12\x15\n\rpihak_pertama\x18\x05 \x01(\t\x12\x13\n\x0bpihak_kedua\x18\x06 \x01(\t\x12\x10\n\x08isi_teks\x18\x07 \x01(\t\"+\n\x0cSummaryPoint\x12\r\n\x05title\x18\x01 \x01(\t\x12\x0c\n\x04\x64\x65sc\x18\x02 \x01(\t\"b\n\x19SummarizeContractResponse\x12\x0c\n\x04lead\x18\x01 \x01(\t\x12(\n\x05items\x18\x02 \x03(\x0b\x32\x19.jejak.ai.v1.SummaryPoint\x12\r\n\x05model\x18\x03 \x01(\t\"\x0f\n\rStatusRequest\" \n\x0eStatusResponse\x12\x0e\n\x06models\x18\x01 \x03(\t*w\n\x0c\x43ontractType\x12\x1d\n\x19\x43ONTRACT_TYPE_UNSPECIFIED\x10\x00\x12\r\n\tPENGADAAN\x10\x01\x12\t\n\x05HIBAH\x10\x02\x12\x15\n\x11KERJA_SAMA_BUMDES\x10\x03\x12\r\n\tSEWA_ASET\x10\x04\x12\x08\n\x04UMKM\x10\x05*;\n\x08Severity\x12\x18\n\x14SEVERITY_UNSPECIFIED\x10\x00\x12\n\n\x06KRITIS\x10\x01\x12\t\n\x05SARAN\x10\x02\x32\xb0\x03\n\x08\x41iEngine\x12V\n\rDraftContract\x12!.jejak.ai.v1.DraftContractRequest\x1a\".jejak.ai.v1.DraftContractResponse\x12V\n\rAuditContract\x12!.jejak.ai.v1.AuditContractRequest\x1a\".jejak.ai.v1.AuditContractResponse\x12M\n\nRedactText\x12\x1e.jejak.ai.v1.RedactTextRequest\x1a\x1f.jejak.ai.v1.RedactTextResponse\x12\x62\n\x11SummarizeContract\x12%.jejak.ai.v1.SummarizeContractRequest\x1a&.jejak.ai.v1.SummarizeContractResponse\x12\x41\n\x06Status\x12\x1a.jejak.ai.v1.StatusRequest\x1a\x1b.jejak.ai.v1.StatusResponseB$Z\"jejak-backend/gen/jejak/ai/v1;aiv1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x08\x61i.proto\x12\x0bjejak.ai.v1\"Q\n\x0eLegalReference\x12\n\n\x02id\x18\x01 \x01(\x03\x12\x11\n\tperaturan\x18\x02 \x01(\t\x12\x13\n\x0bnomor_pasal\x18\x03 \x01(\t\x12\x0b\n\x03isi\x18\x04 \x01(\t\"d\n\x06\x43lause\x12\x12\n\nkode_pasal\x18\x01 \x01(\t\x12\r\n\x05judul\x18\x02 \x01(\t\x12\x0b\n\x03isi\x18\x03 \x01(\t\x12\x0e\n\x06urutan\x18\x04 \x01(\x05\x12\x1a\n\x12legal_reference_id\x18\x05 \x01(\x03\"\xa4\x02\n\x14\x44raftContractRequest\x12(\n\x05jenis\x18\x01 \x01(\x0e\x32\x19.jejak.ai.v1.ContractType\x12?\n\x07jawaban\x18\x02 \x03(\x0b\x32..jejak.ai.v1.DraftContractRequest.JawabanEntry\x12+\n\x0e\x63lause_library\x18\x03 \x03(\x0b\x32\x13.jejak.ai.v1.Clause\x12\x35\n\x10legal_references\x18\x04 \x03(\x0b\x32\x1b.jejak.ai.v1.LegalReference\x12\r\n\x05model\x18\x05 \x01(\t\x1a.\n\x0cJawabanEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t:\x02\x38\x01\"L\n\x15\x44raftContractResponse\x12$\n\x07\x63lauses\x18\x01 \x03(\x0b\x32\x13.jejak.ai.v1.Clause\x12\r\n\x05model\x18\x02 \x01(\t\"\xca\x01\n\x14\x41uditContractRequest\x12(\n\x05jenis\x18\x01 \x01(\x0e\x32\x19.jejak.ai.v1.ContractType\x12$\n\x07\x63lauses\x18\x02 \x03(\x0b\x32\x13.jejak.ai.v1.Clause\x12\x1c\n\x14mandatory_kode_pasal\x18\x03 \x03(\t\x12\x35\n\x10legal_references\x18\x04 \x03(\x0b\x32\x1b.jejak.ai.v1.LegalReference\x12\r\n\x05model\x18\x05 \x01(\t\"d\n\x07\x46inding\x12\x12\n\nkode_pasal\x18\x01 \x01(\t\x12&\n\x07tingkat\x18\x02 \x01(\x0e\x32\x15.jejak.ai.v1.Severity\x12\r\n\x05pesan\x18\x03 \x01(\t\x12\x0e\n\x06usulan\x18\x04 \x01(\t\"\\\n\x15\x41uditContractResponse\x12&\n\x08\x66indings\x18\x01 \x03(\x0b\x32\x14.jejak.ai.v1.Finding\x12\x0c\n\x04skor\x18\x02 \x01(\x01\x12\r\n\x05model\x18\x03 \x01(\t\"!\n\x11RedactTextRequest\x12\x0c\n\x04text\x18\x01 \x01(\t\":\n\x12RedactTextResponse\x12\x0c\n\x04text\x18\x01 \x01(\t\x12\x16\n\x0eredacted_kinds\x18\x02 \x03(\t\"\x96\x01\n\x18SummarizeContractRequest\x12\r\n\x05judul\x18\x01 \x01(\t\x12\r\n\x05jenis\x18\x02 \x01(\t\x12\r\n\x05nilai\x18\x03 \x01(\x01\x12\x0f\n\x07tenggat\x18\x04 \x01(\t\x12\x15\n\rpihak_pertama\x18\x05 \x01(\t\x12\x13\n\x0bpihak_kedua\x18\x06 \x01(\t\x12\x10\n\x08isi_teks\x18\x07 \x01(\t\"+\n\x0cSummaryPoint\x12\r\n\x05title\x18\x01 \x01(\t\x12\x0c\n\x04\x64\x65sc\x18\x02 \x01(\t\"b\n\x19SummarizeContractResponse\x12\x0c\n\x04lead\x18\x01 \x01(\t\x12(\n\x05items\x18\x02 \x03(\x0b\x32\x19.jejak.ai.v1.SummaryPoint\x12\r\n\x05model\x18\x03 \x01(\t\"\x0f\n\rStatusRequest\" \n\x0eStatusResponse\x12\x0e\n\x06models\x18\x01 \x03(\t*w\n\x0c\x43ontractType\x12\x1d\n\x19\x43ONTRACT_TYPE_UNSPECIFIED\x10\x00\x12\r\n\tPENGADAAN\x10\x01\x12\t\n\x05HIBAH\x10\x02\x12\x15\n\x11KERJA_SAMA_BUMDES\x10\x03\x12\r\n\tSEWA_ASET\x10\x04\x12\x08\n\x04UMKM\x10\x05*;\n\x08Severity\x12\x18\n\x14SEVERITY_UNSPECIFIED\x10\x00\x12\n\n\x06KRITIS\x10\x01\x12\t\n\x05SARAN\x10\x02\x32\xb0\x03\n\x08\x41iEngine\x12V\n\rDraftContract\x12!.jejak.ai.v1.DraftContractRequest\x1a\".jejak.ai.v1.DraftContractResponse\x12V\n\rAuditContract\x12!.jejak.ai.v1.AuditContractRequest\x1a\".jejak.ai.v1.AuditContractResponse\x12M\n\nRedactText\x12\x1e.jejak.ai.v1.RedactTextRequest\x1a\x1f.jejak.ai.v1.RedactTextResponse\x12\x62\n\x11SummarizeContract\x12%.jejak.ai.v1.SummarizeContractRequest\x1a&.jejak.ai.v1.SummarizeContractResponse\x12\x41\n\x06Status\x12\x1a.jejak.ai.v1.StatusRequest\x1a\x1b.jejak.ai.v1.StatusResponseB$Z\"jejak-backend/gen/jejak/ai/v1;aiv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -34,10 +34,10 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._serialized_options = b'Z\"jejak-backend/gen/jejak/ai/v1;aiv1'
   _globals['_DRAFTCONTRACTREQUEST_JAWABANENTRY']._loaded_options = None
   _globals['_DRAFTCONTRACTREQUEST_JAWABANENTRY']._serialized_options = b'8\001'
-  _globals['_CONTRACTTYPE']._serialized_start=1412
-  _globals['_CONTRACTTYPE']._serialized_end=1531
-  _globals['_SEVERITY']._serialized_start=1533
-  _globals['_SEVERITY']._serialized_end=1592
+  _globals['_CONTRACTTYPE']._serialized_start=1428
+  _globals['_CONTRACTTYPE']._serialized_end=1547
+  _globals['_SEVERITY']._serialized_start=1549
+  _globals['_SEVERITY']._serialized_end=1608
   _globals['_LEGALREFERENCE']._serialized_start=25
   _globals['_LEGALREFERENCE']._serialized_end=106
   _globals['_CLAUSE']._serialized_start=108
@@ -51,23 +51,23 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_AUDITCONTRACTREQUEST']._serialized_start=584
   _globals['_AUDITCONTRACTREQUEST']._serialized_end=786
   _globals['_FINDING']._serialized_start=788
-  _globals['_FINDING']._serialized_end=872
-  _globals['_AUDITCONTRACTRESPONSE']._serialized_start=874
-  _globals['_AUDITCONTRACTRESPONSE']._serialized_end=966
-  _globals['_REDACTTEXTREQUEST']._serialized_start=968
-  _globals['_REDACTTEXTREQUEST']._serialized_end=1001
-  _globals['_REDACTTEXTRESPONSE']._serialized_start=1003
-  _globals['_REDACTTEXTRESPONSE']._serialized_end=1061
-  _globals['_SUMMARIZECONTRACTREQUEST']._serialized_start=1064
-  _globals['_SUMMARIZECONTRACTREQUEST']._serialized_end=1214
-  _globals['_SUMMARYPOINT']._serialized_start=1216
-  _globals['_SUMMARYPOINT']._serialized_end=1259
-  _globals['_SUMMARIZECONTRACTRESPONSE']._serialized_start=1261
-  _globals['_SUMMARIZECONTRACTRESPONSE']._serialized_end=1359
-  _globals['_STATUSREQUEST']._serialized_start=1361
-  _globals['_STATUSREQUEST']._serialized_end=1376
-  _globals['_STATUSRESPONSE']._serialized_start=1378
-  _globals['_STATUSRESPONSE']._serialized_end=1410
-  _globals['_AIENGINE']._serialized_start=1595
-  _globals['_AIENGINE']._serialized_end=2027
+  _globals['_FINDING']._serialized_end=888
+  _globals['_AUDITCONTRACTRESPONSE']._serialized_start=890
+  _globals['_AUDITCONTRACTRESPONSE']._serialized_end=982
+  _globals['_REDACTTEXTREQUEST']._serialized_start=984
+  _globals['_REDACTTEXTREQUEST']._serialized_end=1017
+  _globals['_REDACTTEXTRESPONSE']._serialized_start=1019
+  _globals['_REDACTTEXTRESPONSE']._serialized_end=1077
+  _globals['_SUMMARIZECONTRACTREQUEST']._serialized_start=1080
+  _globals['_SUMMARIZECONTRACTREQUEST']._serialized_end=1230
+  _globals['_SUMMARYPOINT']._serialized_start=1232
+  _globals['_SUMMARYPOINT']._serialized_end=1275
+  _globals['_SUMMARIZECONTRACTRESPONSE']._serialized_start=1277
+  _globals['_SUMMARIZECONTRACTRESPONSE']._serialized_end=1375
+  _globals['_STATUSREQUEST']._serialized_start=1377
+  _globals['_STATUSREQUEST']._serialized_end=1392
+  _globals['_STATUSRESPONSE']._serialized_start=1394
+  _globals['_STATUSRESPONSE']._serialized_end=1426
+  _globals['_AIENGINE']._serialized_start=1611
+  _globals['_AIENGINE']._serialized_end=2043
 # @@protoc_insertion_point(module_scope)

@@ -48,6 +48,16 @@ def test_audit_score_counts_critical_clauses(monkeypatch):
     assert sorted((f.kode_pasal, f.tingkat) for f in res.findings) == [("P-01", ai_pb2.SARAN), ("P-02", ai_pb2.KRITIS)]
 
 
+def test_audit_passes_clause_rewrite_but_not_for_general_advice(monkeypatch):
+    answer = json.dumps({"findings": [
+        {"kode_pasal": "P-01", "pesan": "Sebut nama CV.", "usulan": "  Desa dan CV Maju Bersama.  "},
+        {"kode_pasal": "", "pesan": "Tambah lampiran.", "usulan": "teks yang tidak berlaku"},
+    ]})
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": answer}))
+    usulan = {f.kode_pasal: f.usulan for f in rpc("AuditContract", AUDIT).findings if f.tingkat == ai_pb2.SARAN}
+    assert usulan == {"P-01": "Desa dan CV Maju Bersama.", "": ""}
+
+
 def test_audit_unknown_kode_from_llm_counts_as_failure(monkeypatch):
     bad = json.dumps({"findings": [{"kode_pasal": "P-99", "tingkat": "SARAN", "pesan": "x"}]})
     monkeypatch.setattr(llm, "call_provider", fake({"groq": bad, "gemini": NO_FINDINGS}))

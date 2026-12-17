@@ -1,4 +1,4 @@
 -r requirements.txt
 pytest>=8,<10
-grpcio-tools>=1.85.1,<2
+grpcio-tools>=1.86.1,<2
 python-dotenv>=1,<2
