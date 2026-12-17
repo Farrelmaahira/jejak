@@ -16,8 +16,8 @@ export function defaultKop(villageId: string, villageName?: string): Kop {
     kabupaten: (regionById(v?.regionId)?.name ?? '').replace(/^Kabupaten\s+/i, ''),
     kecamatan: (v?.district ?? '').replace(/^Kec(amatan|\.)\s*/i, ''),
     desa: (v?.name ?? villageName ?? '').replace(/^Desa\s+/i, ''),
-    alamat: '',
-    kontak: '',
+    alamat: v?.alamat ?? '',
+    kontak: v?.telepon ?? '',
     logo: '',
     logoProvinsi: '',
   }
@@ -26,13 +26,15 @@ export function defaultKop(villageId: string, villageName?: string): Kop {
 /* The head to use now: this device's edit, else the one the village's newest contract carries (so it follows the account
    across devices), else the master data */
 export function kopFor(villageId: string, contracts: DContract[], edits: Record<string, Kop> = kopStore.get()): Kop {
-  if (edits[villageId]) return edits[villageId]
+  const base = defaultKop(villageId)
   const latest = contracts
     .filter((c) => c.villageId === villageId)
     .flatMap((c) => c.versions)
     .filter((v) => v.answers?.kop)
     .sort((a, b) => b.at.localeCompare(a.at))[0]
-  return latest?.answers.kop ?? defaultKop(villageId)
+  const kop = edits[villageId] ?? latest?.answers.kop ?? base
+  // shortcut: alamat/telepon kosong diisi contoh dari data desa (demo); hapus bila kop sudah punya tabel sendiri di server
+  return { ...kop, alamat: kop.alamat || base.alamat, kontak: kop.kontak || base.kontak }
 }
 
 export const saveKop = (villageId: string, kop: Kop) => kopStore.set((all) => ({ ...all, [villageId]: kop }))
