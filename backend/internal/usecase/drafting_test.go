@@ -87,6 +87,12 @@ func (c *countingAI) AuditClauses(context.Context, usecase.AuditInput) (domain.A
 func (c *countingAI) DraftContract(context.Context, usecase.DraftInput) (usecase.DraftOutput, error) {
 	return usecase.DraftOutput{}, nil
 }
+func (c *countingAI) Status(context.Context) ([]string, error) { return nil, nil }
+
+func (c *countingAI) SummarizeContract(context.Context, usecase.SummarizeInput) (usecase.SummarizeOutput, error) {
+	return usecase.SummarizeOutput{}, nil
+}
+
 func (c *countingAI) RedactText(context.Context, string) (usecase.RedactOutput, error) {
 	return usecase.RedactOutput{}, nil
 }

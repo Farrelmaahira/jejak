@@ -87,6 +87,14 @@ func (c *REST) RedactText(context.Context, string) (usecase.RedactOutput, error)
 	return usecase.RedactOutput{}, unavailable()
 }
 
+func (c *REST) SummarizeContract(context.Context, usecase.SummarizeInput) (usecase.SummarizeOutput, error) {
+	return usecase.SummarizeOutput{}, unavailable() // REST /v1/summarize tidak terjangkau di Azure (ingress hanya gRPC)
+}
+
+func (c *REST) Status(context.Context) ([]string, error) {
+	return nil, unavailable()
+}
+
 func unavailable() error {
 	return &usecase.AIUnavailableError{Message: usecase.DefaultAIUnavailableMessage}
 }
@@ -94,8 +102,10 @@ func unavailable() error {
 // Deadline per panggilan (gRPC dan REST). 25 dtk Draft/Audit: draf ~1500–1800 token, dan ai-engine membagi
 // sisa deadline ke beberapa model (13 dtk memutus Groq di tengah jawaban). Redact tetap 5 dtk (teks pendek).
 const (
-	auditTimeout  = 25 * time.Second
-	draftTimeout  = 25 * time.Second
-	redactTimeout = 5 * time.Second
+	auditTimeout   = 25 * time.Second
+	draftTimeout   = 25 * time.Second
+	redactTimeout  = 5 * time.Second
+	summaryTimeout = 25 * time.Second
+	// Status dipanggil FE berkala; pendek supaya "sedang dinyalakan" cepat terlihat saat cold start.
+	statusTimeout = 4 * time.Second
 )
-

@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"encoding/json"
+	"io"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -142,7 +144,21 @@ func HandleAuditContractByID(d *Deps) http.HandlerFunc {
 			return
 		}
 
-		audit, err := usecase.AuditClauses(r.Context(), d.AIEngine, d.Cache, auditInput(st.Jenis, st.Clauses, usecase.TemplateOrRule(opts.Template(st.Jenis), usecase.CreateContractDraftParams{}), opts))
+		// Body opsional {"model":"provider:model"}; tanpa body = otomatis.
+		var body struct {
+			Model string `json:"model"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
+			WriteError(w, http.StatusBadRequest, "invalid request body")
+			return
+		}
+		if !validAIModel(body.Model) {
+			WriteError(w, http.StatusBadRequest, "model AI tidak valid")
+			return
+		}
+		ain := auditInput(st.Jenis, st.Clauses, usecase.TemplateOrRule(opts.Template(st.Jenis), usecase.CreateContractDraftParams{}), opts)
+		ain.Model = body.Model
+		audit, err := usecase.AuditClauses(r.Context(), d.AIEngine, d.Cache, ain)
 		if err != nil {
 			WriteAIError(w, err)
 			return

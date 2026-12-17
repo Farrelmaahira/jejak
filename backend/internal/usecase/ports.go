@@ -210,6 +210,7 @@ type AuditInput struct {
 	Clauses            []domain.Clause
 	MandatoryKodePasal []string
 	LegalReferences    []domain.LegalReference
+	Model              string // "provider:model" pilihan pengguna; kosong = urutan rantai ai-engine
 }
 
 type DraftInput struct {
@@ -217,6 +218,7 @@ type DraftInput struct {
 	Jawaban         map[string]string
 	ClauseLibrary   []domain.Clause
 	LegalReferences []domain.LegalReference
+	Model           string // sama dengan AuditInput.Model
 }
 
 type DraftOutput struct {
@@ -229,11 +231,31 @@ type RedactOutput struct {
 	RedactedKinds []string
 }
 
+// SummarizeInput: kontrak publik (teks sudah diredaksi) yang dirangkum untuk warga.
+type SummarizeInput struct {
+	Judul, Jenis, Tenggat, PihakPertama, PihakKedua, IsiTeks string
+	Nilai                                                    float64
+}
+
+type SummaryPoint struct {
+	Title string `json:"title"`
+	Desc  string `json:"desc"`
+}
+
+type SummarizeOutput struct {
+	Lead  string         `json:"lead"`
+	Items []SummaryPoint `json:"items"`
+	Model string         `json:"model"`
+}
+
 // AIEngine adalah layanan ai-engine (gRPC periksa.ai.v1.AiEngine). AI hanya penasihat; semua hasil bisa disunting manusia.
 type AIEngine interface {
 	AuditClauses(ctx context.Context, in AuditInput) (domain.AuditResult, error)
 	DraftContract(ctx context.Context, in DraftInput) (DraftOutput, error)
 	RedactText(ctx context.Context, text string) (RedactOutput, error)
+	SummarizeContract(ctx context.Context, in SummarizeInput) (SummarizeOutput, error)
+	// Status: model aktif ("provider:model"). Tanpa LLM; panggilan ini sekaligus membangunkan ai-engine.
+	Status(ctx context.Context) ([]string, error)
 }
 
 // Cache adalah cache-aside bersama antar instance (Redis). Postgres tetap sumber kebenaran.
@@ -259,4 +281,3 @@ func AuthorizeContractAccess(callerRole domain.UserRole, callerVillageID string,
 	}
 	return nil
 }
-
