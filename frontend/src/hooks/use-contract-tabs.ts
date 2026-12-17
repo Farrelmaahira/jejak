@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { allTabs, tabAliases } from '@/data/dash-tabs'
+import { allTabs } from '@/data/dash-tabs'
+import { locate } from '@/lib/dash/contract-href'
 import { sectionsFor } from '@/data/dash'
 import { useQueryTab } from '@/hooks/use-query-tab'
 import type { Session } from '@/interfaces/auth'
@@ -19,11 +20,11 @@ export function useContractTabs(c: DContract, session: Session) {
   const can = (s: string) => !allow || allow.includes(s)
   const reports = allReports(d).filter((r) => r.contractCode === c.code)
   const openReports = reports.filter((r) => !isClosed(r)).length
-  const reached: Record<string, boolean> = { progres: signedOrLater(c.status), laporan: isPublic(c) || reports.length > 0 }
+  const reached: Record<string, boolean> = { pekerjaan: signedOrLater(c.status), laporan: isPublic(c) || reports.length > 0 }
   const tabs = allTabs.filter((t) => t.sections.some(can) && reached[t.key] !== false)
-  const { tab, section, go } = useQueryTab(tabs.map((t) => t.key), tabAliases)
+  const { tab, section, go } = useQueryTab(tabs.map((t) => t.key), locate)
 
-  // ?tab=<old key> opens the tab that holds it, then scrolls to that section
+  // #<section> scrolls to that part of the tab
   useEffect(() => {
     if (section) document.getElementById(`sec-${section}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [tab, section])

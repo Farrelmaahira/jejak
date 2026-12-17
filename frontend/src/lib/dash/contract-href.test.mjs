@@ -1,12 +1,29 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { contractHref, contractHrefById, decodeSegment } from './contract-href.ts'
+import { contractHref, contractHrefById, decodeSegment, tabHref } from './contract-href.ts'
 
-test('server number first, local code as fallback, default tab left out', () => {
-  assert.equal(contractHref({ number: 'SPK-1-0005', code: 'PRK-2026-053' }), '/dashboard/kontrak/SPK-1-0005')
-  assert.equal(contractHref({ code: 'PRK-2026-053' }, 'ringkasan'), '/dashboard/kontrak/PRK-2026-053')
-  assert.equal(contractHref({ code: 'PRK-2026-053' }, 'dokumen'), '/dashboard/kontrak/PRK-2026-053?tab=dokumen')
-  assert.equal(contractHrefById(5, 'termin'), '/dashboard/kontrak/5?tab=termin')
+const c = { number: 'SPK-1-0010', code: 'PRK-2026-053' }
+
+test('server number first, local code as fallback', () => {
+  assert.equal(contractHref(c), '/dashboard/kontrak/SPK-1-0010')
+  assert.equal(contractHref({ code: 'PRK-2026-053' }), '/dashboard/kontrak/PRK-2026-053')
+})
+
+test('only tab keys in ?tab=, sections in the hash, Ringkasan without a query', () => {
+  assert.equal(contractHref(c, 'isi'), '/dashboard/kontrak/SPK-1-0010?tab=isi')
+  assert.equal(contractHref(c, 'draf'), '/dashboard/kontrak/SPK-1-0010?tab=isi#draf')
+  assert.equal(contractHref(c, 'termin'), '/dashboard/kontrak/SPK-1-0010?tab=pekerjaan#termin')
+  assert.equal(contractHref(c, 'segel'), '/dashboard/kontrak/SPK-1-0010#segel')
+  assert.equal(contractHref(c, 'ringkasan'), '/dashboard/kontrak/SPK-1-0010')
+  assert.equal(contractHref(c, 'laporan'), '/dashboard/kontrak/SPK-1-0010?tab=laporan')
+  assert.equal(contractHrefById(5, 'spk'), '/dashboard/kontrak/5?tab=isi#spk')
+})
+
+test('old keys become canonical, unknown ones are dropped', () => {
+  assert.equal(tabHref('/k', 'dokumen'), '/k?tab=isi')
+  assert.equal(tabHref('/k', 'progres'), '/k?tab=pekerjaan#progres')
+  assert.equal(tabHref('/k', 'tanda-tangan'), '/k?tab=isi#tanda-tangan')
+  assert.equal(tabHref('/k', 'apa-saja'), '/k')
 })
 
 test('codes with slashes stay one segment', () => {

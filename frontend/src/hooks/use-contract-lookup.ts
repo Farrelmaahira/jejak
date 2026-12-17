@@ -38,7 +38,8 @@ export function useContractLookup() {
   const c = local || published
   const canonical = c ? contractSegment(c) : null
   useEffect(() => {
-    if (canonical && canonical !== code) router.replace(contractHref({ code: canonical }, params.get('tab') ?? undefined), { scroll: false })
+    // keep where the link pointed: the #section if any, else the tab
+    if (canonical && canonical !== code) router.replace(contractHref({ code: canonical }, window.location.hash.slice(1) || params.get('tab') || undefined), { scroll: false })
   }, [canonical, code, params, router])
   // A contract known here is still refreshed once: the other party may have signed it, or the server sealed it, on another device.
   const loading = useServerContract(code, local?.apiId, role, role.role !== 'warga' && (!c || Boolean(local?.apiId)))

@@ -16,9 +16,9 @@ export function tabItems(tabs: Tab[], c: DContract, openReports: number, can: (s
     badge:
       t.key === 'laporan'
         ? openReports
-        : t.key === 'dokumen'
+        : t.key === 'isi'
           ? (can('audit') ? openCritical(c) : 0) + c.reviews.filter((r) => !r.resolved).length
           : undefined,
-    done: t.key === 'dokumen' && Boolean(s.desa && s.pihak && s.meterai && c.spk),
+    done: t.key === 'isi' && Boolean(s.desa && s.pihak && s.meterai && c.spk),
   }))
 }
