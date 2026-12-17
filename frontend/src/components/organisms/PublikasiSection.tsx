@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Btn from "@/components/atoms/Btn";
 import Hint from "@/components/atoms/Hint";
@@ -9,9 +9,15 @@ import PublicationNotice from "@/components/molecules/PublicationNotice";
 import RedactionReport from "@/components/molecules/RedactionReport";
 import PublishEditor from "@/components/organisms/PublishEditor";
 import { usePublication } from "@/hooks/use-publication";
-import type { TabProps } from "@/interfaces/dash";
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
 
-export default function PublikasiSection({ c, session }: TabProps) {
+interface PublikasiSectionProps {
+  c: DContract
+  session: Session
+}
+
+export default function PublikasiSection({ c, session }: PublikasiSectionProps) {
   const pub = usePublication(c, session);
   const isDesa = session.role.role === "perangkat_desa";
   const sealed = c.seals.length > 0;

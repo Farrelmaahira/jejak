@@ -1,8 +1,8 @@
-﻿import PillButton from "@/components/atoms/PillButton";
+import PillButton from "@/components/atoms/PillButton";
 import TextField from "@/components/molecules/TextField";
 import type { AuthError } from "@/interfaces/auth";
 
-interface RegisterAccountProps {
+interface RegisterAccountStepProps {
   name: string;
   email: string;
   error: AuthError | null;
@@ -16,7 +16,7 @@ export default function RegisterAccountStep({
   error,
   onName,
   onEmail,
-}: RegisterAccountProps) {
+}: RegisterAccountStepProps) {
   const fieldError = (f: string) =>
     error?.field === f ? error.error : undefined;
 

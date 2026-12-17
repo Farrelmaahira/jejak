@@ -225,3 +225,25 @@
 @custom-variant fine-hover (@media (hover: hover) and (pointer: fine));
 
 
+
+/* The root size normally follows the viewport, and paper is a different viewport. A document dialog pins it so the A4 preview and the printout are identical. */
+html.doc-open {
+  font-size: 10px;
+}
+
+@page {
+  size: A4;
+  margin: 20mm;
+}
+
+/* Printing while a DocumentDialog is open prints only that document, so "Simpan sebagai PDF" gives a clean letter */
+@media print {
+  body:has(> .print-doc) > :not(.print-doc) {
+    display: none !important;
+  }
+
+  /* beforeprint re-shows the dialog, which restarts the sign/stamp animations at their invisible first frame */
+  .print-doc * {
+    animation: none !important;
+  }
+}

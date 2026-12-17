@@ -1,12 +1,12 @@
-﻿import Grip from "@/components/atoms/Grip";
+import Grip from "@/components/atoms/Grip";
 import { clauses, distractor, signItems, types } from "@/data/simulator";
 import TypeCardBody from "./TypeCardBody";
 
-interface Props {
+interface DragPreviewProps {
   id: string | null;
 }
 
-export default function DragPreview({ id }: Props) {
+export default function DragPreview({ id }: DragPreviewProps) {
   if (!id) return null;
   const t = types.find((x) => x.id === id);
   if (t)

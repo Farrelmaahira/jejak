@@ -1,16 +1,16 @@
-﻿"use client";
+"use client";
 
 import type { TabItem } from "@/interfaces/dash";
 import { useEffect, useRef } from "react";
 import Icon from "@/components/atoms/Icon";
 
-interface Props {
+interface TabsProps {
   items: TabItem[];
   value: string;
   onChange: (k: string) => void;
 }
 
-export default function Tabs({ items, value, onChange }: Props) {
+export default function Tabs({ items, value, onChange }: TabsProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const bar = ref.current;

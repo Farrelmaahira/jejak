@@ -1,11 +1,11 @@
-﻿import type { SealedContract } from "@/interfaces/contract";
+import type { SealedContract } from "@/interfaces/contract";
 
-interface Props {
+interface ContractClausesProps {
   c: SealedContract;
 }
 
 /* The clauses in a collapsible list, or a note that the village did not publish them */
-export default function ContractClauses({ c }: Props) {
+export default function ContractClauses({ c }: ContractClausesProps) {
   const hides = (f: string) => Boolean(c.hidden?.includes(f));
 
   return hides("pasal") ? (

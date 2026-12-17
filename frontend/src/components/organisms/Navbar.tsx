@@ -1,15 +1,15 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import Logo from "@/components/atoms/Logo";
 import PillButton from "@/components/atoms/PillButton";
 import NavSession from "@/components/molecules/NavSession";
 import type { NavLink } from "@/interfaces/content";
 
-interface Props {
+interface NavbarProps {
   cta: NavLink;
   onOpenMenu: () => void;
 }
 
-export default function Navbar({ cta, onOpenMenu }: Props) {
+export default function Navbar({ cta, onOpenMenu }: NavbarProps) {
   return (
     <header className="items-center text-white flex justify-between left-0 my-0 mx-auto max-w-1680 py-0 px-20 absolute right-0 top-20 z-20 md:py-0 md:px-40 lg:py-0 lg:px-80 lg:top-30">
       <Link

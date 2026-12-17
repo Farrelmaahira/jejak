@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Callout from "@/components/atoms/Callout";
 import FlowBadge from "@/components/atoms/FlowBadge";
@@ -13,14 +13,14 @@ import { reportDate } from "@/lib/db/report-date";
 import { cn } from "@/lib/utils";
 
 /* onChanged: reload after a server action (POST /reports/{id}/actions); local demo reports change in the local store */
-interface Props {
+interface ReportCardProps {
   report: DReport;
   contract?: DContract;
   session: Session;
   onChanged?: () => void;
 }
 
-export default function ReportCard({ report: r, contract, session, onChanged }: Props) {
+export default function ReportCard({ report: r, contract, session, onChanged }: ReportCardProps) {
   const actions = useReportActions(r, session, onChanged);
   const role = session.role.role;
   const waitingClarification = role === "perangkat_desa" && r.actions.some((a) => a.kind === "klarifikasi") && !desaAnswered(r);

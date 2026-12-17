@@ -1,8 +1,12 @@
 import Check from "@/components/atoms/Check";
 import { clauses } from "@/data/simulator";
 
+interface CompletenessCardProps {
+  placed: string[]
+}
+
 /* "Audit kelengkapan": how many of the required clauses are on the draft, as a count, a bar and a checklist */
-export default function CompletenessCard({ placed }: { placed: string[] }) {
+export default function CompletenessCard({ placed }: CompletenessCardProps) {
   return (
     <div className="bg-white rounded-[1.4rem] mt-10 p-20 [&_ul]:grid [&_ul]:gap-y-8 [&_ul]:gap-x-12 [&_ul]:grid-cols-[1fr_1fr] [&_ul]:list-none [&_ul]:list-outside [&_ul]:mt-16 [&_li]:items-center [&_li]:flex [&_li]:text-[1.4rem] [&_li]:gap-8 [&_li]:opacity-[0.5] audit">
       <div className="items-baseline flex justify-between [&_p]:text-[1.3rem] [&_p]:uppercase [&_strong]:text-blue [&_strong]:text-[2.6rem] [&_strong]:font-[400]">

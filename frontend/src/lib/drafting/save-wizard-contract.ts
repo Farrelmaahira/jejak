@@ -1,5 +1,4 @@
-﻿import type { Session } from '@/interfaces/auth'
-import type { ContractSignatures } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
 import type { Answers, Audit, Clause, ClauseSource, TemplateKey } from '@/interfaces/drafting'
 import { createContractAPI } from '@/lib/api/contracts'
 import { toApiClauses } from '@/lib/api/to-api-clauses'
@@ -15,13 +14,12 @@ interface Input {
   party: number
   clauses: Clause[]
   audit: Audit
-  signatures?: ContractSignatures
   source: ClauseSource
 }
 
 /* Saves the wizard contract as a draft locally (instant UI) and on the backend; returns the local code and the server id (absent when the server did not take it). */
 export async function saveWizardContract(i: Input, session: Session): Promise<{ code: string; apiId?: number }> {
-  const code = createContract({ template: i.template, answers: i.answers, counterpartyId: i.partyId, clauses: i.clauses, audit: i.audit, send: false, signatures: i.signatures, source: i.source }, session)
+  const code = createContract({ template: i.template, answers: i.answers, counterpartyId: i.partyId, clauses: i.clauses, audit: i.audit, send: false, source: i.source }, session)
   const saved = await createContractAPI({
     ...wizardPayload(i.template, i.answers, i.party),
     jawabanForm: { ...i.answers, clauses: i.clauses.map((c) => ({ key: c.key, title: c.title, text: c.text })) },

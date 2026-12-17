@@ -1,8 +1,8 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import FormField from '@/components/molecules/FormField'
 import type { FindingDraft } from '@/lib/lhp/new-finding'
 
-interface Props {
+interface FindingFieldsProps {
   index: number
   finding: FindingDraft
   onChange: (patch: Partial<FindingDraft>) => void
@@ -11,7 +11,7 @@ interface Props {
 }
 
 /* The fields of one finding: what it concerns, how serious, the finding itself and the recommendation */
-export default function FindingFields({ index, finding: f, onChange, onRemove }: Props) {
+export default function FindingFields({ index, finding: f, onChange, onRemove }: FindingFieldsProps) {
   return (
     <fieldset className="border-[0.15rem] border-[#ececea] border-solid rounded-[1.6rem] grid gap-12 p-16 md:grid-cols-2">
       <legend className="text-[1.25rem] tracking-[0.04em] text-dim uppercase px-6">Temuan {index + 1}</legend>

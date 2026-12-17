@@ -10,7 +10,7 @@ import { regionRules } from '@/data/master'
 import { daysFromNow } from '@/lib/dates/days-from-now'
 import { formatRp } from '@/lib/contracts/format-rp'
 
-interface Props {
+interface BuatKontrakJawabanProps {
   info: TemplateInfo
   template: TemplateKey
   answers: Answers
@@ -22,7 +22,7 @@ interface Props {
 }
 
 /* Wizard step 3: the few questions the draft is written from */
-export default function BuatKontrakJawaban({ info, template, answers, valueText, errors, regionId, onChange, onValue }: Props) {
+export default function BuatKontrakJawaban({ info, template, answers, valueText, errors, regionId, onChange, onValue }: BuatKontrakJawabanProps) {
   const rule = regionRules[regionId]
   return (
     <div>

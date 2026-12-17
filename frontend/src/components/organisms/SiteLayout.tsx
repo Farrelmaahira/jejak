@@ -1,17 +1,17 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import MenuOverlay from '@/components/organisms/MenuOverlay'
 import Navbar from '@/components/organisms/Navbar'
 
-interface Props {
+interface SiteLayoutProps {
   children: ReactNode
   /* server-rendered footer, passed in so it stays out of the client bundle */
   footer: ReactNode
 }
 
-export default function SiteLayout({ children, footer }: Props) {
+export default function SiteLayout({ children, footer }: SiteLayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
 

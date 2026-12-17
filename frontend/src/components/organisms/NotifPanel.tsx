@@ -1,4 +1,5 @@
-﻿import Link from 'next/link'
+import SkeletonList from '@/components/molecules/SkeletonList'
+import Link from 'next/link'
 import Icon from '@/components/atoms/Icon'
 import type { useNotificationPanel } from '@/hooks/use-notification-panel'
 import type { Session } from '@/interfaces/auth'
@@ -7,13 +8,13 @@ import { markAnyRead } from '@/lib/notifications/mark-any-read'
 import { markRead } from '@/lib/notifications/mark-read'
 import { notifStore } from '@/lib/notifications/notif-store'
 
-interface Props {
+interface NotifPanelProps {
   p: ReturnType<typeof useNotificationPanel>
   session: Session
 }
 
 /* The dropdown under the bell: tabs, the notifications, "mark all read" and "load older" */
-export default function NotifPanel({ p, session }: Props) {
+export default function NotifPanel({ p, session }: NotifPanelProps) {
   return (
     <div className="[animation:pop_0.2s_ease-out] bg-white border-[0.15rem] border-ink border-solid rounded-[1.6rem] [box-shadow:0.6rem_0.6rem_0_var(--color-ink)] grid grid-rows-[auto_auto_minmax(0,1fr)] left-12 max-h-[min(64rem,_calc(100svh_-_10rem))] fixed right-12 top-72 z-25 [&_header]:items-center [&_header]:flex [&_header]:justify-between [&_header]:pt-16 [&_header]:px-18 [&_header]:pb-10 [&_header_strong]:text-[1.8rem] [&_header_strong]:font-[420] [&_ul]:list-none [&_ul]:list-outside [&_ul]:overflow-y-auto [&_ul]:p-6! [&_li_a]:[align-items:start] [&_li_a]:rounded-[1.2rem] [&_li_a]:grid [&_li_a]:gap-12 [&_li_a]:grid-cols-[auto_minmax(0,1fr)_1rem] [&_li_a]:py-11 [&_li_a]:px-12 [&_li_a:hover]:bg-soft md:left-auto md:absolute md:-right-4 md:top-[calc(100%_+_1rem)] md:w-420 app-notif-panel" role="dialog" aria-label="Notifikasi">
       <header>
@@ -60,7 +61,11 @@ export default function NotifPanel({ p, session }: Props) {
           {p.server.busy ? 'Memuat…' : 'Muat notifikasi lebih lama'}
         </button>
       ) : null}
-      {!p.shown.length && (
+      {!p.shown.length && p.tab === 'aktivitas' && (p.server.status === 'loading' || p.server.status === 'idle') ? (
+        <div className="pt-16 px-18 pb-20">
+          <SkeletonList label="Memuat notifikasi" rows={3} />
+        </div>
+      ) : !p.shown.length && (
         <p className="text-dim text-[1.4rem] pt-24 px-18 pb-28" role={p.tab === 'aktivitas' && p.server.status === 'error' ? 'alert' : 'status'}>
           {p.tab === 'tindakan' ? 'Tidak ada yang menunggu Anda.' : p.server.status === 'loading' || p.server.status === 'idle' ? 'Memuat notifikasi…' : p.server.status === 'error' ? p.server.error : 'Belum ada aktivitas dari pihak lain.'}
         </p>

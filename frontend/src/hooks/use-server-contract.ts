@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { UserRole } from '@/interfaces/auth'
 import { fetchContractsAPI } from '@/lib/api/contracts'
 import { loadContract } from '@/lib/api/load-contract'
@@ -11,14 +11,15 @@ async function serverId(code: string): Promise<number | null> {
   return hit ? Number(hit.id) : null
 }
 
-/* Loads a contract the browser does not have yet from the server into the local store. True while that is still going on. */
-export function useServerContract(code: string, role: UserRole, enabled: boolean): boolean {
+/* Loads a contract from the server into the local store, once per route code. True while that is still going on.
+   `id` skips the lookup when the server id is already known; it appearing after our own upsert must not load again. */
+export function useServerContract(code: string, id: number | undefined, role: UserRole, enabled: boolean): boolean {
   const [finished, setFinished] = useState<string | null>(null)
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || finished === code) return
     let live = true
-    serverId(code)
-      .then((id) => (id === null ? null : loadContract(id, role, /^\d+$/.test(code) ? undefined : code)))
+    ;(id ? Promise.resolve(id) : serverId(code))
+      .then((found) => (found === null ? null : loadContract(found, role, /^\d+$/.test(code) ? undefined : code)))
       .then((c) => {
         if (!live) return
         if (c) upsertContract(c)
@@ -27,6 +28,6 @@ export function useServerContract(code: string, role: UserRole, enabled: boolean
     return () => {
       live = false
     }
-  }, [code, role, enabled])
+  }, [code, id, role, enabled, finished])
   return enabled && finished !== code
 }

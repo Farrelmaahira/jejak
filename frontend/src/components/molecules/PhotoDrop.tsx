@@ -1,18 +1,18 @@
-﻿'use client'
+'use client'
 
 import { useState, type DragEvent } from 'react'
 import Image from 'next/image'
 import Illustration from '@/components/atoms/Illustration'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface PhotoDropProps {
   photos: string[]
   onFiles: (files: FileList | null) => void
   /* When given, every thumbnail gets a remove button */
   onRemove?: (index: number) => void
 }
 
-export default function PhotoDrop({ photos, onFiles, onRemove }: Props) {
+export default function PhotoDrop({ photos, onFiles, onRemove }: PhotoDropProps) {
   const [over, setOver] = useState(false)
 
   const onDrop = (e: DragEvent) => {

@@ -6,13 +6,13 @@ import type { Session } from '@/interfaces/auth'
 import type { DContract } from '@/interfaces/db'
 import { signSteps } from '@/lib/dash/sign-steps'
 
-interface Props {
+interface SignStepsPanelProps {
   c: DContract
   session: Session
 }
 
 /* Signing in order: the village (signature + e-meterai together), then the second party */
-export default function SignStepsPanel({ c, session }: Props) {
+export default function SignStepsPanel({ c, session }: SignStepsPanelProps) {
   const sg = useContractSigning(c, session)
   const s = c.signatures
   return (

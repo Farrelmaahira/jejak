@@ -1,12 +1,12 @@
-﻿import { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useDash } from '@/hooks/use-dash'
 import { useContractDraft } from '@/hooks/use-contract-draft'
 import { useFinishContract } from '@/hooks/use-finish-contract'
-import { useLetterSigning } from '@/hooks/use-letter-signing'
 import { useSyncCounterparties } from '@/hooks/use-sync-counterparties'
 import type { Answers, TemplateKey } from '@/interfaces/drafting'
 import { templates } from '@/data/drafting'
 import { emptyAnswers } from '@/lib/dash/empty-answers'
+import { nowIso } from '@/lib/dates/now-iso'
 import { clauseError } from '@/lib/drafting/clause-error'
 import { PARTY_NOT_ON_SERVER, partyApiId } from '@/lib/drafting/party-api-id'
 import { validateAnswers } from '@/lib/drafting/validate-answers'
@@ -34,9 +34,10 @@ export function useBuatKontrak() {
   // only parties the server knows (the demo accounts' businesses): local sample parties cannot receive a contract
   const choices = useMemo(() => (t ? parties.filter((p) => partyApiId(p.id) !== null && t.partyTypes.includes(p.type)) : []), [parties, t])
   const draft = useContractDraft({ template, answers, partyId, regionId, villageId: role.villageId, onAnswers: setAnswers })
-  const letter = useLetterSigning(session.name)
+  // only the letter's date: signing waits until the second party approves, on the server (see SignStepsPanel)
+  const [letterDate, setLetterDate] = useState('')
   const [confirmCritical, setConfirmCritical] = useState(false)
-  const fin = useFinishContract({ template, answers, partyId, clauses: draft.clauses, audit: draft.audit, signatures: letter.signatures, source: draft.source, session, confirmCritical })
+  const fin = useFinishContract({ template, answers, partyId, clauses: draft.clauses, audit: draft.audit, source: draft.source, session, confirmCritical })
 
   const pickTemplate = (k: TemplateKey) => {
     setTemplate(k)
@@ -75,13 +76,13 @@ export function useBuatKontrak() {
     const err = step === DRAFT_STEP && draft.mode === 'manual' ? clauseError(draft.clauses) : ''
     if (err) return setErrors({ step: err })
     setErrors({})
-    if (step === DRAFT_STEP) letter.stampDate()
+    if (step === DRAFT_STEP) setLetterDate(nowIso())
     setStep((s) => s + 1)
   }
 
   return {
     session, role, regionId, step, back: () => setStep((s) => s - 1), template, t, choices, partyId, setPartyId,
     party: parties.find((p) => p.id === partyId), answers, setAnswer, valueText, setValue, errors, fin, confirmCritical, setConfirmCritical,
-    draft, letter, pickTemplate, writeManual, next, reviewing: step === REVIEW_STEP,
+    draft, letterDate, pickTemplate, writeManual, next, reviewing: step === REVIEW_STEP,
   }
 }

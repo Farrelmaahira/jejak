@@ -1,9 +1,9 @@
-﻿import type { SealedContract } from "@/interfaces/contract";
+import type { SealedContract } from "@/interfaces/contract";
 import { formatRp } from "@/lib/contracts/format-rp";
 import { shortHash } from "@/lib/contracts/short-hash";
 import { cn } from "@/lib/utils";
 
-interface Props {
+interface OpenContractCardProps {
   contract: SealedContract;
   active: boolean;
   onOpen: (code: string) => void;
@@ -13,7 +13,7 @@ export default function OpenContractCard({
   contract: c,
   active,
   onOpen,
-}: Props) {
+}: OpenContractCardProps) {
   return (
     <button
       type="button"
@@ -26,7 +26,7 @@ export default function OpenContractCard({
       </span>
       <strong>{c.title}</strong>
       <span className="text-[1.4rem] opacity-[0.65]">
-        {c.village} · {formatRp(c.value)}
+        {c.village}, {formatRp(c.value)}
       </span>
       <span className="bg-white rounded-[1rem] h-6 mt-auto overflow-hidden [&_span]:bg-blue [&_span]:block [&_span]:h-full">
         <span style={{ width: `${c.progress}%` }} />

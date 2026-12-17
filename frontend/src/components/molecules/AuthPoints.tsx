@@ -1,10 +1,10 @@
-﻿import Check from "@/components/atoms/Check";
+import Check from "@/components/atoms/Check";
 
-interface Props {
+interface AuthPointsProps {
   points: string[];
 }
 
-export default function AuthPoints({ points }: Props) {
+export default function AuthPoints({ points }: AuthPointsProps) {
   return (
     <ul className="hidden gap-14 list-none list-outside [&_li]:items-center [&_li]:flex [&_li]:text-[1.7rem] [&_li]:gap-12 md:grid">
       {points.map((p) => (

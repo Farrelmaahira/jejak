@@ -129,6 +129,7 @@ const dummySignatures: SignatureItem[] = [
     id: 1,
     versionId: 1,
     partyId: 1,
+    peranPihak: "pertama",
     signerUserId: 1,
     metode: "digital",
     referensi: "KTR/2026/11/001",

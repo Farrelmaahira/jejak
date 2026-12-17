@@ -15,7 +15,7 @@ export function milestonesOf(c: DContract) {
       label: 'Pekerjaan berjalan',
       date: last ? fmtDate(last.at) : 'Belum dimulai',
       status: p >= 100 ? ('done' as const) : c.spk ? ('current' as const) : ('pending' as const),
-      note: last ? `${p}% · ${last.note}` : undefined,
+      note: last ? `${p}%: ${last.note}` : undefined,
     },
     { label: 'Serah terima dan berita acara', date: `Target ${fmtDate(deadlineOf(c))}`, status: c.status === 'selesai' ? ('done' as const) : ('pending' as const) },
   ]

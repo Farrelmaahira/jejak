@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import Icon from "@/components/atoms/Icon";
@@ -6,14 +6,14 @@ import type { Notif } from "@/interfaces/notifications";
 import { when } from "@/lib/dash/when";
 import { markAnyRead } from "@/lib/notifications/mark-any-read";
 
-interface Props {
+interface NotifListProps {
   items: Notif[];
   read: string[];
   userId: string;
 }
 
 /* Same row design as the "Perlu tindakan" lists on the other dashboards */
-export default function NotifList({ items, read, userId }: Props) {
+export default function NotifList({ items, read, userId }: NotifListProps) {
   return (
     <ul className="grid gap-6 list-none list-outside [&_a]:items-center [&_a]:border-[0.15rem] [&_a]:border-[#ececea] [&_a]:border-solid [&_a]:rounded-[1.4rem] [&_a]:grid [&_a]:gap-12 [&_a]:grid-cols-[auto_minmax(0,1fr)_auto] [&_a]:py-11 [&_a]:px-14 [&_a]:[transition:border-color_0.2s,_box-shadow_0.2s] [&_a:hover]:border-ink [&_a:hover]:[box-shadow:0.3rem_0.3rem_0_var(--color-ink)] max-md:[&_a]:grid-cols-[auto_minmax(0,1fr)] d-todo">
       {items.map((n) => {

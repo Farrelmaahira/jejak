@@ -1,8 +1,8 @@
-﻿import type { CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import FolderPenIcon from "@/components/atoms/FolderPenIcon";
 import type { ScopeFolderItem } from "@/interfaces/content";
 
-interface Props {
+interface ScopeFolderProps {
   folder: ScopeFolderItem;
   index: number;
 }
@@ -14,7 +14,7 @@ const FOLDERS = [
   "[--folder:var(--color-ink)] [--folder-ink:var(--color-white)]",
 ];
 
-export default function ScopeFolder({ folder: f, index: i }: Props) {
+export default function ScopeFolder({ folder: f, index: i }: ScopeFolderProps) {
   return (
     <article
       className={`mb-[14vh] sticky top-70 lg:top-110 ${FOLDERS[i]} folder folder-${i + 1}`}

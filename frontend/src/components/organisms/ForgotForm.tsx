@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import Link from 'next/link'
 import PillButton from '@/components/atoms/PillButton'
@@ -8,11 +8,11 @@ import TextField from '@/components/molecules/TextField'
 import { resetSteps } from '@/data/auth'
 import { useForgotForm } from '@/hooks/use-forgot-form'
 
-interface Props {
+interface ForgotFormProps {
   initialEmail: string
 }
 
-export default function ForgotForm({ initialEmail }: Props) {
+export default function ForgotForm({ initialEmail }: ForgotFormProps) {
   const { email, setEmail, error, sent, busy, submit, reset } = useForgotForm(initialEmail)
 
   return (

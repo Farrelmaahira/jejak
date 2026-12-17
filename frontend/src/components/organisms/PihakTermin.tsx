@@ -1,4 +1,3 @@
-﻿import type { TerminLine } from '@/interfaces/dash'
 import PageHead from '@/components/molecules/PageHead'
 import Stat from '@/components/molecules/Stat'
 import StatGrid from '@/components/molecules/StatGrid'
@@ -9,8 +8,13 @@ import Link from 'next/link'
 import { fmtDate } from '@/lib/dates/fmt-date'
 import Badge from '@/components/atoms/Badge'
 import Empty from '@/components/molecules/Empty'
+import type { TerminListItem } from '@/interfaces/api'
 
-export default function PihakTermin({ rows: list }: TerminLine) {
+interface PihakTerminProps {
+  rows: TerminListItem[]
+}
+
+export default function PihakTermin({ rows: list }: PihakTerminProps) {
   const rows = list.flatMap((c) => (c.terms ?? []).map((t) => ({ c, t })))
   const paid = rows.filter((x) => x.t.status === 'dibayar')
   const pending = rows.filter((x) => x.t.status !== 'dibayar')
@@ -48,7 +52,7 @@ export default function PihakTermin({ rows: list }: TerminLine) {
                         </Link>
                       </td>
                       <td data-label="Termin">
-                        Termin {t.urutan} · {t.persen}%
+                        Termin {t.urutan} ({t.persen}%)
                       </td>
                       <td className="[.d-table_&]:[font-variant-numeric:tabular-nums] [.d-table_&]:text-right [.d-table_&]:whitespace-nowrap max-md:[.d-table_td&]:text-left max-md:[.d-table_td&]:whitespace-normal" data-label="Jumlah">{formatRp(t.nominal)}</td>
                       <td className={late ? '[.app_&]:text-red [.app_em&]:text-[1.2rem] [.app_em&]:not-italic' : ''} data-label="Rencana">{fmtDate(t.jatuhTempo)}</td>

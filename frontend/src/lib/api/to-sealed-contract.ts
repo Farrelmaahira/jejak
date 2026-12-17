@@ -5,6 +5,7 @@ import { backendJenis, templates } from '@/data/drafting'
 import { fmtDate } from '@/lib/dates/fmt-date'
 import { clausesFromText } from '@/lib/api/clauses-from-text'
 import { daysUntil } from '@/lib/dates/days-until'
+import { serverSignatures } from '@/lib/contracts/server-signatures'
 import type { Milestone } from '@/interfaces/contract'
 
 /* Public API contract -> the shape the public portal renders. Only what the server sends: progress and term milestones from `progres`, no invented reports. */
@@ -16,7 +17,7 @@ export function toSealedContract(c: PublicContractSummary | PublicContractDetail
   // first unpaid term is the current one; terlambat is computed here from jatuhTempo (the server never sets it)
   const current = terms.findIndex((t) => t.status !== 'dibayar')
   const milestones: Milestone[] = terms.map((t, i) => ({
-    label: `Termin ${t.urutan} · ${t.persen}%`,
+    label: `Termin ${t.urutan} (${t.persen}%)`,
     date: fmtDate(t.jatuhTempo),
     status: t.status === 'dibayar' ? 'done' : i === current ? 'current' : 'pending',
     note: t.status === 'dibayar' ? 'Sudah dibayar' : t.status === 'jatuh_tempo' ? 'Diajukan untuk dibayar' : daysUntil(t.jatuhTempo) < 0 ? 'Lewat jatuh tempo' : undefined,
@@ -38,5 +39,6 @@ export function toSealedContract(c: PublicContractSummary | PublicContractDetail
     paidPercent: p ? Math.round(p.persenDibayar) : undefined,
     reports: [],
     hash: detail?.sha256Hash ?? (c as { sha256Hash?: string }).sha256Hash ?? '',
+    signatures: serverSignatures(detail?.tandaTangan ?? [], c.counterpartyNama || 'Pihak kedua'),
   }
 }

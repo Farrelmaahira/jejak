@@ -1,11 +1,11 @@
-﻿import type { AboutItem } from "@/interfaces/content";
+import type { AboutItem } from "@/interfaces/content";
 
-interface Props {
+interface AboutCardProps {
   item: AboutItem;
   index: number;
 }
 
-export default function AboutCard({ item, index }: Props) {
+export default function AboutCard({ item, index }: AboutCardProps) {
   return (
     <article data-reveal>
       <span className="text-blue text-[1.4rem]">0{index + 1}</span>

@@ -1,44 +1,37 @@
 import Hint from '@/components/atoms/Hint'
 import StepTitle from '@/components/atoms/StepTitle'
 import LetterPreview from '@/components/organisms/LetterPreviewLazy'
-import SignaturePad from '@/components/molecules/SignaturePadLazy'
 import type { Answers, Clause, TemplateKey } from '@/interfaces/drafting'
-import type { useLetterSigning } from '@/hooks/use-letter-signing'
 import { draftContext } from '@/lib/db/draft-context'
 import { titleFor } from '@/lib/db/title-for'
 
-interface Props {
+interface BuatKontrakSuratProps {
   template: TemplateKey
   answers: Answers
   clauses: Clause[]
   villageId: string
   partyId: string
-  signerName: string
-  letter: ReturnType<typeof useLetterSigning>
+  date: string
 }
 
-/* Letter preview with the village head's signature pad and the e-meterai button */
-export default function BuatKontrakSurat({ template, answers, clauses, villageId, partyId, signerName, letter }: Props) {
+/* The letter as the second party will receive it; it is signed later, once they approve */
+export default function BuatKontrakSurat({ template, answers, clauses, villageId, partyId, date }: BuatKontrakSuratProps) {
   const ctx = draftContext(villageId, partyId)
   return (
     <section className="grid gap-16 pt-30" aria-labelledby="pratinjau-surat">
       <div>
         <StepTitle id="pratinjau-surat">Pratinjau surat</StepTitle>
-        <Hint>Tanda tangan Kepala Desa langsung membubuhkan e-meterai Rp10.000. Boleh sekarang atau nanti setelah disetujui. Kalau isi draf diubah lagi, keduanya dihapus dan perlu dibubuhkan ulang.</Hint>
+        <Hint>Tanda tangan Kepala Desa dan e-meterai dibubuhkan di tab Dokumen &amp; Tanda Tangan setelah pihak kedua menyetujui draf, supaya tercatat di server dan kontrak bisa disegel.</Hint>
       </div>
       <LetterPreview
         title={titleFor(template, answers.work)}
         village={ctx.village.name}
         head={ctx.head}
         second={ctx.party.name}
-        date={letter.date}
+        date={date}
         clauses={clauses}
-        signatures={{ desa: letter.signature ?? undefined, meterai: letter.meterai ?? undefined }}
+        signatures={{}}
       />
-      <div className="grid gap-12 max-w-780">
-        <strong className="text-[1.6rem] font-[500]">Tanda tangan Kepala Desa + e-meterai</strong>
-        <SignaturePad name={signerName} initial={letter.signature?.image} onChange={letter.draw} />
-      </div>
     </section>
   )
 }

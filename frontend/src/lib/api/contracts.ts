@@ -140,6 +140,8 @@ export interface SignatureItem {
   id: number;
   versionId: number;
   partyId: number;
+  /* pertama = desa, kedua = penyedia */
+  peranPihak?: "pertama" | "kedua";
   signerUserId: number;
   metode: string;
   referensi: string;

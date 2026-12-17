@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 // full class names on purpose: Tailwind only generates classes it can read literally from the source
 const FIELD = [
@@ -9,13 +9,13 @@ const FIELD = [
   '[&_select]:appearance-none [&_select]:[background-image:linear-gradient(45deg,_transparent_50%,_currentColor_50%),_linear-gradient(135deg,_currentColor_50%,_transparent_50%)] [&_select]:[background-position:calc(100%_-_2.4rem)_50%,_calc(100%_-_1.9rem)_50%] [&_select]:[background-repeat:no-repeat] [&_select]:[background-size:0.55rem_0.55rem] [&_select]:pr-46 [&_select]:text-ellipsis',
 ].join(' ')
 
-interface Props {
+interface ReportFieldProps {
   label: string
   children: ReactNode
 }
 
 /* Labelled control of the public report form (white box, no border until focused) */
-export default function ReportField({ label, children }: Props) {
+export default function ReportField({ label, children }: ReportFieldProps) {
   return (
     <label className={FIELD}>
       <span>{label}</span>

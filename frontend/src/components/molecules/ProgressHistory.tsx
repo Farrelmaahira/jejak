@@ -1,15 +1,15 @@
-﻿import Hint from '@/components/atoms/Hint'
+import Hint from '@/components/atoms/Hint'
 import BigProgress from '@/components/molecules/BigProgress'
 import type { ProgressEntry } from '@/interfaces/db'
 import { fmtDateTime } from '@/lib/dates/fmt-date-time'
 
-interface Props {
+interface ProgressHistoryProps {
   last: number
   entries: ProgressEntry[]
 }
 
 /* Current progress as a big number and bar, with every report below it, newest first */
-export default function ProgressHistory({ last, entries }: Props) {
+export default function ProgressHistory({ last, entries }: ProgressHistoryProps) {
   return (
     <>
       <BigProgress label="Progres saat ini" value={`${last}%`} percent={last} />
@@ -21,7 +21,7 @@ export default function ProgressHistory({ last, entries }: Props) {
               <div>
                 <p>{p.note}</p>
                 <small>
-                  {p.by} · {fmtDateTime(p.at)} · {p.photos} foto
+                  {p.by}, {fmtDateTime(p.at)}, {p.photos} foto
                 </small>
               </div>
             </li>

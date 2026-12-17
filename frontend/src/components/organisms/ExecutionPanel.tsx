@@ -1,4 +1,4 @@
-﻿import BigProgress from '@/components/molecules/BigProgress'
+import BigProgress from '@/components/molecules/BigProgress'
 import CheckList from '@/components/molecules/CheckList'
 import Panel from '@/components/molecules/Panel'
 import type { DContract } from '@/interfaces/db'
@@ -8,8 +8,12 @@ import { paidOf } from '@/lib/db/paid-of'
 import { progressOf } from '@/lib/db/progress-of'
 import { valueOf } from '@/lib/db/value-of'
 
+interface ExecutionPanelProps {
+  c: DContract
+}
+
 /* Progress and payment as bars, plus the four milestones: signed, sealed, published, SPK */
-export default function ExecutionPanel({ c }: { c: DContract }) {
+export default function ExecutionPanel({ c }: ExecutionPanelProps) {
   const paid = paidOf(c)
   return (
     <Panel title="Pelaksanaan">

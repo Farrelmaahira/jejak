@@ -1,4 +1,4 @@
-﻿import Illustration from '@/components/atoms/Illustration'
+import Illustration from '@/components/atoms/Illustration'
 import Check from '@/components/atoms/Check'
 import PillButton from '@/components/atoms/PillButton'
 import { clauses } from '@/data/simulator'
@@ -6,14 +6,14 @@ import type { Contract } from '@/interfaces/contract'
 import { formatRp } from '@/lib/contracts/format-rp'
 import { shortHash } from '@/lib/contracts/short-hash'
 
-interface Props {
+interface StepPublishProps {
   published: Contract | null
   sealed: string
   onPublish: () => void
   onReset: () => void
 }
 
-export default function StepPublish({ published, sealed, onPublish, onReset }: Props) {
+export default function StepPublish({ published, sealed, onPublish, onReset }: StepPublishProps) {
   return (
     <div className="publish-step">
       {!published ? (
@@ -48,7 +48,7 @@ export default function StepPublish({ published, sealed, onPublish, onReset }: P
           </div>
           <h4>{published.title}</h4>
           <p className="text-[1.5rem] opacity-[0.7]">
-            {published.village} · {formatRp(published.value)}
+            {published.village}, {formatRp(published.value)}
           </p>
           <p className="text-[1.4rem] mt-12 [&_code]:bg-soft [&_code]:rounded-[0.4rem] [&_code]:py-2 [&_code]:px-6 [&_code]:font-code">
             Hash <code>{shortHash(sealed)}</code>

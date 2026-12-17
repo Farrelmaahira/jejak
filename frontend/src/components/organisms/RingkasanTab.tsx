@@ -11,11 +11,19 @@ import PublikasiSection from '@/components/organisms/PublikasiSection'
 import RiwayatSection from '@/components/organisms/RiwayatSection'
 import SegelSection from '@/components/organisms/SegelSection'
 import { whoLabel } from '@/data/dash'
-import type { TabProps } from '@/interfaces/dash'
 import { nextStep } from '@/lib/db/next-step'
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
+
+interface RingkasanTabProps {
+  c: DContract
+  session: Session
+  go: (tab: string) => void
+  can: (section: string) => boolean
+}
 
 /* Main facts and status, publishing, then the seal and history at the bottom */
-export default function RingkasanTab(p: TabProps) {
+export default function RingkasanTab(p: RingkasanTabProps) {
   const { c, session, go, can } = p
   const step = nextStep(c)
   const mine = step?.who === session.role.role

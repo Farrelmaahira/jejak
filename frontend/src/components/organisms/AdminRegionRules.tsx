@@ -19,8 +19,8 @@ export default function AdminRegionRules() {
         toRow={(x) => ({
           key: x.id,
           title: x.regionNama,
-          sub: `Langsung sampai ${formatRp(x.ambangPembelianLangsung)} · penawaran sampai ${formatRp(x.ambangPenawaran)}`,
-          sub2: `${x.dasarHukum} · berlaku ${fmtDate(x.berlakuSejak)}`,
+          sub: `Langsung sampai ${formatRp(x.ambangPembelianLangsung)}, penawaran sampai ${formatRp(x.ambangPenawaran)}`,
+          sub2: `${x.dasarHukum}, berlaku ${fmtDate(x.berlakuSejak)}`,
         })}
       />
       <RegionRuleForm rules={rules} />

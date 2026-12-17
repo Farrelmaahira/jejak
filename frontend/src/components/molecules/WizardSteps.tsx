@@ -1,13 +1,13 @@
-﻿import Icon from '@/components/atoms/Icon'
+import Icon from '@/components/atoms/Icon'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface WizardStepsProps {
   steps: string[]
   current: number
 }
 
 /* Numbered steps of a dashboard wizard; on phones only the current step keeps its label */
-export default function WizardSteps({ steps, current }: Props) {
+export default function WizardSteps({ steps, current }: WizardStepsProps) {
   return (
     <ol className="flex gap-6 list-none list-outside -mb-4 overflow-x-auto pb-4" aria-label="Langkah">
       {steps.map((s, i) => {

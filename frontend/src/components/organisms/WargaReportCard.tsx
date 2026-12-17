@@ -1,14 +1,14 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import Icon from '@/components/atoms/Icon'
 import FlowBadge from '@/components/atoms/FlowBadge'
 import ReportThread from '@/components/molecules/ReportThread'
 import type { DReport } from '@/interfaces/db'
 import { reportDate } from '@/lib/db/report-date'
 
-interface Props { report: DReport; contractTitle?: string }
+interface WargaReportCardProps { report: DReport; contractTitle?: string }
 
 /* A citizen's own report: what was sent and how each party has handled it so far */
-export default function WargaReportCard({ report: r, contractTitle }: Props) {
+export default function WargaReportCard({ report: r, contractTitle }: WargaReportCardProps) {
   return (
     <article className="bg-white border-[0.15rem] border-transparent border-solid rounded-[2rem] grid gap-10 p-20 [&.is-flagged]:border-red [&_h3]:text-[2rem] [&_h3]:font-[380] [&_h3]:tracking-[-0.015em]">
       <header className="items-center flex flex-wrap gap-10 [&_code]:text-[1.25rem] [&_code]:text-dim">
@@ -22,7 +22,7 @@ export default function WargaReportCard({ report: r, contractTitle }: Props) {
         <li>
           <Icon name="file" />
           <Link href={`/lacak?q=${r.contractCode}`}>{r.contractCode}</Link>
-          {contractTitle && <span>· {contractTitle}</span>}
+          {contractTitle && <span>{contractTitle}</span>}
         </li>
         <li>
           <Icon name="doc" />

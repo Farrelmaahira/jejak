@@ -35,7 +35,7 @@ export default function LhpTemplate() {
                   <strong>{x.contractJudul}</strong>
                 </button>
               ),
-              sub: `${x.jenis === 'uji_petik' ? 'Uji petik' : 'LHP'} · ${x.villageName} · ${x.jumlahTemuan} temuan`,
+              sub: `${x.jenis === 'uji_petik' ? 'Uji petik' : 'LHP'}, ${x.villageName}, ${x.jumlahTemuan} temuan`,
               badge: x.status === 'terbit' ? 'Terbit' : 'Draf',
               badgeTone: x.status === 'terbit' ? 'done' : 'muted',
             })}

@@ -1,11 +1,11 @@
-﻿import { strengthLabel } from '@/data/auth'
+import { strengthLabel } from '@/data/auth'
 import { passwordStrength } from '@/lib/auth/password-strength'
 
-interface Props {
+interface PasswordStrengthProps {
   password: string
 }
 
-export default function PasswordStrength({ password }: Props) {
+export default function PasswordStrength({ password }: PasswordStrengthProps) {
   const level = passwordStrength(password)
   return (
     <div className="items-center flex text-[1.3rem] gap-12 mt-10" aria-live="polite">

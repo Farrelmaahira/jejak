@@ -1,4 +1,4 @@
-﻿import Badge from '@/components/atoms/Badge'
+import Badge from '@/components/atoms/Badge'
 import DataTable from '@/components/molecules/DataTable'
 import NumCell from '@/components/molecules/NumCell'
 import PayTermButton from '@/components/molecules/PayTermButton'
@@ -9,7 +9,7 @@ import { fmtDate } from '@/lib/dates/fmt-date'
 import { isActive } from '@/lib/db/is-active'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface TerminTableProps {
   c: DContract
   canPay: boolean
   busy: boolean
@@ -19,7 +19,7 @@ interface Props {
 const COLUMNS = ['Termin', { label: 'Persen', numeric: true as const }, { label: 'Jumlah', numeric: true as const }, 'Rencana', 'Status']
 
 /* The payment schedule: each term with its share, amount, planned date and whether it is paid */
-export default function TerminTable({ c, canPay, busy, onPay }: Props) {
+export default function TerminTable({ c, canPay, busy, onPay }: TerminTableProps) {
   return (
     <DataTable columns={COLUMNS}>
       {c.terms.map((t) => {

@@ -1,4 +1,4 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import ErrorText from '@/components/atoms/ErrorText'
 import FormAlert from '@/components/atoms/FormAlert'
 import FormField from '@/components/molecules/FormField'
@@ -7,13 +7,13 @@ import RangeField from '@/components/molecules/RangeField'
 import type { useProgressForm } from '@/hooks/use-progress-form'
 import type { DContract } from '@/interfaces/db'
 
-interface Props {
+interface ProgressFormPanelProps {
   c: DContract
   form: ReturnType<typeof useProgressForm>
 }
 
 /* "Catat progres": server contracts ask for a term and evidence links, local ones for a percentage and a photo count */
-export default function ProgressFormPanel({ c, form: f }: Props) {
+export default function ProgressFormPanel({ c, form: f }: ProgressFormPanelProps) {
   return (
     <Panel title="Catat progres">
       {c.apiId ? (
@@ -25,7 +25,7 @@ export default function ProgressFormPanel({ c, form: f }: Props) {
                 .filter((x) => !x.paidDate && x.apiId)
                 .map((x) => (
                   <option key={x.apiId} value={x.apiId}>
-                    {x.label} · {x.percent}%
+                    {x.label} ({x.percent}%)
                   </option>
                 ))}
             </select>

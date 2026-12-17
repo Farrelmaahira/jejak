@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
@@ -8,10 +8,10 @@ import Panel from '@/components/molecules/Panel'
 import { MAX_FINDINGS, useLhpForm } from '@/hooks/use-lhp-form'
 import type { AuditReport, TerminListItem } from '@/interfaces/api'
 
-interface Props { contracts: TerminListItem[]; onCreated: (r: AuditReport) => void }
+interface LhpFormProps { contracts: TerminListItem[]; onCreated: (r: AuditReport) => void }
 
 /* POST /audit-reports: an LHP or uji petik on one contract in the inspektorat's scope, with up to 50 findings */
-export default function LhpForm({ contracts, onCreated }: Props) {
+export default function LhpForm({ contracts, onCreated }: LhpFormProps) {
   const f = useLhpForm(contracts, onCreated)
 
   return (
@@ -22,7 +22,7 @@ export default function LhpForm({ contracts, onCreated }: Props) {
             <select value={f.contractId} onChange={(e) => f.setContractId(Number(e.target.value))}>
               {contracts.map((c) => (
                 <option key={c.contractId} value={c.contractId}>
-                  {c.nomor} · {c.judul}
+                  {c.nomor}, {c.judul}
                 </option>
               ))}
             </select>

@@ -61,7 +61,7 @@ export default function ProfilDesa() {
                 <div>
                   <strong>{p.name}</strong>
                   <small>
-                    {p.role.title} · {p.email}
+                    {p.role.title}, {p.email}
                   </small>
                 </div>
                 <Badge tone={p.status === 'aktif' ? 'done' : 'muted'}>{p.status === 'aktif' ? 'Aktif' : p.status === 'dikunci' ? 'Dikunci' : 'Menunggu'}</Badge>
@@ -78,7 +78,7 @@ export default function ProfilDesa() {
                   <div>
                     <strong>{p.name}</strong>
                     <small>
-                      {p.type} · {p.contact} · {p.email}
+                      {p.type}, {p.contact}, {p.email}
                     </small>
                   </div>
                   {p.invited && !used.has(p.id) && <Badge tone="tint">Diundang</Badge>}

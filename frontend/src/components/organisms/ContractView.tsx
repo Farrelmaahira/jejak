@@ -4,13 +4,13 @@ import { useContractTabs } from '@/hooks/use-contract-tabs'
 import type { Session } from '@/interfaces/auth'
 import type { DContract } from '@/interfaces/db'
 
-interface Props {
+interface ContractViewProps {
   c: DContract
   session: Session
 }
 
 /* A found contract: its header, the tab strip and the tab picked in the address */
-export default function ContractView({ c, session }: Props) {
+export default function ContractView({ c, session }: ContractViewProps) {
   const { tab, section, can, items, go, Active } = useContractTabs(c, session)
   return (
     <>

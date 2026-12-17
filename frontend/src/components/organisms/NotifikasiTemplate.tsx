@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useDash } from '@/hooks/use-dash'
 import { useNotifications } from '@/hooks/use-notifications'
@@ -11,6 +11,7 @@ import NotifList from '@/components/molecules/NotifList'
 import Empty from '@/components/molecules/Empty'
 import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
+import SkeletonList from '@/components/molecules/SkeletonList'
 
 export default function NotifikasiTemplate() {
   const { session } = useDash()
@@ -34,7 +35,7 @@ export default function NotifikasiTemplate() {
       />
       <Panel>
         {n.status === 'loading' || n.status === 'idle' ? (
-          <p className="text-[1.4rem] text-dim" role="status">Memuat notifikasi…</p>
+          <SkeletonList label="Memuat notifikasi" rows={5} />
         ) : n.status === 'error' ? (
           <FormAlert>{n.error}</FormAlert>
         ) : items.length ? (

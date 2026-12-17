@@ -1,8 +1,8 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import Icon from '@/components/atoms/Icon'
 import type { DContract, DReport } from '@/interfaces/db'
 
-interface Props {
+interface ReportMetaProps {
   r: DReport
   contract?: DContract
   /* village staff do not see who reported */
@@ -10,13 +10,13 @@ interface Props {
 }
 
 /* Facts of a report: which contract and clause, where, how many photos, who reported */
-export default function ReportMeta({ r, contract, hideReporter }: Props) {
+export default function ReportMeta({ r, contract, hideReporter }: ReportMetaProps) {
   return (
     <ul className="grid text-[1.3rem] gap-8 list-none list-outside text-dim [&_li]:items-start [&_li]:flex [&_li]:gap-8 [&_li]:leading-[1.5] [&_a]:text-blue [&_a]:font-code [&_a]:whitespace-nowrap d-report-meta">
       <li>
         <Icon name="file" />
         <Link href={`/dashboard/kontrak/${r.contractCode}?tab=laporan`}>{r.contractCode}</Link>
-        {contract && <span>· {contract.title}</span>}
+        {contract && <span>{contract.title}</span>}
       </li>
       <li>
         <Icon name="doc" />

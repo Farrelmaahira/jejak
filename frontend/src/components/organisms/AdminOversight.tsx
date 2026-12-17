@@ -17,7 +17,7 @@ export default function AdminOversight() {
           result={admin.pengawas}
           loading="Memuat pengawas…"
           empty="Belum ada akun pengawas di wilayah ini."
-          toRow={(p) => ({ key: p.userId, title: p.nama, sub: `${p.email}${p.villageName ? ` · ${p.villageName}` : ''}`, badge: jenisLabel(p.jenis) })}
+          toRow={(p) => ({ key: p.userId, title: p.nama, sub: `${p.email}${p.villageName ? `, ${p.villageName}` : ''}`, badge: jenisLabel(p.jenis) })}
         />
       </Panel>
       <Panel title="Penugasan pengawas" desc="Pengawas yang ditugaskan bisa membaca kontrak itu dan mendapat notifikasi.">
@@ -25,7 +25,7 @@ export default function AdminOversight() {
           result={admin.assigned}
           loading="Memuat penugasan…"
           empty="Belum ada penugasan."
-          toRow={(a) => ({ key: a.id, title: a.contractJudul, sub: `${a.villageName} · ${a.pengawasNama} · sejak ${fmtDate(a.ditetapkanPada)}`, badge: jenisLabel(a.jenis) })}
+          toRow={(a) => ({ key: a.id, title: a.contractJudul, sub: `${a.villageName}, ${a.pengawasNama}, sejak ${fmtDate(a.ditetapkanPada)}`, badge: jenisLabel(a.jenis) })}
         />
         <AssignPengawasForm admin={admin} />
       </Panel>

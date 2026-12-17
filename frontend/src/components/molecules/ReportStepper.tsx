@@ -1,13 +1,13 @@
-﻿import Check from '@/components/atoms/Check'
+import Check from '@/components/atoms/Check'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface ReportStepperProps {
   steps: string[]
   current: number
 }
 
 /* Numbered steps of the public report form; done steps are blue with a check, the current one is dark */
-export default function ReportStepper({ steps, current }: Props) {
+export default function ReportStepper({ steps, current }: ReportStepperProps) {
   return (
     <ol className="flex flex-wrap gap-y-10 gap-x-20 list-none list-outside mb-30">
       {steps.map((s, i) => (

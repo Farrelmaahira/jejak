@@ -1,16 +1,16 @@
-﻿import type { ContractAudit } from '@/interfaces/api'
+import type { ContractAudit } from '@/interfaces/api'
 import type { Clause } from '@/interfaces/drafting'
 import Badge from '@/components/atoms/Badge'
 import { cn } from '@/lib/utils'
 
-interface Props { audit: ContractAudit; clauses?: Clause[] }
+interface AuditResultProps { audit: ContractAudit; clauses?: Clause[] }
 
 const SEV: Record<'kritis' | 'saran', string> = {
   kritis: '[.d-findings_&]:bg-red [.d-findings_&]:text-white',
   saran: '[.d-findings_&]:bg-blue [.d-findings_&]:text-white',
 }
 
-export default function AuditResult({ audit, clauses = [] }: Props) {
+export default function AuditResult({ audit, clauses = [] }: AuditResultProps) {
   const name = (kode: string) => (kode ? (clauses.find((c) => c.key === kode)?.title ?? `Pasal ${kode}`) : 'Temuan umum')
   return (
     <div className="grid gap-16">

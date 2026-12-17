@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import BackButton from '@/components/atoms/BackButton'
 import FormAlert from '@/components/atoms/FormAlert'
@@ -12,14 +12,14 @@ import ReportStepIssue from './ReportStepIssue'
 import ReportStepStory from './ReportStepStory'
 import ReportTicket from './ReportTicket'
 
-interface Props {
+interface ReportFormProps {
   registry: SealedContract[]
   code: string
   onCode: (code: string) => void
   onOpen: (code: string) => void
 }
 
-export default function ReportForm({ registry, code, onCode, onOpen }: Props) {
+export default function ReportForm({ registry, code, onCode, onOpen }: ReportFormProps) {
   const form = useReportForm(registry, code)
   const { step, contract, fields } = form
 

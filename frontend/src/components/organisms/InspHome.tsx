@@ -20,7 +20,7 @@ export default function InspHome() {
 
   return (
     <>
-      <PageHead label={`Beranda · Inspektorat ${wilayahLabel(r)}`} title={`${greeting()}, ${session.name.split(' ')[0]}.`} desc="Pantau risiko kontrak lintas desa dan tindak lanjuti laporan yang diteruskan BPD." />
+      <PageHead label={`Beranda, Inspektorat ${wilayahLabel(r)}`} title={`${greeting()}, ${session.name.split(' ')[0]}.`} desc="Pantau risiko kontrak lintas desa dan tindak lanjuti laporan yang diteruskan BPD." />
       <StatGrid cols={4}>
         <Stat label="Desa dipantau" value={villageRows.length} icon="map" />
         <Stat label="Kontrak diawasi" value={contracts.length} icon="eye" to="/dashboard/kontrak" />
@@ -38,7 +38,7 @@ export default function InspHome() {
                     <span className="grid gap-3 [&_strong]:font-[420] [&_small]:text-[1.25rem] [&_small]:text-dim">
                       <strong>{c.title}</strong>
                       <small>
-                        <code>{c.code}</code> · {villageById(c.villageId)?.name}
+                        <code>{c.code}</code> {villageById(c.villageId)?.name}
                       </small>
                       <span className="flex flex-wrap gap-4 mt-4">
                         {reasons.length ? reasons.map((t) => <Badge key={t} tone="outline">{t}</Badge>) : <Badge tone="done">Tidak ada catatan</Badge>}
@@ -60,7 +60,7 @@ export default function InspHome() {
                   <div>
                     <strong>{v.name}</strong>
                     <small>
-                      {v.district} · kode {v.code}
+                      {v.district}, kode {v.code}
                     </small>
                   </div>
                   <dl>

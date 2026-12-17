@@ -8,10 +8,16 @@ import TerminState from '@/components/molecules/TerminState'
 import SpkForm from '@/components/organisms/SpkForm'
 import { useContractTermin } from '@/hooks/use-contract-termin'
 import { useSpkForm } from '@/hooks/use-spk-form'
-import type { TabProps } from '@/interfaces/dash'
 import { fmtDate } from '@/lib/dates/fmt-date'
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
 
-export default function SpkSection({ c: local, session }: TabProps) {
+interface SpkSectionProps {
+  c: DContract
+  session: Session
+}
+
+export default function SpkSection({ c: local, session }: SpkSectionProps) {
   const t = useContractTermin(local)
   const c = t.c
   const spk = useSpkForm(c, session, t.reload)

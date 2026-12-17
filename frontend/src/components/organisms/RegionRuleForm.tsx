@@ -3,22 +3,21 @@ import DatePicker from '@/components/atoms/DatePicker'
 import FormAlert from '@/components/atoms/FormAlert'
 import FormField from '@/components/molecules/FormField'
 import type { useRegionRules } from '@/hooks/use-region-rules'
+import { onlyDigits } from '@/lib/dash/only-digits'
 
-interface Props {
+interface RegionRuleFormProps {
   rules: ReturnType<typeof useRegionRules>
 }
 
-const digits = (v: string) => v.replace(/\D/g, '')
-
 /* Form for a new procurement threshold rule */
-export default function RegionRuleForm({ rules: r }: Props) {
+export default function RegionRuleForm({ rules: r }: RegionRuleFormProps) {
   return (
     <form className="grid gap-12 md:grid-cols-2" noValidate onSubmit={(e) => { e.preventDefault(); r.save() }}>
       <FormField label="Ambang pembelian langsung (Rp)">
-        <input inputMode="numeric" value={r.form.langsung} onChange={(e) => r.set({ langsung: digits(e.target.value) })} />
+        <input inputMode="numeric" value={r.form.langsung} onChange={(e) => r.set({ langsung: onlyDigits(e.target.value) })} />
       </FormField>
       <FormField label="Ambang penawaran (Rp)">
-        <input inputMode="numeric" value={r.form.penawaran} onChange={(e) => r.set({ penawaran: digits(e.target.value) })} />
+        <input inputMode="numeric" value={r.form.penawaran} onChange={(e) => r.set({ penawaran: onlyDigits(e.target.value) })} />
       </FormField>
       <FormField label="Dasar hukum">
         <input value={r.form.dasar} onChange={(e) => r.set({ dasar: e.target.value })} placeholder="Contoh: Perbup Nomor 12 Tahun 2026" />

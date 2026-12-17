@@ -31,7 +31,7 @@ export default function BuatKontrakTemplate() {
         {step === 2 && t && template && <BuatKontrakJawaban info={t} template={template} answers={w.answers} valueText={w.valueText} errors={w.errors} regionId={w.regionId} onChange={w.setAnswer} onValue={w.setValue} />}
         {step === 3 && t && template && <BuatKontrakDraf info={t} template={template} draft={draft} onRetry={draft.draftWithAI} onManual={w.writeManual} />}
         {w.reviewing && t && template && draft.audit && (
-          <BuatKontrakJejak info={t} template={template} partyName={w.party?.name} partyId={w.partyId} villageId={w.role.villageId!} signerName={w.session.name} answers={w.answers} clauses={draft.clauses} audit={draft.audit} critical={draft.critical} confirmed={w.confirmCritical} onConfirm={w.setConfirmCritical} letter={w.letter} />
+          <BuatKontrakJejak info={t} template={template} partyName={w.party?.name} partyId={w.partyId} villageId={w.role.villageId!} answers={w.answers} clauses={draft.clauses} audit={draft.audit} critical={draft.critical} confirmed={w.confirmCritical} onConfirm={w.setConfirmCritical} letterDate={w.letterDate} />
         )}
         {w.errors.step && <ErrorText as="p">{w.errors.step}</ErrorText>}
         {w.fin.failed ? (

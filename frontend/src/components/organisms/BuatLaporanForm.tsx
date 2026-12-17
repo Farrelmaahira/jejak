@@ -1,4 +1,4 @@
-﻿import Btn from "@/components/atoms/Btn";
+import Btn from "@/components/atoms/Btn";
 import Callout from "@/components/atoms/Callout";
 import FormAlert from "@/components/atoms/FormAlert";
 import FormField from "@/components/molecules/FormField";
@@ -6,11 +6,11 @@ import ReportTargetFields from "@/components/organisms/ReportTargetFields";
 import PhotoDrop from "@/components/molecules/PhotoDrop";
 import type { useBuatLaporan } from "@/hooks/use-buat-laporan";
 
-interface Props {
+interface BuatLaporanFormProps {
   report: ReturnType<typeof useBuatLaporan>;
 }
 
-export default function BuatLaporanForm({ report: r }: Props) {
+export default function BuatLaporanForm({ report: r }: BuatLaporanFormProps) {
   const { fields, errors, tried, photos } = r;
   const shown = (field: keyof typeof errors) => (tried ? errors[field] : "");
   return (

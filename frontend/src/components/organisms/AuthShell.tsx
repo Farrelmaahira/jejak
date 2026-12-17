@@ -1,9 +1,9 @@
-﻿import type { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import HeroBg from '@/components/atoms/HeroBg'
 import Underline from '@/components/atoms/Underline'
 import AuthPoints from '@/components/molecules/AuthPoints'
 
-interface Props {
+interface AuthShellProps {
   label: string
   title: string
   mark: string
@@ -13,7 +13,7 @@ interface Props {
 }
 
 /* Shared frame for the auth pages: photo hero on the left, white form card on the right */
-export default function AuthShell({ label, title, mark, lead, points, children }: Props) {
+export default function AuthShell({ label, title, mark, lead, points, children }: AuthShellProps) {
   return (
     <main className="bg-blue text-white min-h-svh overflow-hidden pt-130 px-0 pb-80 relative lg:pt-160 lg:px-0 lg:pb-100 auth">
       <HeroBg />

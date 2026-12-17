@@ -1,7 +1,6 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Session } from '@/interfaces/auth'
-import type { ContractSignatures } from '@/interfaces/db'
 import type { Answers, Audit, Clause, ClauseSource, TemplateKey } from '@/interfaces/drafting'
 import { PARTY_NOT_ON_SERVER, partyApiId } from '@/lib/drafting/party-api-id'
 import { saveWizardContract } from '@/lib/drafting/save-wizard-contract'
@@ -13,7 +12,6 @@ interface Input {
   partyId: string
   clauses: Clause[]
   audit: Audit | null
-  signatures?: ContractSignatures
   source: ClauseSource
   session: Session
   /* the person confirmed the open critical findings */
@@ -31,7 +29,7 @@ export function useFinishContract(i: Input) {
     if (!i.template || !i.audit || busy) return
     if (party === null) return setFailed({ code: '', message: PARTY_NOT_ON_SERVER })
     setBusy(true)
-    const saved = await saveWizardContract({ template: i.template, answers: i.answers, partyId: i.partyId, party, clauses: i.clauses, audit: i.audit, signatures: i.signatures, source: i.source }, i.session)
+    const saved = await saveWizardContract({ template: i.template, answers: i.answers, partyId: i.partyId, party, clauses: i.clauses, audit: i.audit, source: i.source }, i.session)
     // sent only on the server's word: a draft the server never got has nothing to send
     const error = !send ? '' : saved.apiId ? await sendForReview(saved, i.session, i.confirmCritical) : 'Draf tersimpan di perangkat ini tetapi belum sampai ke server, jadi belum bisa dikirim.'
     setBusy(false)

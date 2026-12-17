@@ -7,11 +7,20 @@ import DrafVersiSection from '@/components/organisms/DrafVersiSection'
 import PeninjauanSection from '@/components/organisms/PeninjauanSection'
 import SpkSection from '@/components/organisms/SpkSection'
 import TandaTanganSection from '@/components/organisms/TandaTanganSection'
-import type { TabProps } from '@/interfaces/dash'
 import { signedOrLater } from '@/lib/dash/signed-or-later'
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
+
+interface DokumenTabProps {
+  c: DContract
+  session: Session
+  go: (tab: string) => void
+  section: string | null
+  can: (section: string) => boolean
+}
 
 /* The document from draft to SPK, in the order it happens; Audit AI opens on demand */
-export default function DokumenTab(p: TabProps) {
+export default function DokumenTab(p: DokumenTabProps) {
   const { c, section, can, go } = p
   const sent = c.status !== 'draf' && c.status !== 'diaudit'
   // kept in the address (?tab=audit), so "Perbaiki temuan kritis" links open it directly

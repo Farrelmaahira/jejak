@@ -1,11 +1,11 @@
-﻿import type { Publication } from '@/interfaces/api'
+import type { Publication } from '@/interfaces/api'
 
-interface Props {
+interface RedactionReportProps {
   published: Publication
 }
 
 /* What the privacy filter removed from the text shown to citizens, and the filtered text itself */
-export default function RedactionReport({ published }: Props) {
+export default function RedactionReport({ published }: RedactionReportProps) {
   return (
     <div className="grid gap-8 text-[1.4rem] leading-[1.5]" role="status">
       <p>

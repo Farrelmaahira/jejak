@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import Badge from '@/components/atoms/Badge'
 import Bar from '@/components/atoms/Bar'
 import Icon from '@/components/atoms/Icon'
@@ -23,7 +23,7 @@ import { counterpartyById } from '@/lib/master/counterparty-by-id'
 import { villageById } from '@/lib/master/village-by-id'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface ContractRowProps {
   c: DContract
   role: RoleKey
   mine: boolean
@@ -32,14 +32,14 @@ interface Props {
 const MUTED = 'text-[1.4rem] leading-[1.5] text-dim'
 
 /* One contract in the list: what it is, who it is with, its value, progress and the next step */
-export default function ContractRow({ c, role, mine }: Props) {
+export default function ContractRow({ c, role, mine }: ContractRowProps) {
   const step = nextStep(c)
   const critical = role === 'perangkat_desa' && isEditable(c) ? openCritical(c) : 0
   const partyLabel = role === 'pihak_kedua' ? 'Desa' : 'Pihak kedua'
   return (
     <tr>
       <td>
-        <ContractLink href={`/dashboard/kontrak/${c.code}`} code={c.code} title={c.title} sub={`${templates[c.template].label} · tenggat ${fmtDate(deadlineOf(c))}`} />
+        <ContractLink href={`/dashboard/kontrak/${c.code}`} code={c.code} title={c.title} sub={`${templates[c.template].label}, tenggat ${fmtDate(deadlineOf(c))}`} />
         {!c.apiId && <Badge tone="muted">Contoh lokal</Badge>}
       </td>
       {role === 'inspektorat' && <td data-label="Desa">{villageById(c.villageId)?.name}</td>}

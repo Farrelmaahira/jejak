@@ -1,16 +1,23 @@
-﻿'use client'
+'use client'
 
 import FormAlert from '@/components/atoms/FormAlert'
 import Empty from '@/components/molecules/Empty'
 import ReportCard from '@/components/organisms/ReportCard'
 import { useContractReports } from '@/hooks/use-contract-reports'
-import type { TabProps } from '@/interfaces/dash'
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
+import SkeletonCards from '@/components/molecules/SkeletonCards'
 
-export default function LaporanTab({ c, session }: TabProps) {
+interface LaporanTabProps {
+  c: DContract
+  session: Session
+}
+
+export default function LaporanTab({ c, session }: LaporanTabProps) {
   const role = session.role.role
   const { result, visible, refresh } = useContractReports(c, role)
 
-  if (!result) return <p className="text-[1.4rem] text-dim" role="status">Memuat laporan warga…</p>
+  if (!result) return <SkeletonCards label="Memuat laporan warga" count={2} />
   if (!result.ok) return <FormAlert>{result.error}</FormAlert>
   if (!visible.length)
     return <Empty title={role === 'inspektorat' ? 'Tidak ada laporan yang diteruskan untuk kontrak ini.' : 'Belum ada laporan warga untuk kontrak ini.'} text="Warga bisa melapor lewat portal publik dengan kode kontrak." />

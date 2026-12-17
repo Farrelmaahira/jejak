@@ -1,15 +1,15 @@
-﻿import Illustration from '@/components/atoms/Illustration'
+import Illustration from '@/components/atoms/Illustration'
 import type { TemplateInfo } from '@/interfaces/drafting'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface TemplateCardProps {
   info: TemplateInfo
   selected: boolean
   onClick: () => void
 }
 
 /* One contract type to pick from: picture, name and a one-line description */
-export default function TemplateCard({ info, selected, onClick }: Props) {
+export default function TemplateCard({ info, selected, onClick }: TemplateCardProps) {
   return (
     <button
       type="button"

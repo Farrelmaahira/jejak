@@ -1,10 +1,10 @@
-﻿import type { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import Signature from '@/components/atoms/Signature'
 import SignatureImage from '@/components/atoms/SignatureImage'
 import type { Signature as SignatureData } from '@/interfaces/db'
 import { fmtDate } from '@/lib/dates/fmt-date'
 
-interface Props {
+interface SignBlockProps {
   /* "Pihak Pertama", "Kepala Desa" ... */
   role: string
   name: string
@@ -18,7 +18,7 @@ interface Props {
 }
 
 /* One signing slot on a letter: the handwriting, then the name and the date under a line. */
-export default function SignBlock({ role, name, signature, emptyText, fallback = 'a', children }: Props) {
+export default function SignBlock({ role, name, signature, emptyText, fallback = 'a', children }: SignBlockProps) {
   return (
     <div className="grid gap-6 text-center">
       <p className="text-[1.2rem] text-dim uppercase">{role}</p>

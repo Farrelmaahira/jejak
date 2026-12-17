@@ -1,4 +1,4 @@
-﻿import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 
 interface Option<T extends string> {
   value: T
@@ -6,7 +6,7 @@ interface Option<T extends string> {
   hint: string
 }
 
-interface Props<T extends string> {
+interface OptionCardsProps<T extends string> {
   legend: string
   options: Option<T>[]
   value: T | null
@@ -15,7 +15,7 @@ interface Props<T extends string> {
 }
 
 /* Compact radio cards, e.g. the type of business on the register form */
-export default function OptionCards<T extends string>({ legend, options, value, onChange, error }: Props<T>) {
+export default function OptionCards<T extends string>({ legend, options, value, onChange, error }: OptionCardsProps<T>) {
   return (
     <fieldset className="border-0 border-none grid gap-8 [&_legend]:text-[1.3rem] [&_legend]:mb-8 [&_legend]:opacity-[0.7] [&_legend]:uppercase">
       <legend>{legend}</legend>

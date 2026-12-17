@@ -1,9 +1,9 @@
-﻿import CategoryOption from "@/components/molecules/CategoryOption";
+import CategoryOption from "@/components/molecules/CategoryOption";
 import ReportField from "@/components/molecules/ReportField";
 import { reportCategories } from "@/data/report-form";
 import type { SealedContract } from "@/interfaces/contract";
 
-interface Props {
+interface ReportStepIssueProps {
   registry: SealedContract[];
   code: string;
   category: string;
@@ -17,14 +17,14 @@ export default function ReportStepIssue({
   category,
   onCode,
   onCategory,
-}: Props) {
+}: ReportStepIssueProps) {
   return (
     <div className="[animation:pop_0.3s_ease-out] grid gap-24">
       <ReportField label="Kontrak yang dilaporkan">
         <select value={code} onChange={(e) => onCode(e.target.value)}>
           {registry.map((c) => (
             <option key={c.code} value={c.code}>
-              {c.code} · {c.title}
+              {c.code}, {c.title}
             </option>
           ))}
         </select>

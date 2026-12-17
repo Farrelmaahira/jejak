@@ -5,10 +5,17 @@ import TerminState from '@/components/molecules/TerminState'
 import ProgresSection from '@/components/organisms/ProgresSection'
 import TerminSection from '@/components/organisms/TerminSection'
 import { useContractTermin } from '@/hooks/use-contract-termin'
-import type { TabProps } from '@/interfaces/dash'
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
+
+interface ProgresTerminTabProps {
+  c: DContract
+  session: Session
+  can: (section: string) => boolean
+}
 
 /* Physical progress and payments side by side in one place, from one server read */
-export default function ProgresTerminTab({ c: local, session, can }: TabProps) {
+export default function ProgresTerminTab({ c: local, session, can }: ProgresTerminTabProps) {
   const t = useContractTermin(local)
 
   if (t.server && !t.result?.ok) return <TerminState result={t.result} />

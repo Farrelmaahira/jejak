@@ -28,7 +28,7 @@ export default function DraftVersionPanel({
     ? revising
       ? "Simpan akan membuat versi baru dan mengirimkannya untuk ditinjau ulang."
       : "Perubahan langsung diaudit ulang oleh AI."
-    : `Dibuat ${fmtDateTime(ver.at)}${ver.note ? ` · ${ver.note}` : ""}`;
+    : `Dibuat ${fmtDateTime(ver.at)}${ver.note ? `, ${ver.note}` : ""}`;
 
   return (
     <Panel

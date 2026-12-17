@@ -1,9 +1,9 @@
-﻿import { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-interface Props { title?: string; action?: ReactNode; children: ReactNode; className?: string; desc?: string }
+interface PanelProps { title?: string; action?: ReactNode; children: ReactNode; className?: string; desc?: string }
 
-export default function Panel({ title, action, children, className, desc }: Props) {
+export default function Panel({ title, action, children, className, desc }: PanelProps) {
   return (
     <section className={cn('[align-content:start] bg-white rounded-[2rem] grid gap-16 p-20 md:p-24', className)}>
       {(title || action) && (

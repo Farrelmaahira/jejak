@@ -1,7 +1,6 @@
 import type { ActionKind } from '@/interfaces/db'
 import type { DContract } from '@/interfaces/db'
 import type { Session } from '@/interfaces/auth'
-import type { TerminListItem } from '@/interfaces/api'
 
 export interface TabItem { key: string; label: string; badge?: number; done?: boolean }
 
@@ -12,8 +11,6 @@ export interface Todo { key: string; c: DContract; text: string; tab: string; to
 export type KontrakFilter = 'semua' | 'tindakan' | 'draf' | 'proses' | 'aktif' | 'selesai' | 'batal'
 
 export type LaporanFilter = 'perlu' | 'semua' | 'proses' | 'selesai'
-
-export interface TerminLine { rows: TerminListItem[] }
 
 export type AuditFilter = 'semua' | 'kontrak' | 'laporan' | 'akun'
 
@@ -26,14 +23,6 @@ export interface TabProps {
   section: string | null
   /* whether this role sees a section (old tab key) */
   can: (section: string) => boolean
-}
-
-/* Progress and term sections share one GET /contracts/{id}/termin */
-export interface TerminSectionProps {
-  c: DContract
-  session: Session
-  server: boolean
-  reload: () => void
 }
 
 export interface DashCtx {

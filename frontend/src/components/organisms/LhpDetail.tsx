@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
 import type { ApiResult, AuditReport } from '@/interfaces/api'
@@ -10,11 +10,12 @@ import Badge from '@/components/atoms/Badge'
 import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 import { fmtDate } from '@/lib/dates/fmt-date'
+import SkeletonPanel from '@/components/molecules/SkeletonPanel'
 
-interface Props { id: number; userId: number; onChange: () => void }
+interface LhpDetailProps { id: number; userId: number; onChange: () => void }
 
 /* GET /audit-reports/{id} with findings; the inspektorat who wrote a draft can publish it (POST /{id}/terbit) */
-export default function LhpDetail({ id, userId, onChange }: Props) {
+export default function LhpDetail({ id, userId, onChange }: LhpDetailProps) {
   const [res, setRes] = useState<{ id: number; r: ApiResult<AuditReport> } | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -28,7 +29,7 @@ export default function LhpDetail({ id, userId, onChange }: Props) {
   }, [id])
 
   const current = res?.id === id ? res.r : null
-  if (!current) return <Panel><p className="text-[1.4rem] text-dim" role="status">Memuat LHP…</p></Panel>
+  if (!current) return <SkeletonPanel label="Memuat LHP" lines={5} />
   if (!current.ok) return <Panel><FormAlert>{current.error}</FormAlert></Panel>
   const x = current.data
 
@@ -44,8 +45,8 @@ export default function LhpDetail({ id, userId, onChange }: Props) {
 
   return (
     <Panel
-      title={`${x.jenis === 'uji_petik' ? 'Uji petik' : 'LHP'} · ${x.contractJudul}`}
-      desc={`${x.villageName} · disusun ${x.penyusunNama}${x.terbitPada ? ` · terbit ${fmtDate(x.terbitPada)}` : ''}`}
+      title={`${x.jenis === 'uji_petik' ? 'Uji petik' : 'LHP'}, ${x.contractJudul}`}
+      desc={`${x.villageName}, disusun ${x.penyusunNama}${x.terbitPada ? `, terbit ${fmtDate(x.terbitPada)}` : ''}`}
       action={<Badge tone={x.status === 'terbit' ? 'done' : 'muted'}>{x.status === 'terbit' ? 'Terbit' : 'Draf'}</Badge>}
     >
       <p className="text-[1.5rem] leading-[1.55] whitespace-pre-line">{x.ringkasan}</p>
@@ -55,7 +56,7 @@ export default function LhpDetail({ id, userId, onChange }: Props) {
             <li key={f.id ?? i}>
               <div>
                 <strong>{f.temuan}</strong>
-                <small>Objek: {f.objek.toUpperCase()} · Rekomendasi: {f.rekomendasi || '-'}</small>
+                <small>Objek: {f.objek.toUpperCase()}. Rekomendasi: {f.rekomendasi || '-'}</small>
               </div>
               <Badge tone={f.tingkat === 'kritis' ? 'red' : 'muted'}>{f.tingkat === 'kritis' ? 'Kritis' : 'Saran'}</Badge>
             </li>

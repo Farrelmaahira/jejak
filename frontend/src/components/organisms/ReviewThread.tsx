@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import Badge from '@/components/atoms/Badge'
 import Btn from '@/components/atoms/Btn'
 import { roleLabels } from '@/data/auth'
@@ -9,7 +9,7 @@ import { timeAgo } from '@/lib/dates/time-ago'
 import { cn } from '@/lib/utils'
 import type { Session } from '@/interfaces/auth'
 
-interface Props {
+interface ReviewThreadProps {
   c: DContract
   review: Review
   session: Session
@@ -18,24 +18,24 @@ interface Props {
 }
 
 /* One comment on a clause with its replies, and the box to reply or mark it done */
-export default function ReviewThread({ c, review: rv, session, canAnswer }: Props) {
+export default function ReviewThread({ c, review: rv, session, canAnswer }: ReviewThreadProps) {
   const [reply, setReply] = useState('')
   const clause = c.versions.find((v) => v.no === rv.versionNo)?.clauses.find((x) => x.key === rv.clauseKey)
   return (
     <li className={cn(rv.resolved && 'bg-soft text-dim')}>
       <header>
-        <Badge tone="outline">{clause?.title ?? rv.clauseKey} · v{rv.versionNo}</Badge>
+        <Badge tone="outline">{clause?.title ?? rv.clauseKey} (v{rv.versionNo})</Badge>
         {rv.resolved ? <Badge tone="done">Selesai</Badge> : <Badge tone="tint">Terbuka</Badge>}
       </header>
       <p>{rv.text}</p>
       <small>
-        {rv.author} ({roleLabels[rv.role]}) · {timeAgo(rv.at)}
+        {rv.author} ({roleLabels[rv.role]}), {timeAgo(rv.at)}
       </small>
       {rv.replies.map((rp, i) => (
         <div key={i} className="bg-soft rounded-[1rem] grid gap-3 ml-16 py-10 px-12">
           <p>{rp.text}</p>
           <small>
-            {rp.author} ({roleLabels[rp.role]}) · {timeAgo(rp.at)}
+            {rp.author} ({roleLabels[rp.role]}), {timeAgo(rp.at)}
           </small>
         </div>
       ))}

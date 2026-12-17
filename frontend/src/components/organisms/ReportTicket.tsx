@@ -1,17 +1,17 @@
-﻿import Check from '@/components/atoms/Check'
+import Check from '@/components/atoms/Check'
 import PillButton from '@/components/atoms/PillButton'
 import { ticketStepNotes } from '@/data/report-form'
 import { reportStatuses } from '@/data/report-statuses'
 import type { Report } from '@/interfaces/contract'
 
-interface Props {
+interface ReportTicketProps {
   ticket: Report
   code: string
   onOpen: (code: string) => void
   onRestart: () => void
 }
 
-export default function ReportTicket({ ticket, code, onOpen, onRestart }: Props) {
+export default function ReportTicket({ ticket, code, onOpen, onRestart }: ReportTicketProps) {
   return (
     <div className="bg-soft rounded-[2rem] p-24 md:p-40 [animation:pop_0.4s_ease-out]">
       <p className="text-blue text-[1.3rem] uppercase">Laporan diterima</p>

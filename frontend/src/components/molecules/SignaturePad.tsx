@@ -1,10 +1,10 @@
-﻿'use client'
+'use client'
 
 import { useRef } from 'react'
 import Btn from '@/components/atoms/Btn'
 import { PAD_H, PAD_W, useSignatureCanvas } from '@/hooks/use-signature-canvas'
 
-interface Props {
+export interface SignaturePadProps {
   /* Called with the drawing as a PNG data URL after each stroke, or null once cleared */
   onChange: (image: string | null) => void
   /* Typed into the pad by "Ketik nama" for people who cannot draw */
@@ -14,7 +14,7 @@ interface Props {
 }
 
 /* Draw a signature with a mouse, finger or pen. Pointer events cover all three. */
-export default function SignaturePad({ onChange, name, initial }: Props) {
+export default function SignaturePad({ onChange, name, initial }: SignaturePadProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const pad = useSignatureCanvas(canvas, { name, initial, onChange })
 

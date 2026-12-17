@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 
 import { useState } from 'react'
@@ -13,7 +13,7 @@ import FormAlert from '@/components/atoms/FormAlert'
 import { useSendForReview } from '@/hooks/use-send-for-review'
 import { counterpartyById } from '@/lib/master/counterparty-by-id'
 
-interface Props {
+interface SendReviewPanelProps {
   c: DContract
   session: Session
   critical: number
@@ -22,7 +22,7 @@ interface Props {
 }
 
 /* Sends the draft to the second party; with a critical audit finding open the person must confirm having read it */
-export default function SendReviewPanel({ c, session, critical, onFix, fixLabel = 'Perbaiki di Audit AI' }: Props) {
+export default function SendReviewPanel({ c, session, critical, onFix, fixLabel = 'Perbaiki di Audit AI' }: SendReviewPanelProps) {
   const { send, busy, error } = useSendForReview(c, session)
   const [confirmed, setConfirmed] = useState(false)
   return (

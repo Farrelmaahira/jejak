@@ -1,12 +1,12 @@
-﻿import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 
-interface Props {
+interface PaperHeadProps {
   title: string
   status: string
   ok: boolean
 }
 
-export default function PaperHead({ title, status, ok }: Props) {
+export default function PaperHead({ title, status, ok }: PaperHeadProps) {
   return (
     <div className="items-center flex text-[1.2rem] gap-10 justify-between mb-20 uppercase">
       <span>{title}</span>

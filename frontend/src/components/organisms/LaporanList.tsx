@@ -1,15 +1,16 @@
-﻿import FormAlert from '@/components/atoms/FormAlert'
+import FormAlert from '@/components/atoms/FormAlert'
 import Empty from '@/components/molecules/Empty'
 import ReportCard from '@/components/organisms/ReportCard'
 import type { useLaporan } from '@/hooks/use-laporan'
+import SkeletonCards from '@/components/molecules/SkeletonCards'
 
-interface Props {
+interface LaporanListProps {
   laporan: ReturnType<typeof useLaporan>
 }
 
 /* The reports of the page: loading line, the server error, the cards, or an empty state */
-export default function LaporanList({ laporan: l }: Props) {
-  if (!l.server) return <p className="text-[1.4rem] text-dim" role="status">Memuat laporan warga…</p>
+export default function LaporanList({ laporan: l }: LaporanListProps) {
+  if (!l.server) return <SkeletonCards label="Memuat laporan warga" />
   if (!l.server.ok) return <FormAlert>{l.server.error}</FormAlert>
   if (!l.list.length) {
     return (

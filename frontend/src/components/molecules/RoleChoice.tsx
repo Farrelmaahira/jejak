@@ -1,17 +1,17 @@
-﻿import Illustration from '@/components/atoms/Illustration'
+import Illustration from '@/components/atoms/Illustration'
 import { roleArt, roleLabels } from '@/data/auth'
 import type { UserRole } from '@/interfaces/auth'
 import { wilayahLabel } from '@/lib/auth/wilayah-label'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface RoleChoiceProps {
   roles: UserRole[]
   value: string | null
   onChange: (id: string) => void
 }
 
 /* Shown after login when the account has several user_roles rows (for example two regencies) */
-export default function RoleChoice({ roles, value, onChange }: Props) {
+export default function RoleChoice({ roles, value, onChange }: RoleChoiceProps) {
   return (
     <fieldset className="[&_legend]:text-[1.3rem] [&_legend]:opacity-[0.7] [&_legend]:uppercase border-0 border-none grid gap-8 [&_legend]:mb-8">
       <legend>Masuk sebagai</legend>
@@ -24,7 +24,7 @@ export default function RoleChoice({ roles, value, onChange }: Props) {
           <span className="grid gap-2">
             <strong>{roleLabels[r.role]}</strong>
             <small>
-              {r.title} · {wilayahLabel(r)}
+              {r.title}, {wilayahLabel(r)}
             </small>
           </span>
           <span className="border-[0.15rem] border-ink border-solid rounded-[50%] h-22 relative [transition:border-color_0.2s] w-22 [.role-option.is-on_&]:border-blue [.role-option.is-on_&]:after:bg-blue [.role-option.is-on_&]:after:rounded-[50%] [.role-option.is-on_&]:after:content-[''] [.role-option.is-on_&]:after:inset-3.5 [.role-option.is-on_&]:after:absolute" aria-hidden="true" />

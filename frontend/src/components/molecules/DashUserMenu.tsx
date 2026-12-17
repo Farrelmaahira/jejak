@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
@@ -7,12 +7,15 @@ import { useOutsideClose } from "@/hooks/use-outside-close";
 import type { Session } from "@/interfaces/auth";
 import { initials } from "@/lib/dash/initials";
 
-interface Props {
+interface DashUserMenuProps {
   session: Session;
   onSignOut: () => void;
 }
 
-export default function DashUserMenu({ session, onSignOut }: Props) {
+export default function DashUserMenu({
+  session,
+  onSignOut,
+}: DashUserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
