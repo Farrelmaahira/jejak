@@ -238,7 +238,7 @@
                 }
               ]
             },
-            "description": "Mengambil daftar rekanan yang terdaftar untuk dipilih sebagai Pihak Kedua pada pembuatan kontrak."
+            "description": "Mengambil daftar rekanan yang terdaftar untuk dipilih sebagai Pihak Kedua pada pembuatan kontrak. Hanya kades/perangkat desa (penyedia 403). Respons per item: {id, userId, nama, jenis, npwp, alamat, email, namaKontak}. namaKontak = nama pemilik akun, untuk membedakan usaha bernama sama. Filter `search` mencocokkan nama usaha atau nama kontak."
           },
           "response": []
         }

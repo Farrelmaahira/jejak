@@ -17,7 +17,9 @@ type querier interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
-func contractNomor(villageID, id int64) string { return fmt.Sprintf("SPK-%d-%04d", villageID, id) }
+// contractNomor: nomor kontrak yang dilihat orang dan dipakai di URL, dihitung dari id (tidak disimpan, tidak ikut teks yang disegel).
+// Awalan PRK (perjanjian), bukan SPK: SPK adalah Surat Perintah Kerja yang punya nomor sendiri.
+func contractNomor(villageID, id int64) string { return fmt.Sprintf("PRK-%d-%04d", villageID, id) }
 
 // scopeCond mengembalikan kondisi SQL atas alias kontrak "c" untuk cakupan pemanggil (lihat plan 7.0).
 // Nilai pemanggil ditambahkan ke args sebagai placeholder, tidak pernah disambung ke SQL.

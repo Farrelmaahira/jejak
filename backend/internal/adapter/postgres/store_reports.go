@@ -63,7 +63,7 @@ func (s *Store) ListPublicContracts(ctx context.Context, villageID int64, search
 		); err != nil {
 			return nil, err
 		}
-		item.Nomor = fmt.Sprintf("SPK-%d-%04d", item.VillageID, item.ID)
+		item.Nomor = contractNomor(item.VillageID, item.ID)
 		list = append(list, item)
 	}
 	if list == nil {
@@ -135,7 +135,7 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 		return domain.PublicContractDetail{}, err
 	}
 
-	res.Nomor = fmt.Sprintf("SPK-%d-%04d", res.VillageID, res.ID)
+	res.Nomor = contractNomor(res.VillageID, res.ID)
 	// Ekstraksi klausul dari isi teks
 	res.KlausulList = extractClauses(res.IsiTeks)
 
