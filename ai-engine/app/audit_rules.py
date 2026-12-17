@@ -25,6 +25,26 @@ _PORSI = r"\d+(?:[.,]\d+)?\s*%|\b\d+\s*[:/]\s*\d+|\bpersen\b"
 _KOLOM_KOSONG = re.compile(r"\[[^\]\n]+\]|\(\s*isi\b[^)\n]*\)|_{3,}", re.IGNORECASE)
 
 
+# Angka rujukan ("Pasal 5", "ayat (2)", "Lampiran 1") dan nomor urut di awal baris bukan data kontrak.
+_REFERENCE = re.compile(r"(?i)\b(?:pasal|ayat|huruf|butir|lampiran|angka)\s*\(?[\dIVX]+\)?|^\s*\(?\d+[.)]\s", re.MULTILINE)
+
+
+def numbers_in(text: str) -> set[int]:
+    """Semua angka di teks sebagai bilangan bulat; pemisah ribuan titik dibuang, angka rujukan dan 0 diabaikan."""
+    text = _REFERENCE.sub(" ", text)
+    text = re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", text)
+    return {int(n) for n in re.findall(r"\d+", text)} - {0}
+
+
+def same_figures(old: str, new: str) -> bool:
+    """True bila angka, nominal, dan nama bulan di new sama persis dengan old (tidak hilang, berubah, atau bertambah)."""
+    return numbers_in(old) == numbers_in(new) and _bulan_in(old) == _bulan_in(new)
+
+
+def _bulan_in(text: str) -> set[str]:
+    return set(re.findall(rf"\b(?:{_BULAN})\b", text.lower()))
+
+
 @dataclass(frozen=True)
 class Rule:
     topik: str

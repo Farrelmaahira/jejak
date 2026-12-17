@@ -1,6 +1,8 @@
 """Modul perangkum kontrak untuk warga awam dengan integrasi LLM (Groq/Gemini)."""
 
 import logging
+import re
+from difflib import SequenceMatcher
 from typing import List
 from pydantic import BaseModel, Field
 
@@ -96,6 +98,30 @@ def _deterministic_summary(req: SummarizeRequest) -> SummarizeResponse:
     return SummarizeResponse(lead=lead, items=items, model="periksa:rule-engine")
 
 
+def _near_miss(got: str, want: str) -> bool:
+    """Salah ketik satu kata: beda paling banyak satu huruf panjangnya dan mirip (Maja/Maju), bukan imbuhan (Penyediaan)."""
+    return abs(len(got) - len(want)) <= 1 and SequenceMatcher(None, got, want).ratio() >= 0.75
+
+
+def _fix_names(text: str, names: list[str]) -> str:
+    """Nama pihak yang salah eja di teks LLM ("CV Maja Bersama") diganti nama persis dari permintaan ("CV Maju Bersama")."""
+    for name in names:
+        want = re.findall(r"\w+", name.casefold())
+        if not want:
+            continue
+        words = list(re.finditer(r"\w+", text))
+        # Dari belakang dan melompati kata yang sudah diganti, supaya posisi kata yang belum diperiksa tetap berlaku.
+        i = len(words) - len(want)
+        while i >= 0:
+            got = [w.group().casefold() for w in words[i:i + len(want)]]
+            if got != want and all(g == w or _near_miss(g, w) for g, w in zip(got, want)):
+                text = text[:words[i].start()] + name + text[words[i + len(want) - 1].end():]
+                i -= len(want)
+            else:
+                i -= 1
+    return text
+
+
 async def llm_summary(req: SummarizeRequest, deadline: float | None = None) -> SummarizeResponse:
     """Ringkasan dari LLM saja. Semua model gagal -> llm.LlmUnavailable (dipakai gRPC, yang gagal tertutup)."""
     user_prompt = (
@@ -110,12 +136,13 @@ async def llm_summary(req: SummarizeRequest, deadline: float | None = None) -> S
 
     def _parse(raw: str) -> SummarizeResponse:
         data = llm.json_object(raw)
-        lead = str(data.get("lead", "")).strip()
+        names = [req.pihak_pertama, req.pihak_kedua]
+        lead = _fix_names(str(data.get("lead", "")).strip(), names)
         raw_items = data.get("items", [])
         items = []
         for item in raw_items:
-            t = str(item.get("title", "")).strip()
-            d = str(item.get("desc", "")).strip()
+            t = _fix_names(str(item.get("title", "")).strip(), names)
+            d = _fix_names(str(item.get("desc", "")).strip(), names)
             if t and d:
                 items.append(SummaryItem(title=t, desc=d))
         if not lead or not items:

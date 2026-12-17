@@ -6,7 +6,7 @@ import httpx
 import pytest
 from grpc_health.v1 import health_pb2
 
-from app import grpc_server, llm, pii
+from app import contract_ai, grpc_server, llm, pii
 from app.gen import ai_pb2
 from support import clauses, code_of, fake, rpc
 
@@ -56,6 +56,83 @@ def test_audit_passes_clause_rewrite_but_not_for_general_advice(monkeypatch):
     monkeypatch.setattr(llm, "call_provider", fake({"groq": answer}))
     usulan = {f.kode_pasal: f.usulan for f in rpc("AuditContract", AUDIT).findings if f.tingkat == ai_pb2.SARAN}
     assert usulan == {"P-01": "Desa dan CV Maju Bersama.", "": ""}
+
+
+BAYAR = "Pembayaran sebesar Rp 3.750.000 paling lambat 31 Desember 2026."
+
+
+@pytest.mark.parametrize("usulan, kept", [
+    ("Pembayaran sebesar Rp3.750.000,00 dilunasi paling lambat tanggal 31 Desember 2026.", True),
+    ("Pembayaran sebesar Rp 3.570.000 paling lambat 31 Desember 2026.", False),  # nominal tertukar
+    ("Pembayaran sebesar Rp 3.750.000 paling lambat 30 Desember 2026.", False),  # tanggal berubah
+    ("Pembayaran sebesar Rp 3.750.000 paling lambat 31 November 2026.", False),  # bulan berubah
+    ("Pembayaran dilakukan paling lambat 31 Desember 2026.", False),  # nominal hilang
+    (BAYAR, False),  # tidak mengubah apa pun
+    ("   ", False),
+])
+def test_audit_drops_rewrite_that_changes_figures(monkeypatch, usulan, kept):
+    answer = json.dumps({"findings": [{"kode_pasal": "P-01", "pesan": "Perjelas cara bayar.", "usulan": usulan}]})
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": answer}))
+    req = ai_pb2.AuditContractRequest(jenis=ai_pb2.PENGADAAN, clauses=clauses([("P-01", "Cara Pembayaran", BAYAR)]))
+    [saran] = [f for f in rpc("AuditContract", req).findings if f.tingkat == ai_pb2.SARAN]
+    assert saran.pesan == "Perjelas cara bayar." and saran.usulan == (usulan.strip() if kept else "")
+
+
+@pytest.mark.parametrize("usulan", [
+    "[P-01] Para Pihak\nDesa dan CV Maju Bersama.",
+    "[P-01] PARA PIHAK Desa dan CV Maju Bersama.",
+    "[p-01] PARA PIHAK\nDesa dan CV Maju Bersama.",
+    "Para Pihak: Desa dan CV Maju Bersama.",
+])
+def test_audit_rewrite_drops_copied_code_and_title(monkeypatch, usulan):
+    answer = json.dumps({"findings": [{"kode_pasal": "P-01", "pesan": "Sebut nama CV.", "usulan": usulan}]})
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": answer}))
+    got = [f.usulan for f in rpc("AuditContract", AUDIT).findings if f.kode_pasal == "P-01"]
+    assert got == ["Desa dan CV Maju Bersama."]
+
+
+def test_safe_usulan_cleans_heading_already_in_the_clause():
+    # Isi lama sudah memuat "[P-05] HAK DAN KEWAJIBAN" dari "Terapkan" sebelumnya; usulan yang bersih tetap dipakai.
+    # (Lewat RPC pasal seperti ini sudah KRITIS "kolom kosong '[P-05]'", jadi diuji langsung.)
+    isi = "[P-05] HAK DAN KEWAJIBAN\n1. PIHAK PERTAMA membayar tepat waktu.\n2. PIHAK KEDUA bekerja tepat mutu."
+    clause = ai_pb2.Clause(kode_pasal="P-05", judul="Hak dan Kewajiban", isi=isi)
+    usulan = "[p-05] HAK DAN KEWAJIBAN\n1. PIHAK PERTAMA membayar tepat waktu.\n2. PIHAK KEDUA bekerja tepat mutu dan tepat waktu."
+    assert contract_ai._safe_usulan(clause, usulan) == "1. PIHAK PERTAMA membayar tepat waktu.\n2. PIHAK KEDUA bekerja tepat mutu dan tepat waktu."
+
+
+def test_audit_rewrite_keeps_title_word_when_clause_starts_with_it(monkeypatch):
+    req = ai_pb2.AuditContractRequest(jenis=ai_pb2.PENGADAAN, clauses=clauses([("P-01", "Retensi", "Retensi 5 persen ditahan.")]))
+    answer = json.dumps({"findings": [{"kode_pasal": "P-01", "pesan": "Sebut lamanya.", "usulan": "Retensi 5 persen ditahan sampai BAST."}]})
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": answer}))
+    assert [f.usulan for f in rpc("AuditContract", req).findings if f.kode_pasal == "P-01"] == ["Retensi 5 persen ditahan sampai BAST."]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("1. Total nilai Rp 3.750.000. 2. Sumber pembiayaan APBDes. 3. Dibayar dua termin.",
+     "1. Total nilai Rp 3.750.000.\n2. Sumber pembiayaan APBDes.\n3. Dibayar dua termin."),
+    ("1. Dibayar sesuai Pasal 2. Pembayaran lunas Rp 3.750.000. 2. Sisanya ditahan.",
+     "1. Dibayar sesuai Pasal 2. Pembayaran lunas Rp 3.750.000.\n2. Sisanya ditahan."),
+    ("1. Nilai Rp 3.750.000.\n2. Dibayar sesuai Pasal 4. Pembayaran lunas.", None),  # sudah per baris: tetap
+    ("Dibayar sesuai Pasal 4. Pembayaran 2. termin.", None),  # tidak diawali "1. "
+])
+def test_inline_points_become_lines(text, expected):
+    assert contract_ai._point_lines(text) == (expected or text)
+    assert contract_ai._point_lines(contract_ai._point_lines(text)) == (expected or text)
+
+
+def test_audit_rewrite_inline_points_become_lines_and_keep_figures(monkeypatch):
+    isi = "1. Nilai Rp 3.750.000. 2. Dibayar paling lambat 31 Desember 2026."
+    usulan = "1. Nilai Rp 3.750.000 sudah termasuk pajak. 2. Dibayar paling lambat 31 Desember 2026."
+    req = ai_pb2.AuditContractRequest(jenis=ai_pb2.PENGADAAN, clauses=clauses([("P-01", "Cara Pembayaran", isi)]))
+    answer = json.dumps({"findings": [{"kode_pasal": "P-01", "pesan": "Sebut pajak.", "usulan": usulan}]})
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": answer}))
+    assert [f.usulan for f in rpc("AuditContract", req).findings if f.kode_pasal == "P-01"] == [
+        "1. Nilai Rp 3.750.000 sudah termasuk pajak.\n2. Dibayar paling lambat 31 Desember 2026."]
+
+
+def test_draft_splits_inline_points(monkeypatch):
+    assert _draft_with("1. Nilai [nilai]. 2. Sumber [sumber].", "1. Nilai Rp 1.000. 2. Sumber APBDes.", monkeypatch) == (
+        "1. Nilai Rp 1.000.\n2. Sumber APBDes.")
 
 
 def test_audit_unknown_kode_from_llm_counts_as_failure(monkeypatch):
@@ -214,6 +291,18 @@ def test_summarize_uses_llm(monkeypatch):
     res = rpc("SummarizeContract", SUMMARY)
     assert res.lead == "Desa membeli pipa." and [(i.title, i.desc) for i in res.items] == [("Ruang Lingkup", "20 batang pipa.")]
     assert res.model == "groq:test"
+
+
+def test_summarize_fixes_misspelled_party_name(monkeypatch):
+    answer = json.dumps({"lead": "CV Maja Bersama memasok pipa untuk Pemerintah Desa.", "items": [
+        {"title": "Ruang Lingkup", "desc": "cv maja bersama menyerahkan 20 batang; Penyediaan pipa oleh CV Maju Bersama."},
+    ]})
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": answer}))
+    req = ai_pb2.SummarizeContractRequest(judul="Pengadaan pipa PVC", pihak_kedua="CV Maju Bersama", isi_teks="Pipa PVC.")
+    res = rpc("SummarizeContract", req)
+    assert res.lead == "CV Maju Bersama memasok pipa untuk Pemerintah Desa."
+    # Imbuhan ("Penyediaan" dari nama bawaan "Pemerintah Desa"/"Penyedia") bukan salah ketik: tidak disentuh.
+    assert res.items[0].desc == "CV Maju Bersama menyerahkan 20 batang; Penyediaan pipa oleh CV Maju Bersama."
 
 
 def test_summarize_fails_closed_when_llm_down(monkeypatch):
