@@ -53,6 +53,8 @@ type WizardPreviewRequest struct {
 	JawabanForm      map[string]any `json:"jawabanForm"`
 	DrafTeksOverride string         `json:"drafTeksOverride,omitempty"`
 	Model            string         `json:"model,omitempty"` // "provider:model" dari GET /ai/status; kosong = otomatis
+	// Clauses: pasal yang sudah disunting di wizard. Bila diisi, pasal ini hanya diaudit ulang (tanpa menyusun draf baru).
+	Clauses []domain.Clause `json:"clauses,omitempty"`
 }
 
 type CreateContractPayload struct {
@@ -196,6 +198,10 @@ func HandleWizardPreview(d *Deps) http.HandlerFunc {
 			WriteError(w, http.StatusBadRequest, "model AI tidak valid")
 			return
 		}
+		if !validEditedClauses(req.Clauses) {
+			WriteError(w, http.StatusBadRequest, "pasal tidak valid: kode pasal wajib diisi dan unik, isi tidak boleh kosong (maks. 60 pasal)")
+			return
+		}
 
 		rawJenis := strings.ToLower(strings.TrimSpace(req.Jenis))
 		jenis := domain.ContractJenis(rawJenis)
@@ -232,7 +238,10 @@ func HandleWizardPreview(d *Deps) http.HandlerFunc {
 		var clauses []domain.Clause
 		draftModel := "manual"
 		draftText := strings.TrimSpace(req.DrafTeksOverride)
-		if draftText != "" {
+		if len(req.Clauses) > 0 {
+			clauses, draftModel = req.Clauses, "disunting"
+			draftText = usecase.ComposeContractText(params, clauses)
+		} else if draftText != "" {
 			clauses = usecase.ClausesFromText(draftText)
 		} else {
 			in := draftInput(jenis, params, tpl, opts.LegalReferences)
@@ -488,4 +497,20 @@ func placeholderQuery(r *http.Request) (usecase.CreateContractDraftParams, bool)
 	}
 	ok := p.Judul != "" || p.SkemaPembayaran != "" || p.JawabanForm != nil || p.Nilai > 0 || !p.Tenggat.IsZero()
 	return p, ok
+}
+
+// validEditedClauses: pasal dari wizard boleh kosong (berarti susun draf baru); bila ada, kode unik dan isi terisi.
+func validEditedClauses(cs []domain.Clause) bool {
+	if len(cs) > 60 {
+		return false
+	}
+	seen := make(map[string]bool, len(cs))
+	for _, c := range cs {
+		k := strings.TrimSpace(c.KodePasal)
+		if k == "" || seen[k] || strings.TrimSpace(c.Isi) == "" {
+			return false
+		}
+		seen[k] = true
+	}
+	return true
 }

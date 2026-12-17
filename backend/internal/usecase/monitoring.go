@@ -49,12 +49,15 @@ const (
 	WindowSummary  = 10 * time.Minute
 	LimitPwChange  = 10
 	WindowPwChange = 15 * time.Minute
+	LimitUpload    = 30
+	WindowUpload   = 10 * time.Minute
 )
 
 func KeyRLReset(k string) string        { return "jejak:rl:reset:" + k }
 func KeyRLSealVerify(ip string) string  { return "jejak:rl:seal:" + ip }
 func KeyRLSummary(ip string) string     { return "jejak:rl:summary:" + ip }
 func KeyRLPwChange(userID int64) string { return fmt.Sprintf("jejak:rl:pwchange:%d", userID) }
+func KeyRLUpload(userID int64) string   { return fmt.Sprintf("jejak:rl:upload:%d", userID) }
 
 type TermInput struct {
 	Persen     float64

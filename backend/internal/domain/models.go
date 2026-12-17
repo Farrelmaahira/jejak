@@ -95,6 +95,8 @@ type Counterparty struct {
 	Alamat string `json:"alamat,omitempty"`
 	// Email akun pemilik (users.email); hanya terisi di daftar pihak kedua untuk desa.
 	Email string `json:"email,omitempty"`
+	// NamaKontak: nama pemilik akun (users.nama), supaya dua usaha bernama sama bisa dibedakan dan surat memuat nama orangnya.
+	NamaKontak string `json:"namaKontak,omitempty"`
 }
 
 type WizardQuestionOption struct {

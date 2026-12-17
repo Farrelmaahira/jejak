@@ -11,15 +11,15 @@ import (
 	"jejak-backend/internal/usecase"
 )
 
-// ListCounterparties mengambil daftar pihak kedua yang punya akun terdaftar (JOIN users), dengan email akunnya.
+// ListCounterparties mengambil daftar pihak kedua yang punya akun terdaftar (JOIN users), dengan email dan nama pemilik akunnya.
 // Usaha tanpa akun tidak bisa menerima/meninjau kontrak di JEJAK, jadi tidak ditawarkan. nama.
 func (s *Store) ListCounterparties(ctx context.Context, jenis *string, search string) ([]domain.Counterparty, error) {
 	query := `
-		SELECT c.id, c.user_id, c.nama, c.jenis, COALESCE(c.npwp, ''), COALESCE(c.alamat, ''), u.email
+		SELECT c.id, c.user_id, c.nama, c.jenis, COALESCE(c.npwp, ''), COALESCE(c.alamat, ''), u.email, u.nama
 		FROM counterparties c
 		JOIN users u ON u.id = c.user_id
 		WHERE ($1::text IS NULL OR c.jenis::text = $1)
-		  AND ($2::text = '' OR c.nama ILIKE $2)
+		  AND ($2::text = '' OR c.nama ILIKE $2 OR u.nama ILIKE $2)
 		ORDER BY c.nama ASC
 	`
 	searchTerm := ""
@@ -36,7 +36,7 @@ func (s *Store) ListCounterparties(ctx context.Context, jenis *string, search st
 	var list []domain.Counterparty
 	for rows.Next() {
 		var c domain.Counterparty
-		if err := rows.Scan(&c.ID, &c.UserID, &c.Nama, &c.Jenis, &c.NPWP, &c.Alamat, &c.Email); err != nil {
+		if err := rows.Scan(&c.ID, &c.UserID, &c.Nama, &c.Jenis, &c.NPWP, &c.Alamat, &c.Email, &c.NamaKontak); err != nil {
 			return nil, err
 		}
 		list = append(list, c)

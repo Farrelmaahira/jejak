@@ -100,6 +100,16 @@ type SignContractParams struct {
 	ActorIP   string
 }
 
+// StoredFile adalah baris tabel files beserta kontrak yang menautkannya (untuk cek akses unduhan).
+type StoredFile struct {
+	ID          int64
+	Key         string
+	Mime        string
+	Ukuran      int64
+	UploadedBy  int64
+	ContractIDs []int64
+}
+
 type Store interface {
 	CreateUserWithRole(ctx context.Context, p RegisterUserParams) (domain.User, error)
 	UserByEmail(ctx context.Context, email string) (domain.User, error)
@@ -130,6 +140,8 @@ type Store interface {
 	ListCitizenReportsByContract(ctx context.Context, contractID int64, villageID int64, requesterRole domain.UserRole) ([]domain.CitizenReport, error)
 	ListCitizenReports(ctx context.Context, filter ListReportsFilter) ([]domain.CitizenReport, error)
 	SaveUploadedFile(ctx context.Context, key string, mime string, size int64, uploadedBy int64) (int64, error)
+	// UploadedFileByID: ErrNotFound bila tidak ada; ContractIDs = kontrak yang menautkan file lewat bukti progres.
+	UploadedFileByID(ctx context.Context, id int64) (StoredFile, error)
 
 	// Contract Lifecycle
 	ReviseContract(ctx context.Context, p ReviseContractParams) (domain.ContractVersion, error)

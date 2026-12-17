@@ -17,7 +17,9 @@ type querier interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
-func contractNomor(villageID, id int64) string { return fmt.Sprintf("SPK-%d-%04d", villageID, id) }
+// contractNomor: nomor kontrak yang dilihat orang dan dipakai di URL, dihitung dari id (tidak disimpan, tidak ikut teks yang disegel).
+// Awalan PRK (perjanjian), bukan SPK: SPK adalah Surat Perintah Kerja yang punya nomor sendiri.
+func contractNomor(villageID, id int64) string { return fmt.Sprintf("PRK-%d-%04d", villageID, id) }
 
 // scopeCond mengembalikan kondisi SQL atas alias kontrak "c" untuk cakupan pemanggil (lihat plan 7.0).
 // Nilai pemanggil ditambahkan ke args sebagai placeholder, tidak pernah disambung ke SQL.
@@ -541,11 +543,11 @@ func (s *Store) ReportProgress(ctx context.Context, p usecase.ReportProgressPara
 
 	if len(p.FileIDs) > 0 {
 		var n int
-		if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM files WHERE id = ANY($1) AND diunggah_oleh = $2`, p.FileIDs, p.Scope.UserID).Scan(&n); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM files WHERE id = ANY($1) AND diunggah_oleh = $2 AND kunci_penyimpanan LIKE 'progres/%'`, p.FileIDs, p.Scope.UserID).Scan(&n); err != nil {
 			return domain.WorkProgress{}, 0, err
 		}
 		if n != len(p.FileIDs) {
-			return domain.WorkProgress{}, 0, fmt.Errorf("%w: fileIds harus file yang Anda unggah sendiri", domain.ErrInvalidInput)
+			return domain.WorkProgress{}, 0, fmt.Errorf("%w: fileIds harus foto/dokumen progres yang Anda unggah sendiri", domain.ErrInvalidInput)
 		}
 	}
 

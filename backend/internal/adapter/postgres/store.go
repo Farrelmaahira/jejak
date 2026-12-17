@@ -245,7 +245,7 @@ func (s *Store) ListContracts(ctx context.Context, sc usecase.Scope, search stri
 
 		list = append(list, domain.Contract{
 			ID:                 strconv.FormatInt(id, 10),
-			ContractNumber:     fmt.Sprintf("SPK-%d-%04d", vID, id),
+			ContractNumber:     contractNomor(vID, id),
 			VillageID:          strconv.FormatInt(vID, 10),
 			VillageName:        vName,
 			Title:              title,
@@ -339,7 +339,7 @@ func (s *Store) ContractByID(ctx context.Context, id string, sc usecase.Scope) (
 
 	return domain.Contract{
 		ID:                 strconv.FormatInt(cID, 10),
-		ContractNumber:     fmt.Sprintf("SPK-%d-%04d", vID, cID),
+		ContractNumber:     contractNomor(vID, cID),
 		VillageID:          strconv.FormatInt(vID, 10),
 		VillageName:        vName,
 		Title:              title,

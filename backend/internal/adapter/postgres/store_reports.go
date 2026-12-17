@@ -63,7 +63,7 @@ func (s *Store) ListPublicContracts(ctx context.Context, villageID int64, search
 		); err != nil {
 			return nil, err
 		}
-		item.Nomor = fmt.Sprintf("SPK-%d-%04d", item.VillageID, item.ID)
+		item.Nomor = contractNomor(item.VillageID, item.ID)
 		list = append(list, item)
 	}
 	if list == nil {
@@ -135,7 +135,7 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 		return domain.PublicContractDetail{}, err
 	}
 
-	res.Nomor = fmt.Sprintf("SPK-%d-%04d", res.VillageID, res.ID)
+	res.Nomor = contractNomor(res.VillageID, res.ID)
 	// Ekstraksi klausul dari isi teks
 	res.KlausulList = extractClauses(res.IsiTeks)
 
@@ -214,6 +214,16 @@ func (s *Store) SaveUploadedFile(ctx context.Context, key string, mime string, s
 		return 0, err
 	}
 	return fileID, nil
+}
+
+func (s *Store) UploadedFileByID(ctx context.Context, id int64) (usecase.StoredFile, error) {
+	f := usecase.StoredFile{ID: id}
+	err := s.db.QueryRow(ctx, `
+		SELECT f.kunci_penyimpanan, f.mime, f.ukuran, COALESCE(f.diunggah_oleh, 0),
+			ARRAY(SELECT DISTINCT wp.contract_id FROM progress_evidences pe
+				JOIN work_progress wp ON wp.id = pe.progress_id WHERE pe.file_id = f.id)
+		FROM files f WHERE f.id = $1`, id).Scan(&f.Key, &f.Mime, &f.Ukuran, &f.UploadedBy, &f.ContractIDs)
+	return f, notFound(err)
 }
 
 // CreateCitizenReport menyimpan laporan pengaduan masyarakat secara atomik

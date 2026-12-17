@@ -34,8 +34,8 @@ func TestStore_ListCounterparties_OnlyWithAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range list {
-		if c.UserID == nil || c.Email == "" {
-			t.Errorf("usaha %q (id %d) tanpa akun/email ikut terdaftar", c.Nama, c.ID)
+		if c.UserID == nil || c.Email == "" || c.NamaKontak == "" {
+			t.Errorf("usaha %q (id %d) tanpa akun/email/nama kontak ikut terdaftar", c.Nama, c.ID)
 		}
 		if orphanID != 0 && c.ID == orphanID {
 			t.Errorf("usaha tanpa akun (id %d) tidak boleh muncul", orphanID)
