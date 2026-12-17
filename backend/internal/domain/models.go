@@ -126,6 +126,9 @@ type ContractDraftPreview struct {
 	Findings           []AuditFinding `json:"findings"`
 	Clauses            []Clause       `json:"clauses"`
 	DraftModel         string         `json:"model"` // model DraftContract
+	// AuditTersedia=false: draf jadi tetapi audit AI gagal; skor/temuan kosong, jalankan audit ulang nanti.
+	AuditTersedia bool   `json:"auditTersedia"`
+	AuditPesan    string `json:"auditPesan,omitempty"`
 }
 
 // AuditFinding adalah satu temuan audit klausul (tabel ai_audit_findings).
@@ -311,6 +314,7 @@ type Signature struct {
 	ID           int64     `json:"id"`
 	VersionID    int64     `json:"versionId"`
 	PartyID      int64     `json:"partyId"`
+	PeranPihak   string    `json:"peranPihak,omitempty"` // "pertama" (desa) | "kedua" (penyedia)
 	SignerUserID int64     `json:"signerUserId"`
 	Metode       string    `json:"metode"` // "simulasi" | "psre"
 	Referensi    string    `json:"referensi"`

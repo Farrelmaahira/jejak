@@ -314,7 +314,7 @@
                 }
               ]
             },
-            "description": "Opsi wizard + `legalReferences` (daftar dasar hukum sah, juga yang dikirim ke AI) + `clauses` (template clause_library untuk ?jenis=, kosong bila tidak ada). Cache Redis `JEJAK:options:{region_id}` 1 jam."
+            "description": "Opsi wizard + `legalReferences` (daftar dasar hukum sah, juga yang dikirim ke AI) + `clauses` (template clause_library untuk ?jenis=; bila tidak ada, pasal baku dengan token isian `{{lingkup_pekerjaan}}`, `{{nilai}}`, `{{tenggat}}`, `{{skema_pembayaran}}`). Kirim jawaban wizard lewat query opsional `judul`, `nilai`, `tenggat` (YYYY-MM-DD), `skemaPembayaran`, `lingkup` supaya pasal dikembalikan sudah terisi (sama dengan yang disimpan; tanggal berbahasa Indonesia, mis. 26 Februari 2027). Token yang tersisa tetap diganti server saat POST /contracts dan PUT /contracts/:id; token di luar keempat itu (mis. salah ketik `{{nila}}`) ditolak 400. Cache Redis `JEJAK:options:{region_id}` 1 jam."
           },
           "response": []
         },
@@ -385,7 +385,7 @@
                 "preview"
               ]
             },
-            "description": "Memanggil DraftContract (gRPC) lalu AuditContract. Respons: `clauses[]` ({kodePasal, judul, isi, urutan, legalReferenceId}), `model` (model draf), `teksDraf` (kepala SPK + pasal + penutup), skor & `findings` audit. Tidak disimpan. legalReferenceId di luar daftar dibuang. Bila semua model AI gagal: 503 {\"error\":\"<pesan>\",\"code\":\"AI_UNAVAILABLE\"}.",
+            "description": "Memanggil DraftContract (gRPC) lalu AuditContract. Respons: `clauses[]` ({kodePasal, judul, isi, urutan, legalReferenceId}), `model` (model draf), `teksDraf` (kepala SPK + pasal + penutup), skor & `findings` audit. Tidak disimpan. legalReferenceId di luar daftar dibuang. Bila draf AI gagal: 503 {\"error\":\"<pesan>\",\"code\":\"AI_UNAVAILABLE\"}. Bila draf jadi tetapi audit gagal: tetap 200 dengan draf utuh, `auditTersedia: false`, `auditPesan` (pesan untuk pengguna), skor 0 dan `findings: []`; jalankan audit ulang setelah kontrak disimpan. Audit berhasil: `auditTersedia: true`.",
             "method": "POST"
           },
           "response": []
@@ -423,7 +423,7 @@
                 "contracts"
               ]
             },
-            "description": "Menyimpan kontrak (contracts, contract_parties, contract_versions, contract_clauses, ai_audits+findings, contract_status_history, audit_logs). `sumber`: ai|manual (default ai). `clauses[]` dari pratinjau/editor; urutan dinormalisasi 1..n. Bila audit AI tidak tersedia kontrak tetap tersimpan berstatus `draf` tanpa audit. Respons ContractDetail ({id, nomorVersi, sumber, clauses, ...}). Khusus kades."
+            "description": "Menyimpan kontrak (contracts, contract_parties, contract_versions, contract_clauses, ai_audits+findings, contract_status_history, audit_logs). `sumber`: ai|manual (default ai). `clauses[]` dari pratinjau/editor; urutan dinormalisasi 1..n. Token isian dari GET /contracts/options (`{{nilai}}` dll.) di `clauses` dan `drafTeksOverride` diganti dengan judul/nilai/tenggat/skema dari payload; token tak dikenal -> 400. Bila audit AI tidak tersedia kontrak tetap tersimpan berstatus `draf` tanpa audit. Respons ContractDetail ({id, nomorVersi, sumber, clauses, ...}). Khusus kades."
           },
           "response": []
         },
@@ -968,7 +968,7 @@
                 "sign"
               ]
             },
-            "description": "Pembubuhan tanda tangan bilateral oleh Kades atau Penyedia (mendukung JSON simulasi atau upload multipart/form-data gambar TTD max 2MB). Jika kedua pihak telah menandatangani, sistem otomatis menyegel (auto-seal) dokumen kontrak."
+            "description": "Pembubuhan tanda tangan bilateral oleh Kades atau Penyedia (mendukung JSON simulasi atau upload multipart/form-data gambar TTD max 2MB). Jika kedua pihak telah menandatangani versi terakhir yang sama, sistem otomatis menyegel (auto-seal) dokumen kontrak. Hanya pada status ditinjau: draf/diaudit -> 409 INVALID_STATE; sudah disegel/dibatalkan -> kontrak terkunci; pihak yang sama dua kali -> 409; error server -> 500 tanpa detail internal. Respons signature dan lifecycle signatures[] membawa peranPihak (pertama/kedua)."
           },
           "response": []
         },

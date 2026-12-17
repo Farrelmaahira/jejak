@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"jejak-backend/internal/domain"
 	"jejak-backend/internal/usecase"
 )
@@ -92,9 +93,10 @@ func (s *Store) ReviseContract(ctx context.Context, p usecase.ReviseContractPara
 		JawabanForm:     p.JawabanForm,
 	}
 	clauses := p.Clauses
-	teksKontrak := strings.TrimSpace(p.DrafTeksOverride)
+	teksKontrak := usecase.FillPlaceholderText(strings.TrimSpace(p.DrafTeksOverride), draftParams)
 	switch {
-	case clauses != nil: // editor pasal manual
+	case clauses != nil: // editor pasal manual; pasal template yang baru ditambahkan masih membawa token isian
+		clauses = usecase.FillPlaceholders(clauses, draftParams)
 		teksKontrak = usecase.ComposeContractText(draftParams, clauses)
 	case teksKontrak == "":
 		clauses = usecase.RuleDraftClauses(draftParams)
@@ -280,11 +282,12 @@ func (s *Store) SignContract(ctx context.Context, p usecase.SignContractParams) 
 		return domain.Signature{}, nil, err
 	}
 
-	if contractStatus == string(domain.StatusSigned) || contractStatus == string(domain.StatusPublished) {
-		return domain.Signature{}, nil, errors.New("contract is already fully signed and sealed")
-	}
-	if contractStatus == string(domain.StatusCancelled) {
+	// Tanda tangan hanya pada tahap peninjauan: sudah dikirim ke penyedia, belum disegel/dibatalkan.
+	if domain.ContractStatus(contractStatus).Locked() {
 		return domain.Signature{}, nil, domain.ErrContractNotEditable
+	}
+	if contractStatus != string(domain.StatusInReview) {
+		return domain.Signature{}, nil, fmt.Errorf("%w: kontrak belum dikirim ke pihak kedua untuk ditinjau", domain.ErrInvalidState)
 	}
 
 	// 2. Cari party_id untuk pengguna pemanggil
@@ -359,13 +362,23 @@ func (s *Store) SignContract(ctx context.Context, p usecase.SignContractParams) 
 	`
 	err = tx.QueryRow(ctx, insertSigQuery, versionID, partyID, p.UserID, metode, p.StorageKey).Scan(&sigID, &waktuSig)
 	if err != nil {
+		// signatures_version_party_uniq: lapis terakhir bila cek di langkah 4 terlewati
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return domain.Signature{}, nil, domain.ErrConflict
+		}
 		return domain.Signature{}, nil, err
+	}
+	peran := "kedua"
+	if p.CallerRole == domain.RoleKades {
+		peran = "pertama"
 	}
 
 	sigResult := domain.Signature{
 		ID:           sigID,
 		VersionID:    versionID,
 		PartyID:      partyID,
+		PeranPihak:   peran,
 		SignerUserID: p.UserID,
 		Metode:       metode,
 		Referensi:    p.StorageKey,
@@ -581,9 +594,10 @@ func (s *Store) GetContractLifecycleDetail(ctx context.Context, contractID int64
 
 	// 5. Ambil seluruh tanda tangan
 	querySignatures := `
-		SELECT s.id, s.version_id, s.party_id, s.signer_user_id, s.waktu, s.metode, COALESCE(s.referensi, '')
+		SELECT s.id, s.version_id, s.party_id, cp.peran_pihak::text, s.signer_user_id, s.waktu, s.metode, COALESCE(s.referensi, '')
 		FROM signatures s
 		JOIN contract_versions cv ON s.version_id = cv.id
+		JOIN contract_parties cp ON cp.id = s.party_id
 		WHERE cv.contract_id = $1
 		ORDER BY s.waktu ASC
 	`
@@ -597,7 +611,7 @@ func (s *Store) GetContractLifecycleDetail(ctx context.Context, contractID int64
 	for rowsS.Next() {
 		var sig domain.Signature
 		var metodeStr string
-		if err := rowsS.Scan(&sig.ID, &sig.VersionID, &sig.PartyID, &sig.SignerUserID, &sig.Waktu, &metodeStr, &sig.Referensi); err != nil {
+		if err := rowsS.Scan(&sig.ID, &sig.VersionID, &sig.PartyID, &sig.PeranPihak, &sig.SignerUserID, &sig.Waktu, &metodeStr, &sig.Referensi); err != nil {
 			return domain.ContractLifecycleDetail{}, err
 		}
 		sig.Metode = metodeStr

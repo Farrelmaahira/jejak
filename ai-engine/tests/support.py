@@ -25,9 +25,10 @@ def fake(responses, calls=None):
     return call
 
 
-def http_error(code: int) -> httpx.HTTPStatusError:
+def http_error(code: int, body=None) -> httpx.HTTPStatusError:
+    """Galat HTTP dari penyedia; body (dict/list) menjadi JSON respons."""
     req = httpx.Request("POST", "https://llm.test")
-    return httpx.HTTPStatusError(str(code), request=req, response=httpx.Response(code, request=req))
+    return httpx.HTTPStatusError(str(code), request=req, response=httpx.Response(code, request=req, json=body))
 
 
 def rpc(method, request, key="test-key"):

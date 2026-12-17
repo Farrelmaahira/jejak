@@ -13,6 +13,7 @@ import (
 // fakeAI menggantikan ai-engine; down=true mensimulasikan semua model gagal (UNAVAILABLE).
 type fakeAI struct {
 	down        bool
+	auditDown   bool
 	redactFail  bool
 	auditCalls  int
 	draftCalls  int
@@ -21,7 +22,7 @@ type fakeAI struct {
 
 func (f *fakeAI) AuditClauses(_ context.Context, in usecase.AuditInput) (domain.AuditResult, error) {
 	f.auditCalls++
-	if f.down {
+	if f.down || f.auditDown {
 		return domain.AuditResult{}, &usecase.AIUnavailableError{Message: "Layanan AI sedang penuh."}
 	}
 	k := "P-07"

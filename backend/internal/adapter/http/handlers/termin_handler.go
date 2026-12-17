@@ -154,6 +154,7 @@ func HandleSetSPK(d *Deps) http.HandlerFunc {
 			return
 		}
 		usecase.InvalidatePublic(r.Context(), d.Cache, id, res.VillageID)
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusOK, res)
 	}
 }
@@ -216,6 +217,7 @@ func HandleReportProgress(d *Deps) http.HandlerFunc {
 			return
 		}
 		usecase.InvalidatePublic(r.Context(), d.Cache, id, villageID)
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusCreated, wp)
 	}
 }
@@ -256,6 +258,7 @@ func HandlePayTerm(d *Deps) http.HandlerFunc {
 			return
 		}
 		usecase.InvalidatePublic(r.Context(), d.Cache, id, villageID)
+		usecase.InvalidateMetrics(r.Context(), d.Cache)
 		WriteJSON(w, http.StatusOK, t)
 	}
 }
