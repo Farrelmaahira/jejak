@@ -51,43 +51,51 @@ func HandleListPublicContracts(d *Deps) http.HandlerFunc {
 // HandleGetPublicContractDetail mengembalikan rincian kontrak publik dan daftar klausul pasalnya.
 func HandleGetPublicContractDetail(d *Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		idStr := r.PathValue("id")
-		contractID, err := strconv.ParseInt(idStr, 10, 64)
-		if err != nil || contractID <= 0 {
-			WriteError(w, http.StatusBadRequest, "parameter ID kontrak tidak valid")
+		detail, ok := publicDetail(w, r, d)
+		if !ok {
 			return
 		}
-
-		_, role, userVillageID := ClaimsFromContext(r.Context())
-		var villageID int64
-		if role == domain.RoleWarga && userVillageID != nil {
-			villageID = *userVillageID
-		}
-
-		// Cache berisi detail publik yang sudah diredaksi, dibaca tanpa filter desa; cakupan desa warga
-		// tetap ditegakkan setelah baca (cache maupun DB).
-		key := usecase.KeyPublicContract(contractID)
-		var detail domain.PublicContractDetail
-		if !usecase.CacheGetJSON(r.Context(), d.Cache, key, &detail) {
-			detail, err = d.Store.GetPublicContractDetail(r.Context(), 0, contractID)
-			if err != nil {
-				if errors.Is(err, domain.ErrNotFound) {
-					WriteError(w, http.StatusNotFound, "kontrak tidak ditemukan atau belum dipublikasikan")
-					return
-				}
-				WriteError(w, http.StatusInternalServerError, "gagal mengambil detail kontrak")
-				return
-			}
-			usecase.CacheSetJSON(r.Context(), d.Cache, key, detail, usecase.TTLPublicDetail)
-		}
-		if villageID != 0 && detail.VillageID != villageID {
-			WriteError(w, http.StatusNotFound, "kontrak tidak ditemukan atau belum dipublikasikan")
-			return
-		}
-
 		// Teks kontrak tersegel tidak berubah; ETag membuat buka ulang dokumen cukup 304.
 		WriteJSONCached(w, r, detail, time.Minute)
 	}
+}
+
+// publicDetail memuat detail publik {id} (cache-aside) dan menegakkan cakupan desa warga.
+// ok=false berarti respons error sudah ditulis.
+func publicDetail(w http.ResponseWriter, r *http.Request, d *Deps) (domain.PublicContractDetail, bool) {
+	contractID, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || contractID <= 0 {
+		WriteError(w, http.StatusBadRequest, "parameter ID kontrak tidak valid")
+		return domain.PublicContractDetail{}, false
+	}
+
+	_, role, userVillageID := ClaimsFromContext(r.Context())
+	var villageID int64
+	if role == domain.RoleWarga && userVillageID != nil {
+		villageID = *userVillageID
+	}
+
+	// Cache berisi detail publik yang sudah diredaksi, dibaca tanpa filter desa; cakupan desa warga
+	// tetap ditegakkan setelah baca (cache maupun DB).
+	key := usecase.KeyPublicContract(contractID)
+	var detail domain.PublicContractDetail
+	if !usecase.CacheGetJSON(r.Context(), d.Cache, key, &detail) {
+		detail, err = d.Store.GetPublicContractDetail(r.Context(), 0, contractID)
+		if err != nil {
+			if errors.Is(err, domain.ErrNotFound) {
+				WriteError(w, http.StatusNotFound, "kontrak tidak ditemukan atau belum dipublikasikan")
+				return domain.PublicContractDetail{}, false
+			}
+			WriteError(w, http.StatusInternalServerError, "gagal mengambil detail kontrak")
+			return domain.PublicContractDetail{}, false
+		}
+		usecase.CacheSetJSON(r.Context(), d.Cache, key, detail, usecase.TTLPublicDetail)
+	}
+	if villageID != 0 && detail.VillageID != villageID {
+		WriteError(w, http.StatusNotFound, "kontrak tidak ditemukan atau belum dipublikasikan")
+		return domain.PublicContractDetail{}, false
+	}
+	return detail, true
 }
 
 

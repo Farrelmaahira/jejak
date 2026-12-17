@@ -179,6 +179,8 @@ func main() {
 	mux.Handle("GET /api/v1/contracts/options", optionalAuthMiddleware(handlers.HandleGetContractOptions(deps)))
 	mux.Handle("POST /api/v1/contracts/wizard/questions", authMiddleware(handlers.HandleWizardQuestions(deps)))
 	mux.Handle("POST /api/v1/contracts/wizard/preview", authMiddleware(handlers.HandleWizardPreview(deps)))
+	mux.Handle("POST /api/v1/ai/warmup", authMiddleware(handlers.HandleAIWarmup(deps)))
+	mux.Handle("GET /api/v1/ai/status", authMiddleware(handlers.HandleAIStatus(deps)))
 
 	// Contract lifecycle routes
 	mux.Handle("GET /api/v1/contracts", authMiddleware(handlers.HandleListContracts(deps)))
@@ -199,6 +201,7 @@ func main() {
 	// Portal publik (keputusan PM 2026-11-10): baca anonim boleh; hanya data terpublikasi yang sudah diredaksi.
 	mux.Handle("GET /api/v1/public/contracts", optionalAuthMiddleware(handlers.HandleListPublicContracts(deps)))
 	mux.Handle("GET /api/v1/public/contracts/{id}", optionalAuthMiddleware(handlers.HandleGetPublicContractDetail(deps)))
+	mux.Handle("GET /api/v1/public/contracts/{id}/ringkasan", optionalAuthMiddleware(handlers.HandleGetPublicContractSummary(deps)))
 	mux.Handle("GET /api/v1/public/seals/verify", optionalAuthMiddleware(handlers.HandleVerifySeal(deps)))
 
 	// Citizen reports routes

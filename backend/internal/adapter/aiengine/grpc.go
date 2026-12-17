@@ -144,6 +144,7 @@ func (c *Client) AuditClauses(ctx context.Context, in usecase.AuditInput) (domai
 		Clauses:            toProtoClauses(in.Clauses),
 		MandatoryKodePasal: in.MandatoryKodePasal,
 		LegalReferences:    toProtoRefs(in.LegalReferences),
+		Model:              in.Model,
 	})
 	if err != nil {
 		if c.rest != nil && grpcUnreachable(err) {
@@ -175,6 +176,7 @@ func (c *Client) DraftContract(ctx context.Context, in usecase.DraftInput) (usec
 		Jawaban:         in.Jawaban,
 		ClauseLibrary:   toProtoClauses(in.ClauseLibrary),
 		LegalReferences: toProtoRefs(in.LegalReferences),
+		Model:           in.Model,
 	})
 	if err != nil {
 		return usecase.DraftOutput{}, wrapErr("DraftContract", err)
@@ -199,6 +201,34 @@ func (c *Client) RedactText(ctx context.Context, text string) (usecase.RedactOut
 	}
 	slog.Info("ai", "transport", "grpc", "op", "RedactText")
 	return usecase.RedactOutput{Text: resp.GetText(), RedactedKinds: resp.GetRedactedKinds()}, nil
+}
+
+func (c *Client) SummarizeContract(ctx context.Context, in usecase.SummarizeInput) (usecase.SummarizeOutput, error) {
+	cctx, cancel := c.call(ctx, summaryTimeout)
+	defer cancel()
+	resp, err := c.rpc.SummarizeContract(cctx, &aiv1.SummarizeContractRequest{
+		Judul: in.Judul, Jenis: in.Jenis, Nilai: in.Nilai, Tenggat: in.Tenggat,
+		PihakPertama: in.PihakPertama, PihakKedua: in.PihakKedua, IsiTeks: in.IsiTeks,
+	})
+	if err != nil {
+		return usecase.SummarizeOutput{}, wrapErr("SummarizeContract", err)
+	}
+	slog.Info("ai", "transport", "grpc", "op", "SummarizeContract")
+	out := usecase.SummarizeOutput{Lead: resp.GetLead(), Model: resp.GetModel(), Items: make([]usecase.SummaryPoint, 0, len(resp.GetItems()))}
+	for _, it := range resp.GetItems() {
+		out.Items = append(out.Items, usecase.SummaryPoint{Title: it.GetTitle(), Desc: it.GetDesc()})
+	}
+	return out, nil
+}
+
+func (c *Client) Status(ctx context.Context) ([]string, error) {
+	cctx, cancel := c.call(ctx, statusTimeout)
+	defer cancel()
+	resp, err := c.rpc.Status(cctx, &aiv1.StatusRequest{})
+	if err != nil {
+		return nil, wrapErr("Status", err)
+	}
+	return resp.GetModels(), nil
 }
 
 func toProtoJenis(j domain.ContractJenis) aiv1.ContractType {
@@ -232,4 +262,3 @@ func toProtoRefs(in []domain.LegalReference) []*aiv1.LegalReference {
 	}
 	return out
 }
-

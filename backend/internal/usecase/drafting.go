@@ -38,9 +38,11 @@ const (
 	MaxClauses        = 100
 	MaxClauseIsiBytes = 200 * 1024 // sama dengan batas ai-engine per request
 
-	TTLAI            = 24 * time.Hour
-	TTLPublicList    = 5 * time.Minute
-	TTLPublicDetail  = 10 * time.Minute
+	TTLAI           = 24 * time.Hour
+	TTLPublicList   = 5 * time.Minute
+	TTLPublicDetail = 10 * time.Minute
+	// Ringkasan AI dikunci ke hash segel, jadi aman disimpan lama; segel baru = kunci baru.
+	TTLPublicSummary = 24 * time.Hour
 	TTLOptions       = time.Hour
 	TTLMetrics       = 60 * time.Second
 	WindowLoginRL    = 15 * time.Minute
@@ -65,10 +67,13 @@ func KeyPublicContracts(villageID int64, page int) string {
 	return fmt.Sprintf("jejak:public:contracts:%d:%d", villageID, page)
 }
 func KeyPublicContract(id int64) string { return fmt.Sprintf("jejak:public:contract:%d", id) }
-func KeyOptions(regionID int64) string  { return fmt.Sprintf("jejak:options:%d", regionID) }
-func KeyMetrics(userID int64) string    { return fmt.Sprintf("jejak:metrics:%d", userID) }
-func KeyRLLogin(ip string) string       { return "jejak:rl:login:" + ip }
-func KeyRLReport(userID int64) string   { return fmt.Sprintf("jejak:rl:report:%d", userID) }
+func KeyPublicSummary(id int64, sealHash string) string {
+	return fmt.Sprintf("jejak:public:summary:%d:%s", id, sealHash)
+}
+func KeyOptions(regionID int64) string { return fmt.Sprintf("jejak:options:%d", regionID) }
+func KeyMetrics(userID int64) string   { return fmt.Sprintf("jejak:metrics:%d", userID) }
+func KeyRLLogin(ip string) string      { return "jejak:rl:login:" + ip }
+func KeyRLReport(userID int64) string  { return fmt.Sprintf("jejak:rl:report:%d", userID) }
 
 // InvalidatePublic menghapus cache publik kontrak dan daftar desa itu (termasuk daftar lintas desa, village 0).
 func InvalidatePublic(ctx context.Context, c Cache, contractID, villageID int64) {
@@ -455,4 +460,3 @@ func RedactForPublication(ctx context.Context, ai AIEngine, text string) (Redact
 	}
 	return out, nil
 }
-

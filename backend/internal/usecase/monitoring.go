@@ -44,12 +44,16 @@ const (
 	WindowResetRL     = 15 * time.Minute
 	LimitSealVerify   = 30
 	WindowSealVerify  = time.Minute
-	LimitPwChange     = 10
-	WindowPwChange    = 15 * time.Minute
+	// Ringkasan AI memanggil LLM hanya saat cache kosong; batas ini menahan penyalahgunaan per IP.
+	LimitSummary   = 10
+	WindowSummary  = 10 * time.Minute
+	LimitPwChange  = 10
+	WindowPwChange = 15 * time.Minute
 )
 
 func KeyRLReset(k string) string        { return "jejak:rl:reset:" + k }
 func KeyRLSealVerify(ip string) string  { return "jejak:rl:seal:" + ip }
+func KeyRLSummary(ip string) string     { return "jejak:rl:summary:" + ip }
 func KeyRLPwChange(userID int64) string { return fmt.Sprintf("jejak:rl:pwchange:%d", userID) }
 
 type TermInput struct {
@@ -411,4 +415,3 @@ func InvalidateMetrics(ctx context.Context, c Cache) {
 		slog.Warn("cache del prefix gagal", "err", err)
 	}
 }
-

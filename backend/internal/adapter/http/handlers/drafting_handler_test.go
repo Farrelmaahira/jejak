@@ -101,12 +101,14 @@ func newTC(t *testing.T, status domain.ContractStatus) *tc {
 	auth := handlers.RequireAuth(c.secret)
 	c.mux = http.NewServeMux()
 	c.mux.Handle("POST /api/v1/contracts/wizard/preview", auth(handlers.HandleWizardPreview(c.deps)))
+	c.mux.Handle("GET /api/v1/ai/status", auth(handlers.HandleAIStatus(c.deps)))
 	c.mux.Handle("POST /api/v1/contracts", auth(handlers.HandleCreateContractWizard(c.deps)))
 	c.mux.Handle("PUT /api/v1/contracts/{id}", auth(handlers.HandleReviseContract(c.deps)))
 	c.mux.Handle("POST /api/v1/contracts/{id}/audit", auth(handlers.HandleAuditContractByID(c.deps)))
 	c.mux.Handle("GET /api/v1/contracts/{id}/audit/latest", auth(handlers.HandleLatestContractAudit(c.deps)))
 	c.mux.Handle("POST /api/v1/contracts/{id}/publish", auth(handlers.HandlePublishContract(c.deps)))
 	c.mux.Handle("GET /api/v1/public/contracts/{id}", auth(handlers.HandleGetPublicContractDetail(c.deps)))
+	c.mux.Handle("GET /api/v1/public/contracts/{id}/ringkasan", auth(handlers.HandleGetPublicContractSummary(c.deps)))
 	c.mux.Handle("GET /api/v1/dashboard/metrics", auth(handlers.HandleDashboardMetrics(c.deps)))
 	c.mux.Handle("POST /api/v1/reports", auth(handlers.HandleCreateCitizenReport(c.deps)))
 	return c
@@ -493,3 +495,69 @@ func TestClientIPTrustsOnlyProxies(t *testing.T) {
 
 }
 
+func TestPublicSummaryCachedBySealAndFailsClosed(t *testing.T) {
+	c := newTC(t, domain.StatusPublished)
+	c.store.publicDetail = domain.PublicContractDetail{
+		PublicContractSummary: domain.PublicContractSummary{ID: 42, VillageID: 1, Judul: "Pipa PVC", CounterpartyNama: "CV Maju"},
+		IsiTeks:               "Pasal 1 Lingkup", SHA256Hash: "abc",
+	}
+	for i := 0; i < 2; i++ {
+		w := c.do("GET", "/api/v1/public/contracts/42/ringkasan", 5, domain.RoleWarga, 1, nil)
+		if w.Code != http.StatusOK {
+			t.Fatalf("mau 200, dapat %d: %s", w.Code, w.Body.String())
+		}
+		var got usecase.SummarizeOutput
+		_ = json.Unmarshal(w.Body.Bytes(), &got)
+		if got.Lead != "Ringkasan Pipa PVC" || got.Model != "groq:test" || len(got.Items) != 1 {
+			t.Fatalf("ringkasan salah: %+v", got)
+		}
+	}
+	if c.ai.sumCalls != 1 || c.cache.ttl[usecase.KeyPublicSummary(42, "abc")] != usecase.TTLPublicSummary {
+		t.Fatalf("panggilan kedua harus dari cache (AI dipanggil %d kali)", c.ai.sumCalls)
+	}
+	if w := c.do("GET", "/api/v1/public/contracts/42/ringkasan", 6, domain.RoleWarga, 2, nil); w.Code != http.StatusNotFound {
+		t.Fatalf("warga desa lain harus 404, dapat %d", w.Code)
+	}
+
+	// Segel baru = kunci baru; AI mati -> 503, tidak ada ringkasan karangan.
+	c.store.publicDetail.SHA256Hash = "def"
+	_ = c.cache.Del(context.Background(), usecase.KeyPublicContract(42))
+	c.ai.down = true
+	w := c.do("GET", "/api/v1/public/contracts/42/ringkasan", 5, domain.RoleWarga, 1, nil)
+	if w.Code != http.StatusServiceUnavailable || errCode(t, w).Code != "AI_UNAVAILABLE" {
+		t.Fatalf("AI mati harus 503 AI_UNAVAILABLE, dapat %d: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestPreviewPassesChosenModelAndRejectsBadOne(t *testing.T) {
+	c := newTC(t, domain.StatusDraft)
+	body := previewBody
+	body.Model = "gemini:gemini-3.5-flash"
+	if w := c.do("POST", "/api/v1/contracts/wizard/preview", 1, domain.RoleKades, 1, body); w.Code != http.StatusOK {
+		t.Fatalf("mau 200, dapat %d: %s", w.Code, w.Body.String())
+	}
+	if c.ai.lastModel != "gemini:gemini-3.5-flash" {
+		t.Fatalf("model pilihan tidak diteruskan ke ai-engine: %q", c.ai.lastModel)
+	}
+	body.Model = "gemini:x; rm -rf"
+	if w := c.do("POST", "/api/v1/contracts/wizard/preview", 1, domain.RoleKades, 1, body); w.Code != http.StatusBadRequest {
+		t.Fatalf("model tidak valid harus 400, dapat %d", w.Code)
+	}
+}
+
+func TestAIStatus(t *testing.T) {
+	c := newTC(t, domain.StatusDraft)
+	var got handlers.AIStatusResponse
+	w := c.do("GET", "/api/v1/ai/status", 1, domain.RoleKades, 1, nil)
+	_ = json.Unmarshal(w.Body.Bytes(), &got)
+	if w.Code != http.StatusOK || !got.Siap || len(got.Models) != 2 || w.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("AI hidup: mau siap + 2 model, dapat %d %+v", w.Code, got)
+	}
+	c.ai.down = true
+	w = c.do("GET", "/api/v1/ai/status", 1, domain.RoleKades, 1, nil)
+	got = handlers.AIStatusResponse{}
+	_ = json.Unmarshal(w.Body.Bytes(), &got)
+	if w.Code != http.StatusOK || got.Siap || got.Models == nil || len(got.Models) != 0 {
+		t.Fatalf("AI tidur: mau siap=false + models [], dapat %d %s", w.Code, w.Body.String())
+	}
+}

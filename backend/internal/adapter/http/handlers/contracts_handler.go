@@ -52,6 +52,7 @@ type WizardPreviewRequest struct {
 	MetodePemilihan  string         `json:"metodePemilihan"`
 	JawabanForm      map[string]any `json:"jawabanForm"`
 	DrafTeksOverride string         `json:"drafTeksOverride,omitempty"`
+	Model            string         `json:"model,omitempty"` // "provider:model" dari GET /ai/status; kosong = otomatis
 }
 
 type CreateContractPayload struct {
@@ -191,6 +192,10 @@ func HandleWizardPreview(d *Deps) http.HandlerFunc {
 			WriteError(w, http.StatusBadRequest, "invalid request body")
 			return
 		}
+		if !validAIModel(req.Model) {
+			WriteError(w, http.StatusBadRequest, "model AI tidak valid")
+			return
+		}
 
 		rawJenis := strings.ToLower(strings.TrimSpace(req.Jenis))
 		jenis := domain.ContractJenis(rawJenis)
@@ -230,7 +235,9 @@ func HandleWizardPreview(d *Deps) http.HandlerFunc {
 		if draftText != "" {
 			clauses = usecase.ClausesFromText(draftText)
 		} else {
-			out, err := usecase.DraftClauses(r.Context(), d.AIEngine, draftInput(jenis, params, tpl, opts.LegalReferences), tpl)
+			in := draftInput(jenis, params, tpl, opts.LegalReferences)
+			in.Model = req.Model
+			out, err := usecase.DraftClauses(r.Context(), d.AIEngine, in, tpl)
 			if err != nil {
 				WriteAIError(w, err)
 				return
@@ -241,7 +248,9 @@ func HandleWizardPreview(d *Deps) http.HandlerFunc {
 
 		// Draf yang sudah jadi tidak dibuang hanya karena audit gagal: kembalikan dengan auditTersedia=false.
 		auditOK, auditMsg := true, ""
-		audit, err := usecase.AuditClauses(r.Context(), d.AIEngine, d.Cache, auditInput(jenis, clauses, tpl, opts))
+		ain := auditInput(jenis, clauses, tpl, opts)
+		ain.Model = req.Model
+		audit, err := usecase.AuditClauses(r.Context(), d.AIEngine, d.Cache, ain)
 		if err != nil {
 			slog.Warn("audit AI gagal saat pratinjau, draf tetap dikembalikan", "err", err)
 			auditOK, auditMsg = false, "Audit AI belum tersedia. Draf tetap bisa disunting; jalankan audit ulang nanti."

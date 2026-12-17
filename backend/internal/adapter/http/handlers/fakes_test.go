@@ -18,10 +18,20 @@ type fakeAI struct {
 	auditCalls  int
 	draftCalls  int
 	redactCalls int
+	sumCalls    int
+	lastModel   string // Model dari DraftInput/AuditInput terakhir
+}
+
+func (f *fakeAI) Status(context.Context) ([]string, error) {
+	if f.down {
+		return nil, &usecase.AIUnavailableError{Message: "Layanan AI sedang penuh."}
+	}
+	return []string{"groq:test", "gemini:test"}, nil
 }
 
 func (f *fakeAI) AuditClauses(_ context.Context, in usecase.AuditInput) (domain.AuditResult, error) {
 	f.auditCalls++
+	f.lastModel = in.Model
 	if f.down || f.auditDown {
 		return domain.AuditResult{}, &usecase.AIUnavailableError{Message: "Layanan AI sedang penuh."}
 	}
@@ -31,6 +41,7 @@ func (f *fakeAI) AuditClauses(_ context.Context, in usecase.AuditInput) (domain.
 
 func (f *fakeAI) DraftContract(_ context.Context, in usecase.DraftInput) (usecase.DraftOutput, error) {
 	f.draftCalls++
+	f.lastModel = in.Model
 	if f.down {
 		return usecase.DraftOutput{}, &usecase.AIUnavailableError{Message: "Layanan AI sedang penuh."}
 	}
@@ -38,6 +49,14 @@ func (f *fakeAI) DraftContract(_ context.Context, in usecase.DraftInput) (usecas
 		{KodePasal: "P-01", Judul: "Ruang Lingkup", Isi: in.Jawaban["lingkup_pekerjaan"], Urutan: 1},
 		{KodePasal: "P-07", Judul: "Sanksi", Isi: "Denda 1/1000 per hari.", Urutan: 2, LegalReferenceID: 999}, // id karangan
 	}}, nil
+}
+
+func (f *fakeAI) SummarizeContract(_ context.Context, in usecase.SummarizeInput) (usecase.SummarizeOutput, error) {
+	f.sumCalls++
+	if f.down {
+		return usecase.SummarizeOutput{}, &usecase.AIUnavailableError{Message: "Layanan AI sedang penuh."}
+	}
+	return usecase.SummarizeOutput{Lead: "Ringkasan " + in.Judul, Items: []usecase.SummaryPoint{{Title: "Nilai", Desc: in.PihakKedua}}, Model: "groq:test"}, nil
 }
 
 func (f *fakeAI) RedactText(_ context.Context, text string) (usecase.RedactOutput, error) {
