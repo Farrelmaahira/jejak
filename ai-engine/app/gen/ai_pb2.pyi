@@ -101,14 +101,16 @@ class AuditContractRequest(_message.Message):
     def __init__(self, jenis: _Optional[_Union[ContractType, str]] = ..., clauses: _Optional[_Iterable[_Union[Clause, _Mapping]]] = ..., mandatory_kode_pasal: _Optional[_Iterable[str]] = ..., legal_references: _Optional[_Iterable[_Union[LegalReference, _Mapping]]] = ..., model: _Optional[str] = ...) -> None: ...
 
 class Finding(_message.Message):
-    __slots__ = ("kode_pasal", "tingkat", "pesan")
+    __slots__ = ("kode_pasal", "tingkat", "pesan", "usulan")
     KODE_PASAL_FIELD_NUMBER: _ClassVar[int]
     TINGKAT_FIELD_NUMBER: _ClassVar[int]
     PESAN_FIELD_NUMBER: _ClassVar[int]
+    USULAN_FIELD_NUMBER: _ClassVar[int]
     kode_pasal: str
     tingkat: Severity
     pesan: str
-    def __init__(self, kode_pasal: _Optional[str] = ..., tingkat: _Optional[_Union[Severity, str]] = ..., pesan: _Optional[str] = ...) -> None: ...
+    usulan: str
+    def __init__(self, kode_pasal: _Optional[str] = ..., tingkat: _Optional[_Union[Severity, str]] = ..., pesan: _Optional[str] = ..., usulan: _Optional[str] = ...) -> None: ...
 
 class AuditContractResponse(_message.Message):
     __slots__ = ("findings", "skor", "model")

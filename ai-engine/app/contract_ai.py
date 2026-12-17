@@ -41,8 +41,9 @@ Kelengkapan angka, tanggal, dan kolom kosong sudah diperiksa terpisah; jangan me
 Laporkan hanya saran bahasa: ketentuan yang ambigu, berat sebelah, saling bertentangan, atau sulit ditegakkan.
 - "kode_pasal": salah satu kode di kontrak, atau "" untuk saran umum.
 - Paling banyak satu saran per pasal, singkat. Bila tidak ada saran, jawab {"findings": []}.
+- "usulan": isi lengkap pasal itu setelah saranmu diterapkan, siap menggantikan isi lama. Pertahankan semua angka, tanggal, dan nama dari isi lama. Kosongkan ("") untuk saran umum.
 - Jangan mengutip atau mengarang peraturan.
-Jawab hanya JSON: {"findings": [{"kode_pasal": "P-07", "pesan": "..."}]}"""
+Jawab hanya JSON: {"findings": [{"kode_pasal": "P-07", "pesan": "...", "usulan": "..."}]}"""
 
 _SEVERITY = {"kritis": ai_pb2.KRITIS, "saran": ai_pb2.SARAN}
 
@@ -50,6 +51,7 @@ _SEVERITY = {"kritis": ai_pb2.KRITIS, "saran": ai_pb2.SARAN}
 class _LlmSuggestion(BaseModel):
     kode_pasal: str
     pesan: str = Field(min_length=1, max_length=1000)
+    usulan: str = Field(default="", max_length=4000)
 
 
 class _LlmSuggestions(BaseModel):
@@ -92,7 +94,12 @@ async def audit_contract(req: ai_pb2.AuditContractRequest, deadline: float | Non
 
     kritis = {f.kode_pasal for f in findings if f.tingkat == ai_pb2.KRITIS}
     # Saran LLM untuk pasal yang sudah KRITIS dibuang: temuan pasti lebih spesifik dan menghindari dobel.
-    findings += [ai_pb2.Finding(kode_pasal=f.kode_pasal, tingkat=ai_pb2.SARAN, pesan=f.pesan) for f in suggestions if f.kode_pasal not in kritis]
+    # Usulan hanya untuk saran per pasal: saran umum tidak punya isi pasal untuk diganti.
+    findings += [
+        ai_pb2.Finding(kode_pasal=f.kode_pasal, tingkat=ai_pb2.SARAN, pesan=f.pesan, usulan=f.usulan.strip() if f.kode_pasal else "")
+        for f in suggestions
+        if f.kode_pasal not in kritis
+    ]
 
     # Skor = bagian pasal wajib (atau semua pasal bila tidak ada daftar wajib) yang ada dan tanpa temuan KRITIS.
     target = list(req.mandatory_kode_pasal) or [c.kode_pasal for c in req.clauses]
