@@ -13,6 +13,18 @@ export interface TemplateInfo {
   workPlaceholder: string
 }
 
+/* The letterhead of a village, copied into each contract version so a signed letter keeps the head it was signed with */
+export interface Kop {
+  kabupaten: string
+  kecamatan: string
+  desa: string
+  alamat: string
+  kontak: string
+  logo: string
+}
+
+export type Perataan = 'justify' | 'left'
+
 export interface Answers {
   work: string
   value: number
@@ -20,6 +32,9 @@ export interface Answers {
   scheme: 'Sekaligus' | 'Termin'
   terms: number
   method: string
+  /* kept in jawabanForm with the other answers */
+  kop?: Kop
+  format?: { perataan: Perataan }
 }
 
 export interface Clause { key: string; title: string; text: string; plain: string; legal: string; legalReferenceId?: number }

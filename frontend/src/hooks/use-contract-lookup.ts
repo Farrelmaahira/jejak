@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useDash } from '@/hooks/use-dash'
 import { useServerContract } from '@/hooks/use-server-contract'
 import type { DContract } from '@/interfaces/db'
@@ -7,16 +7,21 @@ import { listPublicContracts } from '@/lib/api/list-public-contracts'
 import { publicToContract } from '@/lib/contracts/public-to-contract'
 import { db } from '@/lib/db/db'
 import { scopeContracts } from '@/lib/db/scope-contracts'
+import { contractHref, contractSegment, decodeSegment } from '@/lib/dash/contract-href'
 
-/* The contract of the /kontrak/[code] page: found locally, loaded from the server, or (for citizens) taken from the public list. */
+/* The contract of the /kontrak/[code] page: found locally, loaded from the server, or (for citizens) taken from the public list.
+   Old addresses (local code, server id) still open it, then the address moves to the canonical one (contractHref) without a new history entry. */
 export function useContractLookup() {
-  const { code = '' } = useParams<{ code: string }>()
+  const { code: raw = '' } = useParams<{ code: string }>()
+  const code = decodeSegment(raw)
+  const router = useRouter()
+  const params = useSearchParams()
   const { session } = useDash()
   const d = db.use()
   const role = session.role
   const [published, setPublished] = useState<DContract | null>(null)
-  // links from the API (notifications, termin) use the server id instead of the local code
-  const local = scopeContracts(d, role).find((x) => x.code === code || String(x.apiId) === code)
+  // the canonical server number, the local code, or the server id (older links, audit trail, termin)
+  const local = scopeContracts(d, role).find((x) => x.number === code || x.code === code || String(x.apiId) === code)
 
   useEffect(() => {
     if (role.role !== 'warga' || local) return
@@ -31,6 +36,10 @@ export function useContractLookup() {
   }, [code, local, role])
 
   const c = local || published
+  const canonical = c ? contractSegment(c) : null
+  useEffect(() => {
+    if (canonical && canonical !== code) router.replace(contractHref({ code: canonical }, params.get('tab') ?? undefined), { scroll: false })
+  }, [canonical, code, params, router])
   // A contract known here is still refreshed once: the other party may have signed it, or the server sealed it, on another device.
   const loading = useServerContract(code, local?.apiId, role, role.role !== 'warga' && (!c || Boolean(local?.apiId)))
   return { code, c, loading: loading && !c, session }

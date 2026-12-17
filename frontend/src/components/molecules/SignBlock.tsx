@@ -13,12 +13,14 @@ interface SignBlockProps {
   emptyText: string
   /* Decorative stand-in for signatures saved without a drawing */
   fallback?: 'a' | 'b'
+  /* Under the name, e.g. "Kepala Desa Sukamaju" */
+  position?: string
   /* Laid over the signature, for example the e-meterai */
   children?: ReactNode
 }
 
-/* One signing slot on a letter: the handwriting, then the name and the date under a line. */
-export default function SignBlock({ role, name, signature, emptyText, fallback = 'a', children }: SignBlockProps) {
+/* One signing slot on a letter: the handwriting, then the name (bold, underlined), the position and the date. */
+export default function SignBlock({ role, name, signature, emptyText, fallback = 'a', position, children }: SignBlockProps) {
   return (
     <div className="grid gap-6 text-center">
       <p className="text-[1.2rem] text-dim uppercase">{role}</p>
@@ -26,7 +28,8 @@ export default function SignBlock({ role, name, signature, emptyText, fallback =
         {signature?.image ? <SignatureImage src={signature.image} name={name} /> : signature ? <Signature variant={fallback} /> : <span className="text-[1.3rem] text-dim">{emptyText}</span>}
         {children}
       </div>
-      <strong className="text-[1.5rem] font-[500]">{name}</strong>
+      <strong className="text-[1.5rem] font-[600] underline underline-offset-4">{name}</strong>
+      {position && <span className="text-[1.3rem]">{position}</span>}
       {signature && <small className="text-[1.2rem] text-dim">{fmtDate(signature.at)}</small>}
     </div>
   )

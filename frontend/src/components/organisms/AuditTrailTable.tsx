@@ -5,6 +5,7 @@ import type { AuditLogItem } from '@/interfaces/api'
 import { auditLabelOf } from '@/lib/dash/audit-label-of'
 import { roleLabelOf } from '@/lib/dash/role-label-of'
 import { fmtDateTime } from '@/lib/dates/fmt-date-time'
+import { contractHrefById } from '@/lib/dash/contract-href'
 
 interface AuditTrailTableProps {
   rows: AuditLogItem[]
@@ -27,7 +28,7 @@ export default function AuditTrailTable({ rows, withVillage }: AuditTrailTablePr
             {auditLabelOf(l)}
             {l.contractJudul && <Hint as="small" className="block">{l.contractJudul}</Hint>}
           </td>
-          <td data-label="Kontrak">{l.contractId ? <Link href={`/dashboard/kontrak/${l.contractId}`}>#{l.contractId}</Link> : <Hint as="span">-</Hint>}</td>
+          <td data-label="Kontrak">{l.contractId ? <Link href={contractHrefById(l.contractId)}>#{l.contractId}</Link> : <Hint as="span">-</Hint>}</td>
           {withVillage && <td data-label="Desa">{l.villageName || '-'}</td>}
         </tr>
       ))}

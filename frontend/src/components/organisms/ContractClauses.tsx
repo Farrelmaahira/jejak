@@ -1,4 +1,5 @@
 import type { SealedContract } from "@/interfaces/contract";
+import { plainText } from '@/lib/letter/clause-parts'
 
 interface ContractClausesProps {
   c: SealedContract;
@@ -28,7 +29,7 @@ export default function ContractClauses({ c }: ContractClausesProps) {
             <strong>
               Pasal {i + 1}. {cl.title}
             </strong>
-            <p>{cl.text}</p>
+            <p>{plainText(cl.text)}</p>
           </li>
         ))}
       </ol>

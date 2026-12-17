@@ -14,6 +14,8 @@ import { latestVersion } from '@/lib/db/latest-version'
 import { shownCode } from '@/lib/db/shown-code'
 import { counterpartyById } from '@/lib/master/counterparty-by-id'
 import { villageById } from '@/lib/master/village-by-id'
+import { letterKind } from '@/data/drafting'
+import { defaultKop } from '@/lib/letter/kop'
 
 interface LetterPanelProps {
   c: DContract
@@ -24,6 +26,7 @@ export default function LetterPanel({ c }: LetterPanelProps) {
   const [open, setOpen] = useState(false)
   const ver = latestVersion(c)
   const signedAt = c.signatures.pihak?.at ?? c.signatures.desa?.at
+  const party = counterpartyById(c.counterpartyId)
   return (
     <Panel
       title="Dokumen kontrak"
@@ -47,11 +50,16 @@ export default function LetterPanel({ c }: LetterPanelProps) {
             code={shownCode(c)}
             village={villageById(c.villageId)?.name ?? ''}
             head={villageHeads[c.villageId] ?? '-'}
-            second={counterpartyById(c.counterpartyId)?.name ?? 'Pihak kedua'}
+            second={party?.name ?? 'Pihak kedua'}
             date={c.createdAt}
             clauses={ver.clauses}
             signatures={c.signatures}
             paper
+            // the head this version was saved with: a later kop change never alters a signed letter
+            kop={ver.answers.kop ?? defaultKop(c.villageId)}
+            kind={letterKind[c.template]}
+            party={party && { name: party.name, contact: party.contact, address: party.address, npwp: party.npwp, type: party.type }}
+            align={ver.answers.format?.perataan}
           />
         </DocumentDialog>
       )}

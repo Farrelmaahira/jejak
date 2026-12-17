@@ -10,6 +10,7 @@ import PageHead from '@/components/molecules/PageHead'
 import Panel from '@/components/molecules/Panel'
 import WizardSteps from '@/components/molecules/WizardSteps'
 import BuatKontrakDraf from '@/components/organisms/BuatKontrakDraf'
+import BuatKontrakSurat from '@/components/organisms/BuatKontrakSurat'
 import BuatKontrakFooter from '@/components/organisms/BuatKontrakFooter'
 import BuatKontrakJawaban from '@/components/organisms/BuatKontrakJawaban'
 import BuatKontrakJenis from '@/components/organisms/BuatKontrakJenis'
@@ -18,6 +19,7 @@ import BuatKontrakPihak from '@/components/organisms/BuatKontrakPihak'
 import { useBuatKontrak } from '@/hooks/use-buat-kontrak'
 import { buatKontrakSteps } from '@/data/dash'
 import { partyWithEmail } from '@/lib/master/party-label'
+import { contractHref } from '@/lib/dash/contract-href'
 
 export default function BuatKontrakTemplate() {
   const w = useBuatKontrak()
@@ -32,7 +34,7 @@ export default function BuatKontrakTemplate() {
         {step === 0 && <BuatKontrakJenis template={template} onPick={w.pickTemplate} />}
         {step === 1 && t && <BuatKontrakPihak info={t} choices={w.choices} partyId={w.partyId} onPick={w.setPartyId} />}
         {step === 2 && t && template && <BuatKontrakJawaban info={t} template={template} answers={w.answers} valueText={w.valueText} errors={w.errors} regionId={w.regionId} onChange={w.setAnswer} onValue={w.setValue} />}
-        {step === 3 && t && template && <BuatKontrakDraf info={t} template={template} draft={draft} onRetry={draft.draftWithAI} onManual={w.writeManual} />}
+        {step === 3 && t && template && <BuatKontrakDraf info={t} template={template} draft={draft} onRetry={draft.draftWithAI} onManual={w.writeManual} preview={<BuatKontrakSurat compact template={template} answers={w.answers} clauses={draft.clauses} villageId={w.role.villageId!} partyId={w.partyId} date={w.letterDate} onAlign={(perataan) => w.setAnswer({ format: { perataan } })} />} />}
         {w.reviewing && t && template && draft.audit && (
           <BuatKontrakJejak info={t} template={template} partyName={w.party?.name} partyId={w.partyId} villageId={w.role.villageId!} answers={w.answers} clauses={draft.clauses} audit={draft.audit} critical={draft.critical} letterDate={w.letterDate} />
         )}
@@ -47,7 +49,7 @@ export default function BuatKontrakTemplate() {
         {w.fin.failed ? (
           <div className="grid gap-12 justify-items-start">
             <FormAlert>{w.fin.failed.message}</FormAlert>
-            {w.fin.failed.code && <Btn to={`/dashboard/kontrak/${w.fin.failed.code}?tab=draf`}>Buka draf</Btn>}
+            {w.fin.failed.code && <Btn to={contractHref({ code: w.fin.failed.code }, 'draf')}>Buka draf</Btn>}
           </div>
         ) : (
           <BuatKontrakFooter

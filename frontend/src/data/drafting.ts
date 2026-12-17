@@ -119,3 +119,11 @@ export const sanctionFix: Record<TemplateKey, string> = {
   hibah: 'Jika hibah tidak digunakan sesuai peruntukan, penerima wajib mengembalikan barang atau nilai hibah kepada desa.',
   sewa: 'Keterlambatan pembayaran sewa lebih dari 30 hari memberi hak kepada desa untuk mengakhiri sewa.',
 }
+
+/* The heading of the letter by contract type: "SURAT PERJANJIAN …" */
+export const letterKind: Record<TemplateKey, string> = {
+  pengadaan: 'PENGADAAN BARANG/JASA',
+  hibah: 'HIBAH',
+  bumdes: 'KERJA SAMA',
+  sewa: 'SEWA',
+}
