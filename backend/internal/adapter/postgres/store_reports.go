@@ -216,6 +216,16 @@ func (s *Store) SaveUploadedFile(ctx context.Context, key string, mime string, s
 	return fileID, nil
 }
 
+func (s *Store) UploadedFileByID(ctx context.Context, id int64) (usecase.StoredFile, error) {
+	f := usecase.StoredFile{ID: id}
+	err := s.db.QueryRow(ctx, `
+		SELECT f.kunci_penyimpanan, f.mime, f.ukuran, COALESCE(f.diunggah_oleh, 0),
+			ARRAY(SELECT DISTINCT wp.contract_id FROM progress_evidences pe
+				JOIN work_progress wp ON wp.id = pe.progress_id WHERE pe.file_id = f.id)
+		FROM files f WHERE f.id = $1`, id).Scan(&f.Key, &f.Mime, &f.Ukuran, &f.UploadedBy, &f.ContractIDs)
+	return f, notFound(err)
+}
+
 // CreateCitizenReport menyimpan laporan pengaduan masyarakat secara atomik
 func (s *Store) CreateCitizenReport(ctx context.Context, r domain.CitizenReport, fileIDs []int64) (domain.CitizenReport, error) {
 	tx, err := s.db.Begin(ctx)

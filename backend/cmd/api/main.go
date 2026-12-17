@@ -218,6 +218,9 @@ func main() {
 	mux.Handle("PUT /api/v1/contracts/{id}/termin", authMiddleware(handlers.HandleSetPaymentTerms(deps)))
 	mux.Handle("PUT /api/v1/contracts/{id}/spk", authMiddleware(handlers.HandleSetSPK(deps)))
 	mux.Handle("POST /api/v1/contracts/{id}/progress", authMiddleware(handlers.HandleReportProgress(deps)))
+	mux.Handle("POST /api/v1/files", authMiddleware(handlers.HandleUploadFile(deps)))
+	// logo/ publik (kop surat), progres/ dicek di handler; tanpa token tetap 404.
+	mux.Handle("GET /api/v1/files/{id}", optionalAuthMiddleware(handlers.HandleGetFile(deps)))
 	mux.Handle("POST /api/v1/contracts/{id}/termin/{termId}/bayar", authMiddleware(handlers.HandlePayTerm(deps)))
 
 	// Segel, notifikasi, jejak audit, LHP

@@ -133,6 +133,54 @@ func newDraftContract(t *testing.T, store interface {
 }
 
 // TestStore_CancelContract: soft-cancel kontrak draf, jejak (history, audit log, notifikasi) utuh, dan kunci setelahnya.
+func TestStore_UploadedFileByID_AndProgressFileOwnership(t *testing.T) {
+	store := getTestStore(t)
+	if store == nil {
+		return
+	}
+	defer store.Close()
+	ctx := context.Background()
+
+	c, err := store.CreateContractWithDetails(ctx, usecase.CreateContractParams{
+		VillageID: 1, CounterpartyID: 1, Jenis: domain.JenisPengadaan, Judul: "Uji unggah bukti",
+		Nilai: 10000000, Tenggat: time.Now().Add(30 * 24 * time.Hour), SkemaPembayaran: "termin",
+		IsiTeks: "Pasal 1: Lingkup\nUji.", CreatedBy: 1, IntegrityScore: 80, SHA256Hash: "uji",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetContractStatus(ctx, c.ID, "berjalan"); err != nil {
+		t.Fatal(err)
+	}
+	v1 := int64(1)
+	kades := usecase.Scope{UserID: 1, Role: domain.RoleKades, VillageID: &v1}
+
+	logoID, err := store.SaveUploadedFile(ctx, "logo/2026/01/uji.png", "image/png", 10, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := store.ReportProgress(ctx, usecase.ReportProgressParams{ContractID: c.ID, Scope: kades, PersenSelesai: 10, FileIDs: []int64{logoID}}); !errors.Is(err, domain.ErrInvalidInput) {
+		t.Fatalf("file logo sebagai bukti progres harus ErrInvalidInput, dapat %v", err)
+	}
+	fid, err := store.SaveUploadedFile(ctx, "progres/2026/01/uji.png", "image/png", 10, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := store.ReportProgress(ctx, usecase.ReportProgressParams{ContractID: c.ID, Scope: kades, PersenSelesai: 20, FileIDs: []int64{fid}}); err != nil {
+		t.Fatalf("ReportProgress dengan file progres gagal: %v", err)
+	}
+	f, err := store.UploadedFileByID(ctx, fid)
+	if err != nil || f.Mime != "image/png" || f.UploadedBy != 1 || len(f.ContractIDs) != 1 || f.ContractIDs[0] != c.ID {
+		t.Fatalf("UploadedFileByID salah: %v %+v", err, f)
+	}
+	if f, err := store.UploadedFileByID(ctx, logoID); err != nil || len(f.ContractIDs) != 0 {
+		t.Fatalf("logo tidak tertaut kontrak: %v %+v", err, f)
+	}
+	if _, err := store.UploadedFileByID(ctx, -1); !errors.Is(err, domain.ErrNotFound) {
+		t.Fatalf("id tak ada harus ErrNotFound, dapat %v", err)
+	}
+}
+
 func TestStore_CancelContract(t *testing.T) {
 	store := getTestStore(t)
 	if store == nil {

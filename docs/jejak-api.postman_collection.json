@@ -2192,6 +2192,128 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Files",
+      "item": [
+        {
+          "name": "Upload Foto/Dokumen Progres (Penyedia / Desa)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/foto-progres.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/files?tujuan=progres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files"
+              ],
+              "query": [
+                {
+                  "key": "tujuan",
+                  "value": "progres"
+                }
+              ]
+            },
+            "description": "Unggah bukti progres (multipart field \"file\"). JPG, JPEG, PNG, WEBP, atau PDF; maks. 5 MB; gambar maks. 6000x6000 px. Isi file dicek magic byte, nama file klien tidak dipakai. Respons 201 {id, mime, ukuran, url}; kirim id ke fileIds pada Report Progress. Batas 30 unggahan per 10 menit per akun."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Logo Kop Surat (Kades / Perangkat Desa)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/logo-desa.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/files?tujuan=logo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files"
+              ],
+              "query": [
+                {
+                  "key": "tujuan",
+                  "value": "logo"
+                }
+              ]
+            },
+            "description": "Unggah logo kop surat (multipart field \"file\"). PNG, JPG, JPEG, atau WEBP; maks. 1 MB; maks. 6000x6000 px. Respons 201 {id, mime, ukuran, url}; url publik untuk ditampilkan di kop."
+          },
+          "response": []
+        },
+        {
+          "name": "Get File",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/files/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files",
+                "1"
+              ]
+            },
+            "description": "Unduh file. logo/ publik (token opsional, Cache-Control public). progres/ hanya untuk pengunggah atau pihak yang dapat melihat kontrak yang menautkannya; selain itu 404. Header: nosniff, CSP sandbox; PDF dikirim sebagai attachment."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [

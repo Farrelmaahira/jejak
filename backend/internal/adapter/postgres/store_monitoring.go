@@ -543,11 +543,11 @@ func (s *Store) ReportProgress(ctx context.Context, p usecase.ReportProgressPara
 
 	if len(p.FileIDs) > 0 {
 		var n int
-		if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM files WHERE id = ANY($1) AND diunggah_oleh = $2`, p.FileIDs, p.Scope.UserID).Scan(&n); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM files WHERE id = ANY($1) AND diunggah_oleh = $2 AND kunci_penyimpanan LIKE 'progres/%'`, p.FileIDs, p.Scope.UserID).Scan(&n); err != nil {
 			return domain.WorkProgress{}, 0, err
 		}
 		if n != len(p.FileIDs) {
-			return domain.WorkProgress{}, 0, fmt.Errorf("%w: fileIds harus file yang Anda unggah sendiri", domain.ErrInvalidInput)
+			return domain.WorkProgress{}, 0, fmt.Errorf("%w: fileIds harus foto/dokumen progres yang Anda unggah sendiri", domain.ErrInvalidInput)
 		}
 	}
 
