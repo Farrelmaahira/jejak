@@ -12,6 +12,10 @@ service AiEngine {
   rpc AuditContract(AuditContractRequest) returns (AuditContractResponse);
   // Menyaring data pribadi sebelum publikasi.
   rpc RedactText(RedactTextRequest) returns (RedactTextResponse);
+  // Merangkum kontrak publik untuk warga dalam bahasa awam. Gagal tertutup: tanpa LLM -> UNAVAILABLE, bukan ringkasan karangan.
+  rpc SummarizeContract(SummarizeContractRequest) returns (SummarizeContractResponse);
+  // Model aktif di rantai (urutan coba). Murah, tanpa LLM: dipakai backend untuk status "AI siap" dan membangunkan container.
+  rpc Status(StatusRequest) returns (StatusResponse);
 }
 
 enum ContractType {
@@ -49,6 +53,7 @@ message DraftContractRequest {
   map<string, string> jawaban = 2;          // jawaban_form wizard
   repeated Clause clause_library = 3;       // template + pasal wajib dari clause_library
   repeated LegalReference legal_references = 4;
+  string model = 5;          // "provider:model" pilihan pengguna, dicoba lebih dulu; kosong/tak dikenal = urutan rantai
 }
 
 message DraftContractResponse {
@@ -61,6 +66,7 @@ message AuditContractRequest {
   repeated Clause clauses = 2;
   repeated string mandatory_kode_pasal = 3;  // clause_library.wajib = true
   repeated LegalReference legal_references = 4;
+  string model = 5;          // sama dengan DraftContractRequest.model
 }
 
 message Finding {
@@ -82,4 +88,31 @@ message RedactTextRequest {
 message RedactTextResponse {
   string text = 1;
   repeated string redacted_kinds = 2;  // mis. "nik", "no_hp", "email", "alamat"
+}
+
+message SummarizeContractRequest {
+  string judul = 1;
+  string jenis = 2;
+  double nilai = 3;          // Rupiah
+  string tenggat = 4;
+  string pihak_pertama = 5;
+  string pihak_kedua = 6;
+  string isi_teks = 7;       // teks publik yang sudah diredaksi, maks 12.000 karakter
+}
+
+message SummaryPoint {
+  string title = 1;
+  string desc = 2;
+}
+
+message SummarizeContractResponse {
+  string lead = 1;
+  repeated SummaryPoint items = 2;
+  string model = 3;          // "groq:<model>" / "gemini:<model>"
+}
+
+message StatusRequest {}
+
+message StatusResponse {
+  repeated string models = 1;  // "provider:model", urutan rantai
 }

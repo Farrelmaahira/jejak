@@ -96,11 +96,8 @@ def _deterministic_summary(req: SummarizeRequest) -> SummarizeResponse:
     return SummarizeResponse(lead=lead, items=items, model="periksa:rule-engine")
 
 
-async def summarize_contract(req: SummarizeRequest, deadline: float | None = None) -> SummarizeResponse:
-    # Jika tidak ada LLM provider yang aktif dengan API key, langsung gunakan fallback
-    if not llm.chain():
-        return _deterministic_summary(req)
-
+async def llm_summary(req: SummarizeRequest, deadline: float | None = None) -> SummarizeResponse:
+    """Ringkasan dari LLM saja. Semua model gagal -> llm.LlmUnavailable (dipakai gRPC, yang gagal tertutup)."""
     user_prompt = (
         f"Judul Kontrak: {req.judul}\n"
         f"Jenis: {req.jenis}\n"
@@ -111,24 +108,31 @@ async def summarize_contract(req: SummarizeRequest, deadline: float | None = Non
         f"{llm.fence(req.isi_teks or req.judul, 'kontrak')}"
     )
 
-    try:
-        def _parse(raw: str) -> SummarizeResponse:
-            data = llm.json_object(raw)
-            lead = str(data.get("lead", "")).strip()
-            raw_items = data.get("items", [])
-            items = []
-            for item in raw_items:
-                t = str(item.get("title", "")).strip()
-                d = str(item.get("desc", "")).strip()
-                if t and d:
-                    items.append(SummaryItem(title=t, desc=d))
-            if not lead or not items:
-                raise ValueError("struktur ringkasan tidak lengkap")
-            return SummarizeResponse(lead=lead, items=items, model="")
+    def _parse(raw: str) -> SummarizeResponse:
+        data = llm.json_object(raw)
+        lead = str(data.get("lead", "")).strip()
+        raw_items = data.get("items", [])
+        items = []
+        for item in raw_items:
+            t = str(item.get("title", "")).strip()
+            d = str(item.get("desc", "")).strip()
+            if t and d:
+                items.append(SummaryItem(title=t, desc=d))
+        if not lead or not items:
+            raise ValueError("struktur ringkasan tidak lengkap")
+        return SummarizeResponse(lead=lead, items=items, model="")
 
-        res, used_model = await llm.complete(SYSTEM_PROMPT, user_prompt, _parse, deadline=deadline)
-        res.model = used_model
-        return res
+    res, used_model = await llm.complete(SYSTEM_PROMPT, user_prompt, _parse, deadline=deadline)
+    res.model = used_model
+    return res
+
+
+async def summarize_contract(req: SummarizeRequest, deadline: float | None = None) -> SummarizeResponse:
+    """REST /v1/summarize (lama): tanpa provider atau saat LLM gagal memakai ringkasan aturan."""
+    if not llm.chain():
+        return _deterministic_summary(req)
+    try:
+        return await llm_summary(req, deadline)
     except Exception as e:
         log.warning("Panggilan LLM untuk summarize gagal: %s. Menggunakan fallback deterministik.", e)
         return _deterministic_summary(req)
