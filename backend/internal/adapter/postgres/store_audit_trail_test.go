@@ -125,11 +125,12 @@ func TestStore_AuditTrail_EveryWriteAction(t *testing.T) {
 	}
 
 	// Riwayat kontrak dibaca dari server lewat /lifecycle: urut waktu, dari status awal sampai publikasi, dengan nama aktor.
+	// SPK sudah terbit sebelum publikasi, jadi publikasi langsung memulai pekerjaan: dipublikasikan lalu berjalan.
 	lc, err := store.GetContractLifecycleDetail(ctx, c.ID, 1, domain.RoleKades, &v1)
 	if err != nil {
 		t.Fatalf("GetContractLifecycleDetail: %v", err)
 	}
-	if n := len(lc.StatusHistory); n < 2 || lc.StatusHistory[0].StatusDari != nil || lc.StatusHistory[n-1].StatusKe != "dipublikasikan" || lc.StatusHistory[n-1].AktorNama == "" {
+	if n := len(lc.StatusHistory); n < 3 || lc.StatusHistory[0].StatusDari != nil || lc.StatusHistory[n-2].StatusKe != "dipublikasikan" || lc.StatusHistory[n-1].StatusKe != "berjalan" || lc.StatusHistory[n-1].AktorNama == "" {
 		t.Errorf("statusHistory tidak lengkap: %+v", lc.StatusHistory)
 	}
 

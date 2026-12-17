@@ -273,6 +273,16 @@ func (s *Store) PublishContract(ctx context.Context, p usecase.PublishParams) (d
 	if err := insertStatusHistory(ctx, tx, p.ContractID, &status, string(domain.StatusPublished), p.ActorID); err != nil {
 		return domain.Publication{}, err
 	}
+	// SPK may be issued while still signed; publishing it then starts the work, as SetSPK does for a published contract.
+	var hasSPK bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM spk WHERE contract_id = $1)`, p.ContractID).Scan(&hasSPK); err != nil {
+		return domain.Publication{}, err
+	}
+	if hasSPK {
+		if err := setStatusTx(ctx, tx, p.ContractID, domain.StatusPublished, usecase.StatusAfterSPK(domain.StatusPublished), p.ActorID); err != nil {
+			return domain.Publication{}, err
+		}
+	}
 	if err := insertAuditLog(ctx, tx, p.ActorID, "contract.publish", p.ContractID,
 		map[string]any{"status": status},
 		map[string]any{"status": domain.StatusPublished, "publicationId": pub.ID, "versionId": p.VersionID, "redactedKinds": kinds},

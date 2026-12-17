@@ -481,6 +481,7 @@ type Finding struct {
 	KodePasal     string                 `protobuf:"bytes,1,opt,name=kode_pasal,json=kodePasal,proto3" json:"kode_pasal,omitempty"` // kosong = temuan umum
 	Tingkat       Severity               `protobuf:"varint,2,opt,name=tingkat,proto3,enum=jejak.ai.v1.Severity" json:"tingkat,omitempty"`
 	Pesan         string                 `protobuf:"bytes,3,opt,name=pesan,proto3" json:"pesan,omitempty"`
+	Usulan        string                 `protobuf:"bytes,4,opt,name=usulan,proto3" json:"usulan,omitempty"` // isi pasal pengganti yang diusulkan AI; kosong = tidak ada usulan teks
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -532,6 +533,13 @@ func (x *Finding) GetTingkat() Severity {
 func (x *Finding) GetPesan() string {
 	if x != nil {
 		return x.Pesan
+	}
+	return ""
+}
+
+func (x *Finding) GetUsulan() string {
+	if x != nil {
+		return x.Usulan
 	}
 	return ""
 }
@@ -1011,12 +1019,13 @@ const file_jejak_ai_v1_ai_proto_rawDesc = "" +
 	"\aclauses\x18\x02 \x03(\v2\x13.jejak.ai.v1.ClauseR\aclauses\x120\n" +
 	"\x14mandatory_kode_pasal\x18\x03 \x03(\tR\x12mandatoryKodePasal\x12F\n" +
 	"\x10legal_references\x18\x04 \x03(\v2\x1b.jejak.ai.v1.LegalReferenceR\x0flegalReferences\x12\x14\n" +
-	"\x05model\x18\x05 \x01(\tR\x05model\"o\n" +
+	"\x05model\x18\x05 \x01(\tR\x05model\"\x87\x01\n" +
 	"\aFinding\x12\x1d\n" +
 	"\n" +
 	"kode_pasal\x18\x01 \x01(\tR\tkodePasal\x12/\n" +
 	"\atingkat\x18\x02 \x01(\x0e2\x15.jejak.ai.v1.SeverityR\atingkat\x12\x14\n" +
-	"\x05pesan\x18\x03 \x01(\tR\x05pesan\"s\n" +
+	"\x05pesan\x18\x03 \x01(\tR\x05pesan\x12\x16\n" +
+	"\x06usulan\x18\x04 \x01(\tR\x06usulan\"s\n" +
 	"\x15AuditContractResponse\x120\n" +
 	"\bfindings\x18\x01 \x03(\v2\x14.jejak.ai.v1.FindingR\bfindings\x12\x12\n" +
 	"\x04skor\x18\x02 \x01(\x01R\x04skor\x12\x14\n" +

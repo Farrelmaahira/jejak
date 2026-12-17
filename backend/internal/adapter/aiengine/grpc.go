@@ -156,7 +156,7 @@ func (c *Client) AuditClauses(ctx context.Context, in usecase.AuditInput) (domai
 	slog.Info("ai", "transport", "grpc", "op", "AuditContract")
 	findings := make([]domain.AuditFinding, 0, len(resp.GetFindings()))
 	for _, f := range resp.GetFindings() {
-		af := domain.AuditFinding{Tingkat: "saran", Pesan: f.GetPesan()}
+		af := domain.AuditFinding{Tingkat: "saran", Pesan: f.GetPesan(), Usulan: f.GetUsulan()}
 		if f.GetTingkat() == aiv1.Severity_KRITIS {
 			af.Tingkat = "kritis"
 		}
