@@ -1084,7 +1084,7 @@
                 "audit"
               ]
             },
-            "description": "Mengaudit versi terakhir (AI atau manual) dan menyimpan ai_audits + ai_audit_findings; status draf → diaudit. Role: kades/perangkat_desa/bpd (desa sendiri), inspektorat. Respons {auditId, versionId, nomorVersi, sumber, findings[{kodePasal|null, tingkat, pesan}], skor, model, summary, mandatoryFulfilled, totalMandatory}. Bila semua model AI gagal: 503 {\"error\":\"<pesan>\",\"code\":\"AI_UNAVAILABLE\"}.\n\nBody opsional {\"model\":\"provider:model\"} dari GET /ai/status; tanpa body = otomatis.",
+            "description": "Mengaudit versi terakhir (AI atau manual) dan menyimpan ai_audits + ai_audit_findings; status draf → diaudit. Role: kades/perangkat_desa/bpd (desa sendiri), inspektorat. Respons {auditId, versionId, nomorVersi, sumber, findings[{kodePasal|null, tingkat, pesan, usulan?}] (usulan = isi pasal pengganti dari AI untuk tombol Terapkan; hanya di respons ini, tidak ada di Get Latest Audit), skor, model, summary, mandatoryFulfilled, totalMandatory}. Bila semua model AI gagal: 503 {\"error\":\"<pesan>\",\"code\":\"AI_UNAVAILABLE\"}.\n\nBody opsional {\"model\":\"provider:model\"} dari GET /ai/status; tanpa body = otomatis.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"model\": \"\"\n}",

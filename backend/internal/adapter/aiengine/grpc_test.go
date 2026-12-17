@@ -59,7 +59,7 @@ func (f *fakeEngine) AuditContract(ctx context.Context, r *aiv1.AuditContractReq
 	f.lastReq = r
 	return &aiv1.AuditContractResponse{Skor: 80, Model: "groq:llama-3.3-70b-versatile", Findings: []*aiv1.Finding{
 		{KodePasal: "P-07", Tingkat: aiv1.Severity_KRITIS, Pesan: "denda tidak jelas"},
-		{Tingkat: aiv1.Severity_SARAN, Pesan: "umum"},
+		{KodePasal: "P-02", Tingkat: aiv1.Severity_SARAN, Pesan: "umum", Usulan: "isi baru"},
 	}}, nil
 }
 
@@ -99,7 +99,7 @@ func TestGRPCAuditDraftRedact(t *testing.T) {
 	ctx := context.Background()
 
 	res, err := c.AuditClauses(ctx, usecase.AuditInput{Jenis: domain.JenisPengadaan, Clauses: sampleClauses, MandatoryKodePasal: []string{"P-07"}})
-	if err != nil || res.Score != 80 || len(res.Findings) != 2 || res.Findings[0].Tingkat != "kritis" || *res.Findings[0].KodePasal != "P-07" || res.Findings[1].KodePasal != nil {
+	if err != nil || res.Score != 80 || len(res.Findings) != 2 || res.Findings[0].Tingkat != "kritis" || *res.Findings[0].KodePasal != "P-07" || *res.Findings[1].KodePasal != "P-02" || res.Findings[1].Usulan != "isi baru" {
 		t.Fatalf("audit salah: %+v err=%v", res, err)
 	}
 	if f.lastReq.Jenis != aiv1.ContractType_PENGADAAN || f.lastReq.Clauses[0].KodePasal != "P-07" || f.lastReq.MandatoryKodePasal[0] != "P-07" {

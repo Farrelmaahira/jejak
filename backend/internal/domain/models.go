@@ -138,6 +138,9 @@ type AuditFinding struct {
 	Pesan     string  `json:"pesan"`
 	// Sumber: SumberAturan (dihitung JEJAK dari data, deterministik) atau SumberLLM (penilaian model AI, bisa bergeser antar audit).
 	Sumber string `json:"sumber,omitempty"`
+	// Usulan: isi pasal pengganti dari AI, untuk tombol "Terapkan" di FE.
+	// shortcut: hanya ada di respons audit yang baru dijalankan, tidak disimpan di ai_audit_findings; tambah kolom bila usulan perlu tampil lagi setelah muat ulang.
+	Usulan string `json:"usulan,omitempty"`
 }
 
 const (
