@@ -77,19 +77,28 @@ def _point_lines(text: str) -> str:
     return text
 
 
+def _without_heading(clause: ai_pb2.Clause, text: str, title_too: bool) -> str:
+    """Buang awalan "[kode]" (huruf besar/kecil) dan, bila title_too, judul pasal yang disalin model dari format prompt."""
+    t = text.strip()
+    coded = t.lower().startswith(f"[{clause.kode_pasal.lower()}]")
+    if coded:
+        t = t[len(clause.kode_pasal) + 2 :].lstrip()
+    judul = clause.judul.strip()
+    if judul and (coded or title_too) and t.lower().startswith(judul.lower()):
+        t = t[len(judul) :].lstrip(" \n:.")
+    return t
+
+
 def _safe_usulan(clause: ai_pb2.Clause | None, usulan: str) -> str:
     """Usulan diterapkan sekali klik ("Terapkan"), jadi dibuang bila kosong, sama dengan isi lama, atau mengubah
-    angka/nominal/tanggal; saran tetap tampil lewat pesannya. Awalan "[kode] judul" yang disalin model dari prompt dibuang."""
+    angka/nominal/tanggal; saran tetap tampil lewat pesannya. Awalan "[kode] judul" yang disalin model dibuang,
+    juga dari isi lama yang sudah terlanjur memuatnya (hasil "Terapkan" sebelum perbaikan ini)."""
     if clause is None:
         return ""
-    isi, usulan = clause.isi, usulan.strip()
-    if usulan.startswith(f"[{clause.kode_pasal}]"):
-        usulan = usulan[len(clause.kode_pasal) + 2 :].lstrip()
-    judul = clause.judul.strip()
-    if judul and usulan.lower().startswith(judul.lower()) and not isi.strip().lower().startswith(judul.lower()):
-        usulan = usulan[len(judul) :].lstrip(" \n:.")
-    usulan = _point_lines(usulan)
-    if not isi or not usulan or usulan == isi.strip() or not audit_rules.same_figures(_point_lines(isi), usulan):
+    isi = _without_heading(clause, clause.isi, title_too=False)
+    # Judul di awal usulan hanya dibuang bila isi lama tidak memang diawali kata yang sama ("Retensi 5 persen …").
+    usulan = _point_lines(_without_heading(clause, usulan, title_too=not isi.lower().startswith(clause.judul.strip().lower())))
+    if not isi or not usulan or usulan == isi or not audit_rules.same_figures(_point_lines(isi), usulan):
         return ""
     return usulan
 

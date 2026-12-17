@@ -81,6 +81,7 @@ def test_audit_drops_rewrite_that_changes_figures(monkeypatch, usulan, kept):
 @pytest.mark.parametrize("usulan", [
     "[P-01] Para Pihak\nDesa dan CV Maju Bersama.",
     "[P-01] PARA PIHAK Desa dan CV Maju Bersama.",
+    "[p-01] PARA PIHAK\nDesa dan CV Maju Bersama.",
     "Para Pihak: Desa dan CV Maju Bersama.",
 ])
 def test_audit_rewrite_drops_copied_code_and_title(monkeypatch, usulan):
@@ -88,6 +89,15 @@ def test_audit_rewrite_drops_copied_code_and_title(monkeypatch, usulan):
     monkeypatch.setattr(llm, "call_provider", fake({"groq": answer}))
     got = [f.usulan for f in rpc("AuditContract", AUDIT).findings if f.kode_pasal == "P-01"]
     assert got == ["Desa dan CV Maju Bersama."]
+
+
+def test_safe_usulan_cleans_heading_already_in_the_clause():
+    # Isi lama sudah memuat "[P-05] HAK DAN KEWAJIBAN" dari "Terapkan" sebelumnya; usulan yang bersih tetap dipakai.
+    # (Lewat RPC pasal seperti ini sudah KRITIS "kolom kosong '[P-05]'", jadi diuji langsung.)
+    isi = "[P-05] HAK DAN KEWAJIBAN\n1. PIHAK PERTAMA membayar tepat waktu.\n2. PIHAK KEDUA bekerja tepat mutu."
+    clause = ai_pb2.Clause(kode_pasal="P-05", judul="Hak dan Kewajiban", isi=isi)
+    usulan = "[p-05] HAK DAN KEWAJIBAN\n1. PIHAK PERTAMA membayar tepat waktu.\n2. PIHAK KEDUA bekerja tepat mutu dan tepat waktu."
+    assert contract_ai._safe_usulan(clause, usulan) == "1. PIHAK PERTAMA membayar tepat waktu.\n2. PIHAK KEDUA bekerja tepat mutu dan tepat waktu."
 
 
 def test_audit_rewrite_keeps_title_word_when_clause_starts_with_it(monkeypatch):
