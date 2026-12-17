@@ -26,3 +26,13 @@ test('editing tools', () => {
   assert.deepEqual(addItem('Isi', 3), { text: 'Isi\n1. ', cursor: 7 })
   assert.deepEqual(addItem('1. a', 4), { text: '1. a\n2. ', cursor: 8 })
 })
+
+test('a heading the AI copied into the clause text is taken off', async () => {
+  const { stripClauseHead } = await import('./clause-parts.ts')
+  assert.equal(stripClauseHead('[P-05] HAK DAN KEWAJIBAN 1. Pihak pertama wajib membayar.', 'Hak dan Kewajiban'), '1. Pihak pertama wajib membayar.')
+  assert.equal(stripClauseHead('[p-02] Nilai kontrak: Rp 10.000.000', 'Sanksi'), 'Nilai kontrak: Rp 10.000.000')
+  assert.equal(stripClauseHead('HAK DAN KEWAJIBAN\nIsi pasal.', 'Hak dan Kewajiban'), 'Isi pasal.')
+  // a title word that simply starts the sentence stays
+  assert.equal(stripClauseHead('Hak dan kewajiban para pihak diatur di sini.', 'Hak dan Kewajiban'), 'Hak dan kewajiban para pihak diatur di sini.')
+  assert.equal(stripClauseHead('Isi biasa.', 'Judul'), 'Isi biasa.')
+})

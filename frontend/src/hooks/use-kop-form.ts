@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Kop } from '@/interfaces/drafting'
+import type { Kop, KopLogo } from '@/interfaces/drafting'
 import { useKop } from '@/hooks/use-kop'
 
 /* The letterhead form of /dashboard/kop-surat: a working copy, saved on "Simpan kop surat" */
@@ -16,8 +16,13 @@ export function useKopForm(villageId: string) {
       setForm({ ...form, [k]: v })
       setSaved(false)
     },
+    /* one of the two logos: an uploaded file (with its id) or a typed link (which drops the id) */
+    setLogo: (k: KopLogo, url: string, fileId?: string) => {
+      setForm({ ...form, [k]: url, [`${k}FileId`]: fileId })
+      setSaved(false)
+    },
     save: () => {
-      save({ ...form, logo: form.logo.trim() })
+      save({ ...form, logo: form.logo.trim(), logoProvinsi: (form.logoProvinsi ?? '').trim() })
       setSaved(true)
     },
     unchanged: JSON.stringify(form) === JSON.stringify(kop),

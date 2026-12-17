@@ -2,6 +2,7 @@ import Hint from '@/components/atoms/Hint'
 import BigProgress from '@/components/molecules/BigProgress'
 import type { ProgressEntry } from '@/interfaces/db'
 import { fmtDateTime } from '@/lib/dates/fmt-date-time'
+import { useEvidence } from '@/hooks/use-evidence'
 
 interface ProgressHistoryProps {
   last: number
@@ -10,6 +11,7 @@ interface ProgressHistoryProps {
 
 /* Current progress as a big number and bar, with every report below it, newest first */
 export default function ProgressHistory({ last, entries }: ProgressHistoryProps) {
+  const view = useEvidence(entries.flatMap((p) => p.bukti ?? []))
   return (
     <>
       <BigProgress label="Progres saat ini" value={`${last}%`} percent={last} />
@@ -21,8 +23,31 @@ export default function ProgressHistory({ last, entries }: ProgressHistoryProps)
               <div>
                 <p>{p.note}</p>
                 <small>
-                  {p.by}, {fmtDateTime(p.at)}, {p.photos} foto
+                  {p.by}, {fmtDateTime(p.at)}{p.bukti ? '' : `, ${p.photos} foto`}
                 </small>
+                {/* the evidence itself: pictures loaded with the token, PDFs to download, pasted links */}
+                {p.bukti && p.bukti.length > 0 && (
+                  <div className="flex flex-wrap gap-8 mt-6 [&_a]:text-blue [&_a]:underline [&_button]:text-blue [&_button]:underline [&_button]:text-[1.3rem] [&_a]:text-[1.3rem]">
+                    {p.bukti.map((e, i) => {
+                      const v = view(e)
+                      if (v.kind === 'image' && v.denied) return null
+                      if (v.kind === 'image')
+                        return v.src ? (
+                          <a key={e.fileId} href={v.src} target="_blank" rel="noopener">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={v.src} alt={`Bukti ${i + 1}`} className="bg-soft h-72 object-cover rounded-[0.8rem] w-72" />
+                          </a>
+                        ) : (
+                          <span key={e.fileId} className="bg-soft h-72 rounded-[0.8rem] w-72" aria-label="Memuat foto bukti" />
+                        )
+                      if (v.kind === 'pdf') return <button key={e.fileId} type="button" onClick={v.download}>Unduh bukti {i + 1} (PDF)</button>
+                      if (v.kind === 'link') return <a key={e.fileId} href={v.src} target="_blank" rel="noopener noreferrer">Tautan bukti {i + 1}</a>
+                      return null
+                    })}
+                    {/* once per report, not per picture */}
+                    {p.bukti.some((e) => view(e).denied) && <small>Foto bukti hanya dapat dilihat oleh pihak kontrak.</small>}
+                  </div>
+                )}
               </div>
             </li>
           ))}

@@ -19,6 +19,7 @@ export function defaultKop(villageId: string, villageName?: string): Kop {
     alamat: '',
     kontak: '',
     logo: '',
+    logoProvinsi: '',
   }
 }
 

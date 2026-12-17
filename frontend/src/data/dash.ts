@@ -6,6 +6,10 @@ export const iconPaths: Record<string, string> = {
   home: "M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z",
   file: "M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h6",
   plus: "M12 5v14M5 12h14",
+  // text alignment (letter body), line shapes as in lucide
+  "align-justify": "M3 6h18M3 12h18M3 18h18",
+  "align-left": "M3 6h18M3 12h12M3 18h15",
+  "align-right": "M21 6H3M21 12H9M21 18H6",
   flag: "M5 21V4M5 4h11l-2 4 2 4H5",
   shield: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z M9 12l2 2 4-4",
   clock: "M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z",

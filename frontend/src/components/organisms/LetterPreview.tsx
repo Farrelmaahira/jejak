@@ -5,6 +5,7 @@ import type { ContractSignatures } from '@/interfaces/db'
 import { openingDate } from '@/lib/dates/opening-date'
 import { boldRuns, clauseParts } from '@/lib/letter/clause-parts'
 import { defaultKop } from '@/lib/letter/kop'
+import { safeImageSrc } from '@/lib/files/upload-file'
 import { partyRows, positionOf, type LetterParty } from '@/lib/letter/party-rows'
 
 export interface LetterPreviewProps {
@@ -42,7 +43,7 @@ export default function LetterPreview({ title, code, village, head, second, date
   const firstName = head ?? `Kepala Desa ${k.desa}`
   const p: LetterParty = party ?? { name: second }
   const emptyText = hash ? 'Ditandatangani secara elektronik' : 'Belum ditandatangani'
-  const body = `text-[1.35rem] leading-[1.65] whitespace-pre-line ${align === 'justify' ? 'text-justify' : 'text-left'}`
+  const body = `text-[1.35rem] leading-[1.65] whitespace-pre-line ${align === 'justify' ? 'text-justify' : align === 'right' ? 'text-right' : 'text-left'}`
   const d = date ? openingDate(date) : null
   return (
     <article
@@ -53,15 +54,17 @@ export default function LetterPreview({ title, code, village, head, second, date
       }
       aria-label={`Pratinjau surat ${title}`}>
       <header className="items-center border-b-[0.5rem] border-b-ink border-double grid grid-cols-[6.4rem_1fr_6.4rem] gap-12 pb-10 text-center uppercase">
+        {/* regency logo left, province logo right, same size; an empty side keeps its column so the text stays centred */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {k.logo ? <img src={k.logo} alt={`Logo Desa ${k.desa}`} className="h-64 object-contain w-64" /> : <span />}
+        {safeImageSrc(k.logo) ? <img src={safeImageSrc(k.logo)} alt={`Logo Kabupaten ${k.kabupaten}`} className="h-64 object-contain w-64" /> : <span />}
         <div className="grid gap-1 font-[600] text-[1.45rem] leading-[1.3]">
           {k.kabupaten && <p>Pemerintah Kabupaten {k.kabupaten}</p>}
           {k.kecamatan && <p>Kecamatan {k.kecamatan}</p>}
           <p className="text-[1.7rem]">Desa {k.desa}</p>
           {(k.alamat || k.kontak) && <small className="font-[400] normal-case text-[1.15rem]">{[k.alamat, k.kontak].filter(Boolean).join(', ')}</small>}
         </div>
-        <span />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {safeImageSrc(k.logoProvinsi) ? <img src={safeImageSrc(k.logoProvinsi)} alt="Logo provinsi" className="h-64 justify-self-end object-contain w-64" /> : <span />}
       </header>
 
       <div className="grid gap-2 text-center text-[1.35rem]">

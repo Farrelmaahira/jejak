@@ -11,6 +11,7 @@ import { update } from '@/lib/db/update'
 import { withStatus } from '@/lib/db/with-status'
 import { db } from '@/lib/db/db'
 import { kopFor } from '@/lib/letter/kop'
+import { cleanClauses } from '@/lib/letter/clause-parts'
 
 /* Version being read and the edit session of a contract's clauses; `onSaved` runs after a successful save.
    A revision is saved and sent back to the second party in one step: the server puts every saved version back to draf,
@@ -39,14 +40,16 @@ export function useDraftEditor(c: DContract, session: Session, onSaved: () => vo
   }
 
   const save = async () => {
-    const err = clauseError(draft)
+    // older AI text may still start with "[P-05] JUDUL": saved without it
+    const list = cleanClauses(draft)
+    const err = clauseError(list)
     if (err) return setError(err)
     let serverNo: number | undefined
     // the version keeps its answers and takes the village's current letterhead (still unsigned, so it may change)
     const answers = { ...latest.answers, kop: kopFor(c.villageId, db.get().contracts), format: { perataan } }
     if (c.apiId) {
       setSaving(true)
-      const r = await saveClauses(c.apiId, draft, answers)
+      const r = await saveClauses(c.apiId, list, answers)
       if (!r.ok) {
         setSaving(false)
         return setError(`Perubahan belum tersimpan. ${r.error}`)
@@ -54,7 +57,7 @@ export function useDraftEditor(c: DContract, session: Session, onSaved: () => vo
       serverNo = r.data.nomorVersi
     }
     const revising = c.status === 'ditinjau' && c.reviewDecision === 'revisi'
-    const no = saveDraft(c.code, draft, session, note.trim() || undefined, serverNo, answers)
+    const no = saveDraft(c.code, list, session, note.trim() || undefined, serverNo, answers)
     if (revising && c.apiId) {
       const sent = await sendContract(c.apiId)
       // saved but not sent: show the draft as the server has it, with "Kirim ke pihak kedua" to try again

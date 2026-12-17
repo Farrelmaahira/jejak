@@ -3,6 +3,7 @@ import ErrorText from '@/components/atoms/ErrorText'
 import FormAlert from '@/components/atoms/FormAlert'
 import FormField from '@/components/molecules/FormField'
 import Panel from '@/components/molecules/Panel'
+import PhotoDrop from '@/components/molecules/PhotoDrop'
 import RangeField from '@/components/molecules/RangeField'
 import type { useProgressForm } from '@/hooks/use-progress-form'
 import type { DContract } from '@/interfaces/db'
@@ -12,7 +13,7 @@ interface ProgressFormPanelProps {
   form: ReturnType<typeof useProgressForm>
 }
 
-/* "Catat progres": server contracts ask for a term and evidence links, local ones for a percentage and a photo count */
+/* "Catat progres": server contracts ask for a term and evidence (uploaded files, or links), local ones for a percentage and a photo count */
 export default function ProgressFormPanel({ c, form: f }: ProgressFormPanelProps) {
   return (
     <Panel title="Catat progres">
@@ -30,7 +31,19 @@ export default function ProgressFormPanel({ c, form: f }: ProgressFormPanelProps
                 ))}
             </select>
           </FormField>
-          <FormField label="Tautan foto bukti (https, satu per baris)">
+          <PhotoDrop
+            photos={f.files.items.map((x) => x.preview)}
+            names={f.files.items.map((x) => x.name)}
+            onFiles={f.files.add}
+            onRemove={f.files.remove}
+            accept={f.files.accept}
+            max={f.files.rules.max}
+            label={`Bukti pekerjaan (opsional, paling banyak ${f.files.rules.max})`}
+            hint={f.files.rules.what}
+          />
+          {f.files.busy && <p className="text-[1.3rem] text-dim" role="status">Mengunggah…</p>}
+          {f.files.error && <FormAlert>{f.files.error}</FormAlert>}
+          <FormField label="Atau tempel tautan foto (https, satu per baris)">
             <textarea rows={2} value={f.links} onChange={(e) => f.setLinks(e.target.value)} placeholder="Contoh: https://drive.google.com/foto-pondasi" />
           </FormField>
         </>

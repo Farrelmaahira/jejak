@@ -6,6 +6,7 @@ import { update } from '@/lib/db/update'
 import { createPayload } from '@/lib/drafting/create-payload'
 import { db } from '@/lib/db/db'
 import { kopFor } from '@/lib/letter/kop'
+import { cleanClauses } from '@/lib/letter/clause-parts'
 
 interface Input {
   template: TemplateKey
@@ -19,7 +20,9 @@ interface Input {
 }
 
 /* Saves the wizard contract as a draft locally (instant UI) and on the backend; returns the local code and the server id (absent when the server did not take it). */
-export async function saveWizardContract(i: Input, session: Session): Promise<{ code: string; apiId?: number }> {
+export async function saveWizardContract(input: Input, session: Session): Promise<{ code: string; apiId?: number }> {
+  // an AI heading copied into a clause ("[P-05] JUDUL") never reaches the saved contract
+  const i = { ...input, clauses: cleanClauses(input.clauses) }
   // the letterhead goes with the version (jawabanForm.kop), so a later change of kop never alters this letter
   const answers = { ...i.answers, kop: kopFor(session.role.villageId ?? '', db.get().contracts) }
   const code = createContract({ template: i.template, answers, counterpartyId: i.partyId, clauses: i.clauses, audit: i.audit, send: false, source: i.source }, session)

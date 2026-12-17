@@ -8,7 +8,8 @@ import DocumentDialog from '@/components/molecules/DocumentDialog'
 import LetterPreview from '@/components/organisms/LetterPreviewLazy'
 import Segmented from '@/components/molecules/Segmented'
 import type { Answers, Clause, Perataan, TemplateKey } from '@/interfaces/drafting'
-import { perataanLabels, perataanOf } from '@/data/letter-format'
+import Icon from '@/components/atoms/Icon'
+import { perataanIcons, perataanLabels, perataanOptions } from '@/data/letter-format'
 import { draftContext } from '@/lib/db/draft-context'
 import { titleFor } from '@/lib/db/title-for'
 import { SIDE_CARD } from '@/data/audit-tone'
@@ -50,7 +51,7 @@ export default function BuatKontrakSurat({ template, answers, clauses, villageId
           </span>
           <Btn small variant="ghost" icon="eye" onClick={() => setOpen(true)}>Lihat dokumen</Btn>
         </div>
-        {onAlign && <Segmented options={[perataanLabels.justify, perataanLabels.left]} value={perataanLabels[answers.format?.perataan ?? 'justify']} onChange={(l) => onAlign(perataanOf(l))} />}
+        {onAlign && <div className="flex"><Segmented options={perataanOptions} value={answers.format?.perataan ?? 'justify'} onChange={onAlign} render={(p) => <Icon name={perataanIcons[p]} />} nameOf={(p) => perataanLabels[p]} /></div>}
         {/* the top of the page, scaled down; it changes as soon as a clause changes. Not a scroll area: the rest is in the dialog */}
         <button type="button" onClick={() => setOpen(true)} aria-label="Lihat dokumen penuh" className="bg-soft block cursor-zoom-in max-h-[44rem] overflow-hidden relative rounded-[1.4rem] pt-14 px-14 text-left w-full [transition:box-shadow_0.2s] hover:[box-shadow:inset_0_0_0_0.15rem_var(--color-blue)] focus-visible:[outline:0.2rem_solid_var(--color-ink)] focus-visible:[outline-offset:0.2rem] after:absolute after:inset-x-0 after:bottom-0 after:h-90 after:bg-linear-to-t after:from-soft after:content-['']">
           {/* a sheet on a grey desk, like a file thumbnail */}

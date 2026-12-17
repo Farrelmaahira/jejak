@@ -20,10 +20,17 @@ export interface Kop {
   desa: string
   alamat: string
   kontak: string
+  /* left: the regency logo, an https address or the API's /files/<id>; logoFileId when it was uploaded (names kept for older jawabanForm.kop) */
   logo: string
+  logoFileId?: string
+  /* right: the province logo, the same way */
+  logoProvinsi?: string
+  logoProvinsiFileId?: string
 }
 
-export type Perataan = 'justify' | 'left'
+export type KopLogo = 'logo' | 'logoProvinsi'
+
+export type Perataan = 'justify' | 'left' | 'right'
 
 export interface Answers {
   work: string

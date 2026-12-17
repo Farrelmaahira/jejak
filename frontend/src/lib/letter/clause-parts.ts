@@ -44,3 +44,21 @@ export function addItem(t: string, at: number) {
   const line = `${before && !before.endsWith('\n') ? '\n' : ''}${cuts(before).length + 1}. `
   return { text: before + line + t.slice(at), cursor: at + line.length }
 }
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/* The clause text without a heading the AI copied into it: a leading "[P-05]" (any case) and, right after it or at the very start,
+   the clause's own title ("HAK DAN KEWAJIBAN"). The title alone is only taken off when a code came first or it stands on its own line. */
+export function stripClauseHead(text: string, title: string): string {
+  let t = text.trimStart()
+  const coded = /^\[[a-z0-9 _.-]{1,20}\]\s*/i.exec(t)
+  if (coded) t = t.slice(coded[0].length)
+  if (title.trim()) {
+    const head = new RegExp(`^${escape(title.trim()).replace(/\s+/g, '\\s+')}${coded ? '[\\s.:]*' : '\\s*\\n\\s*'}`, 'i')
+    t = t.replace(head, '')
+  }
+  return t.trim() ? t : text
+}
+
+/* The same, for a list of clauses */
+export const cleanClauses = <C extends { title: string; text: string }>(list: C[]): C[] => list.map((c) => ({ ...c, text: stripClauseHead(c.text, c.title) }))
