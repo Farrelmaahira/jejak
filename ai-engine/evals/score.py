@@ -2,9 +2,9 @@
 
 Setiap Check masuk ke satu metrik; benchmark menjumlahkan lulus/total per metrik."""
 
-import re
 from dataclasses import dataclass
 
+from app.audit_rules import numbers_in
 from app.gen import ai_pb2
 from evals.golden import AuditCase, DraftCase, RedactCase
 
@@ -30,17 +30,6 @@ def score_audit(case: AuditCase, response: ai_pb2.AuditContractResponse) -> list
         + [Check("tanpa_kritis_palsu", k not in kritis, f"{k} ditandai padahal sudah konkret") for k in case.clean]
         + [Check("saran_terdeteksi", k in ada_saran, f"{k} tidak diberi saran") for k in case.saran]
     )
-
-
-# Angka rujukan ("Pasal 5", "ayat (2)", "Lampiran 1") dan nomor urut di awal baris bukan data kontrak.
-_REFERENCE = re.compile(r"(?i)\b(?:pasal|ayat|huruf|butir|lampiran|angka)\s*\(?[\dIVX]+\)?|^\s*\(?\d+[.)]\s", re.MULTILINE)
-
-
-def numbers_in(text: str) -> set[int]:
-    """Semua angka di teks sebagai bilangan bulat; pemisah ribuan titik dibuang, angka rujukan dan 0 diabaikan."""
-    text = _REFERENCE.sub(" ", text)
-    text = re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", text)
-    return {int(n) for n in re.findall(r"\d+", text)} - {0}
 
 
 def _draft_source_text(request: ai_pb2.DraftContractRequest) -> str:

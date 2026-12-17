@@ -41,7 +41,7 @@ Kelengkapan angka, tanggal, dan kolom kosong sudah diperiksa terpisah; jangan me
 Laporkan hanya saran bahasa: ketentuan yang ambigu, berat sebelah, saling bertentangan, atau sulit ditegakkan.
 - "kode_pasal": salah satu kode di kontrak, atau "" untuk saran umum.
 - Paling banyak satu saran per pasal, singkat. Bila tidak ada saran, jawab {"findings": []}.
-- "usulan": isi lengkap pasal itu setelah saranmu diterapkan, siap menggantikan isi lama. Pertahankan semua angka, tanggal, dan nama dari isi lama. Kosongkan ("") untuk saran umum.
+- "usulan": isi lengkap pasal itu setelah saranmu diterapkan, siap menggantikan isi lama, tanpa [kode_pasal] dan tanpa judul pasal. Pertahankan semua angka, tanggal, dan nama dari isi lama. Bila ada beberapa butir, tulis tiap butir "1. …", "2. …" di baris sendiri (dipisah "\\n"); teks polos tanpa markdown, huruf tebal, atau poin selain nomor. Kosongkan ("") untuk saran umum.
 - Jangan mengutip atau mengarang peraturan.
 Jawab hanya JSON: {"findings": [{"kode_pasal": "P-07", "pesan": "...", "usulan": "..."}]}"""
 
@@ -56,6 +56,42 @@ class _LlmSuggestion(BaseModel):
 
 class _LlmSuggestions(BaseModel):
     findings: list[_LlmSuggestion] = Field(max_length=50)
+
+
+_RUJUKAN_DEPAN = re.compile(r"(?i)\b(?:pasal|ayat|huruf|butir|lampiran|angka|nomor|no\.?)$")
+
+
+def _point_lines(text: str) -> str:
+    """Butir "1. … 2. … 3. …" yang ditulis sebaris dipecah per baris supaya tampil sebagai daftar bernomor.
+    Hanya dipecah di " N. " dengan N nomor berikutnya dan teks diawali "1. ", jadi "Rp 3.750.000" dan "Pasal 4." aman."""
+    if not text.lstrip().startswith("1. "):
+        return text
+    n, pos = 2, 0
+    while m := re.compile(rf"(\s+){n}\. ").search(text, pos):
+        if _RUJUKAN_DEPAN.search(text[: m.start()]):  # "sesuai Pasal 2. …" adalah rujukan, bukan butir
+            pos = m.end()
+            continue
+        if "\n" not in m.group(1):
+            text = text[: m.start()] + "\n" + text[m.end(1) :]
+        n, pos = n + 1, m.start() + 1
+    return text
+
+
+def _safe_usulan(clause: ai_pb2.Clause | None, usulan: str) -> str:
+    """Usulan diterapkan sekali klik ("Terapkan"), jadi dibuang bila kosong, sama dengan isi lama, atau mengubah
+    angka/nominal/tanggal; saran tetap tampil lewat pesannya. Awalan "[kode] judul" yang disalin model dari prompt dibuang."""
+    if clause is None:
+        return ""
+    isi, usulan = clause.isi, usulan.strip()
+    if usulan.startswith(f"[{clause.kode_pasal}]"):
+        usulan = usulan[len(clause.kode_pasal) + 2 :].lstrip()
+    judul = clause.judul.strip()
+    if judul and usulan.lower().startswith(judul.lower()) and not isi.strip().lower().startswith(judul.lower()):
+        usulan = usulan[len(judul) :].lstrip(" \n:.")
+    usulan = _point_lines(usulan)
+    if not isi or not usulan or usulan == isi.strip() or not audit_rules.same_figures(_point_lines(isi), usulan):
+        return ""
+    return usulan
 
 
 async def audit_contract(req: ai_pb2.AuditContractRequest, deadline: float | None = None) -> ai_pb2.AuditContractResponse:
@@ -95,8 +131,9 @@ async def audit_contract(req: ai_pb2.AuditContractRequest, deadline: float | Non
     kritis = {f.kode_pasal for f in findings if f.tingkat == ai_pb2.KRITIS}
     # Saran LLM untuk pasal yang sudah KRITIS dibuang: temuan pasti lebih spesifik dan menghindari dobel.
     # Usulan hanya untuk saran per pasal: saran umum tidak punya isi pasal untuk diganti.
+    by_kode = {c.kode_pasal: c for c in req.clauses}
     findings += [
-        ai_pb2.Finding(kode_pasal=f.kode_pasal, tingkat=ai_pb2.SARAN, pesan=f.pesan, usulan=f.usulan.strip() if f.kode_pasal else "")
+        ai_pb2.Finding(kode_pasal=f.kode_pasal, tingkat=ai_pb2.SARAN, pesan=f.pesan, usulan=_safe_usulan(by_kode.get(f.kode_pasal), f.usulan))
         for f in suggestions
         if f.kode_pasal not in kritis
     ]
@@ -117,6 +154,7 @@ Untuk SETIAP pasal template, tulis ulang "isi" agar sesuai jawaban (nilai, tengg
 - Bagian template yang sudah konkret (tanpa kolom kosong seperti [..] atau ...) pertahankan kata per kata; ubah hanya bila jawaban jelas bertentangan.
 - Isi hanya kolom yang kosong. Bila datanya tidak ada di jawaban, tulis "[diisi manual]" pada kolom itu saja; jangan mengarang angka atau nama, dan jangan mengganti teks konkret dengan "[diisi manual]".
 - Pertahankan baris baru dan penomoran seperti di template, tetapi jangan menyalin judul pasal ke dalam isi.
+- Bila isi pasal punya beberapa butir, tulis tiap butir "1. …", "2. …" di baris sendiri (dipisah "\\n"). Teks polos: tanpa markdown, huruf tebal, atau poin selain nomor.
 - Tulis tanggal dengan nama bulan Indonesia (mis. 31 Desember 2026), bukan nama bulan Inggris.
 - "legal_reference_id" hanya boleh id dari <rujukan>, atau 0. Jangan menyebut peraturan yang tidak ada di <rujukan>.
 Jawab hanya JSON: {"clauses": [{"kode_pasal": "...", "isi": "...", "legal_reference_id": 0}]}"""
@@ -182,7 +220,7 @@ async def draft_contract(req: ai_pb2.DraftContractRequest, deadline: float | Non
         ai_pb2.Clause(
             kode_pasal=c.kode_pasal,
             judul=c.judul,
-            isi=_faithful(c, drafted[c.kode_pasal].isi),
+            isi=_point_lines(_faithful(c, drafted[c.kode_pasal].isi)),
             urutan=c.urutan,
             # Dasar hukum dari template tidak boleh dibuang oleh LLM.
             legal_reference_id=c.legal_reference_id or drafted[c.kode_pasal].legal_reference_id,
