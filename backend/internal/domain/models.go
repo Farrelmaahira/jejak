@@ -467,6 +467,14 @@ type PublicContractDetail struct {
 	IntegrityScore float64         `json:"integrityScore"`
 	SHA256Hash     string          `json:"sha256Hash"`
 	Progres        *PublicProgress `json:"progres,omitempty"`
+	// TandaTangan versi terakhir, tanpa identitas penanda tangan; cukup untuk blok TTD dan e-meterai di dokumen publik.
+	TandaTangan []PublicSignature `json:"tandaTangan"`
+}
+
+type PublicSignature struct {
+	ID         int64     `json:"id"`
+	PeranPihak string    `json:"peranPihak"` // "pertama" (desa) | "kedua" (penyedia)
+	Waktu      time.Time `json:"waktu"`
 }
 
 // PublicProgress ringkasan progres untuk portal publik: tanpa catatan dan tanpa nama pelapor.

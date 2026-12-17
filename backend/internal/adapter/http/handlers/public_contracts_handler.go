@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"time"
 
 	"jejak-backend/internal/domain"
 	"jejak-backend/internal/usecase"
@@ -84,7 +85,8 @@ func HandleGetPublicContractDetail(d *Deps) http.HandlerFunc {
 			return
 		}
 
-		WriteJSON(w, http.StatusOK, detail)
+		// Teks kontrak tersegel tidak berubah; ETag membuat buka ulang dokumen cukup 304.
+		WriteJSONCached(w, r, detail, time.Minute)
 	}
 }
 

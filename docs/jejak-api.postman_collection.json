@@ -640,7 +640,7 @@
                 "1"
               ]
             },
-            "description": "Mengambil ringkasan detail kontrak beserta daftar klausul pasal yang diekstraksi dari naskah SPK. Token opsional: tanpa token boleh (portal publik); warga login otomatis dibatasi ke desanya. Detail kini memuat sha256Hash segel terakhir dan ringkasan progres (progres)."
+            "description": "Mengambil ringkasan detail kontrak beserta daftar klausul pasal yang diekstraksi dari naskah SPK. Token opsional: tanpa token boleh (portal publik); warga login otomatis dibatasi ke desanya. Detail kini memuat sha256Hash segel terakhir, ringkasan progres (progres), dan tandaTangan versi terakhir ([{id, peranPihak: pertama|kedua, waktu}], tanpa identitas penanda tangan). Respons memakai ETag + Cache-Control private, max-age=60; kirim If-None-Match untuk 304."
           },
           "response": []
         }

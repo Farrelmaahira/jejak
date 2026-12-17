@@ -149,6 +149,26 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 	if res.Progres, err = s.publicProgress(ctx, contractID, res.Nilai); err != nil {
 		return domain.PublicContractDetail{}, err
 	}
+	rows, err := s.db.Query(ctx, `
+		SELECT s.id, cp.peran_pihak::text, s.waktu
+		FROM signatures s JOIN contract_parties cp ON cp.id = s.party_id
+		WHERE s.version_id = (SELECT id FROM contract_versions WHERE contract_id = $1 ORDER BY nomor_versi DESC LIMIT 1)
+		ORDER BY s.waktu`, contractID)
+	if err != nil {
+		return domain.PublicContractDetail{}, err
+	}
+	defer rows.Close()
+	res.TandaTangan = []domain.PublicSignature{}
+	for rows.Next() {
+		var sig domain.PublicSignature
+		if err := rows.Scan(&sig.ID, &sig.PeranPihak, &sig.Waktu); err != nil {
+			return domain.PublicContractDetail{}, err
+		}
+		res.TandaTangan = append(res.TandaTangan, sig)
+	}
+	if err := rows.Err(); err != nil {
+		return domain.PublicContractDetail{}, err
+	}
 	return res, nil
 }
 
