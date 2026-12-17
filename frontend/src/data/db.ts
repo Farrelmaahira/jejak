@@ -2,10 +2,25 @@
 
 export const statusOrder: ContractStatus[] = ['draf', 'diaudit', 'ditinjau', 'ditandatangani', 'dipublikasikan', 'berjalan', 'selesai']
 
-export const statusLabels: Record<ContractStatus, string> = {
-  draf: 'Draf',
-  diaudit: 'Diaudit',
-  ditinjau: 'Ditinjau',
+/* The five status labels people see; the server keeps its eight statuses underneath */
+export type StatusLabel = 'Draft' | 'Review' | 'Berjalan' | 'Selesai' | 'Batal'
+
+export const statusLabels: Record<ContractStatus, StatusLabel> = {
+  draf: 'Draft',
+  diaudit: 'Draft',
+  ditinjau: 'Review',
+  ditandatangani: 'Berjalan',
+  dipublikasikan: 'Berjalan',
+  berjalan: 'Berjalan',
+  selesai: 'Selesai',
+  dibatalkan: 'Batal',
+}
+
+/* The steps of a contract, for the stage timeline and the history (where every step needs its own name) */
+export const stageLabels: Record<ContractStatus, string> = {
+  draf: 'Dibuat',
+  diaudit: 'Diperiksa AI',
+  ditinjau: 'Direview',
   ditandatangani: 'Ditandatangani',
   dipublikasikan: 'Dipublikasikan',
   berjalan: 'Berjalan',

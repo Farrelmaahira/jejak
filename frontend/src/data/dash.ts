@@ -1,6 +1,6 @@
-﻿import type { ContractStatus } from "@/interfaces/db";
-import type { ReportFlow } from "@/interfaces/db";
+﻿import type { ReportFlow } from "@/interfaces/db";
 import type { RoleKey } from "@/interfaces/auth";
+import type { StatusLabel } from "@/data/db";
 
 export const iconPaths: Record<string, string> = {
   home: "M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z",
@@ -37,15 +37,13 @@ export const iconPaths: Record<string, string> = {
     "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 5v14",
 };
 
-export const statusTone: Record<ContractStatus, string> = {
-  draf: "muted",
-  diaudit: "outline",
-  ditinjau: "tint",
-  ditandatangani: "blue",
-  dipublikasikan: "blue",
-  berjalan: "ink",
-  selesai: "done",
-  dibatalkan: "red",
+/* One colour per status label (see statusLabels): the same badge everywhere */
+export const statusTone: Record<StatusLabel, string> = {
+  Draft: "muted",
+  Review: "tint",
+  Berjalan: "done",
+  Selesai: "ink",
+  Batal: "red",
 };
 
 export const flowTone: Record<ReportFlow, string> = {

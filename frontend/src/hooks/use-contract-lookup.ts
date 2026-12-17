@@ -7,7 +7,7 @@ import { listPublicContracts } from '@/lib/api/list-public-contracts'
 import { publicToContract } from '@/lib/contracts/public-to-contract'
 import { db } from '@/lib/db/db'
 import { scopeContracts } from '@/lib/db/scope-contracts'
-import { contractHref, contractSegment, decodeSegment } from '@/lib/dash/contract-href'
+import { contractHref, contractSegment, decodeSegment, idFromNumber } from '@/lib/dash/contract-href'
 
 /* The contract of the /kontrak/[code] page: found locally, loaded from the server, or (for citizens) taken from the public list.
    Old addresses (local code, server id) still open it, then the address moves to the canonical one (contractHref) without a new history entry. */
@@ -21,7 +21,10 @@ export function useContractLookup() {
   const role = session.role
   const [published, setPublished] = useState<DContract | null>(null)
   // the canonical server number, the local code, or the server id (older links, audit trail, termin)
-  const local = scopeContracts(d, role).find((x) => x.number === code || x.code === code || String(x.apiId) === code)
+  const mine = scopeContracts(d, role)
+  const byId = idFromNumber(code)
+  // an old number (SPK-1-0005 after the prefix became PRK) falls back to the id it carries
+  const local = mine.find((x) => x.number === code || x.code === code || String(x.apiId) === code) ?? (byId ? mine.find((x) => String(x.apiId) === byId) : undefined)
 
   useEffect(() => {
     if (role.role !== 'warga' || local) return

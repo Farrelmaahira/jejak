@@ -11,6 +11,8 @@ import Panel from '@/components/molecules/Panel'
 import NotifList from '@/components/molecules/NotifList'
 import ReportMini from '@/components/molecules/ReportMini'
 import Badge from '@/components/atoms/Badge'
+import StatusBadge from '@/components/atoms/StatusBadge'
+import { toContractStatus } from '@/lib/contracts/to-contract-status'
 import Btn from '@/components/atoms/Btn'
 import TextLink from '@/components/atoms/TextLink'
 import ContractLink from '@/components/molecules/ContractLink'
@@ -64,7 +66,7 @@ export default function WargaHome() {
                 <td data-label="Jenis"><Badge tone="tint">{c.jenis}</Badge></td>
                 <td data-label="Rekanan">{c.counterpartyNama || '-'}</td>
                 <td data-label="Nilai">{formatRp(c.nilai)}</td>
-                <td data-label="Status"><Badge tone="blue">{c.status}</Badge></td>
+                <td data-label="Status"><StatusBadge status={toContractStatus(c.status)} /></td>
               </tr>
             ))}
           </DataTable>

@@ -20,7 +20,7 @@ export function locate(name: string): { tab: string; section?: string } | null {
   return name in oldTabKeys ? { tab: oldTabKeys[name] } : null
 }
 
-/* One address per contract: /dashboard/kontrak/<server number>, the number people see (SPK-1-0005), which stays the same
+/* One address per contract: /dashboard/kontrak/<server number>, the number people see (PRK-1-0005), which stays the same
    through revisions; the local code until the server has numbered it. Always encoded.
    A tab or section name becomes ?tab=<tab> (left out for Ringkasan) plus #<section>, so callers can pass nextStep().tab as is. */
 
@@ -39,6 +39,14 @@ export const contractHref = (c: { number?: string; code: string }, section?: str
 
 /* For sources that only know the server id (audit trail, termin, activity): the contract page then moves to the canonical address */
 export const contractHrefById = (id: number | string, section?: string) => href(String(id), section)
+
+/* The server id inside a server number, for links made before the numbers changed prefix (SPK-1-0005 is now PRK-1-0005).
+   Only <PREFIX>-<village id>-<zero-padded id>: a local code like PRK-2026-053 (a year, then 3 digits) is not one. */
+// shortcut: reads the id from the number's shape; ask the server for a number→id lookup if the format changes again
+export function idFromNumber(s: string): string | null {
+  const m = /^[A-Z]{2,4}-(\d{1,3})-(\d{4,})$/.exec(s)
+  return m ? String(Number(m[2])) : null
+}
 
 /* The route segment as written, decoded; a malformed escape is taken as it is */
 export function decodeSegment(s: string) {
