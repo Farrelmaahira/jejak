@@ -100,10 +100,20 @@ def chain() -> list[tuple[str, str]]:
     return out
 
 
-async def complete(system: str, user: str, parse: Callable[[str], T], deadline: float | None = None) -> tuple[T, str]:
-    """Jalankan rantai sampai ada jawaban yang lolos parse(). deadline = waktu time.monotonic() saat pemanggil
-    berhenti menunggu (None = tanpa batas). Mengembalikan (hasil parse, "provider:model" yang menjawab)."""
+def ordered(prefer: str = "") -> list[tuple[str, str]]:
+    """Rantai dengan model pilihan pengguna ("provider:model") di depan; sisanya tetap jadi cadangan.
+    Pilihan yang tidak ada di rantai diabaikan, jadi pengguna tidak bisa memanggil model di luar AI_PROVIDERS."""
     models = chain()
+    picked = [m for m in models if f"{m[0]}:{m[1]}" == prefer]
+    return picked + [m for m in models if m not in picked]
+
+
+async def complete(system: str, user: str, parse: Callable[[str], T], deadline: float | None = None,
+                   prefer: str = "") -> tuple[T, str]:
+    """Jalankan rantai sampai ada jawaban yang lolos parse(). deadline = waktu time.monotonic() saat pemanggil
+    berhenti menunggu (None = tanpa batas). prefer = model pilihan pengguna, dicoba lebih dulu.
+    Mengembalikan (hasil parse, "provider:model" yang menjawab)."""
+    models = ordered(prefer)
     for i, (name, model) in enumerate(models):
         timeout = TIMEOUT
         if deadline is not None:

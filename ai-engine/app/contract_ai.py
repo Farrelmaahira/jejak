@@ -88,7 +88,7 @@ async def audit_contract(req: ai_pb2.AuditContractRequest, deadline: float | Non
 
     wajib = ", ".join(k for k in req.mandatory_kode_pasal if k in kodes) or "(tidak ditentukan)"
     user = f"Jenis kontrak: {jenis}\nPasal wajib: {wajib}\n\n{llm.fence(_render(req.clauses), 'kontrak')}"
-    suggestions, model = await llm.complete(AUDIT_SYSTEM, user, parse, deadline)
+    suggestions, model = await llm.complete(AUDIT_SYSTEM, user, parse, deadline, prefer=req.model)
 
     kritis = {f.kode_pasal for f in findings if f.tingkat == ai_pb2.KRITIS}
     # Saran LLM untuk pasal yang sudah KRITIS dibuang: temuan pasti lebih spesifik dan menghindari dobel.
@@ -169,7 +169,7 @@ async def draft_contract(req: ai_pb2.DraftContractRequest, deadline: float | Non
         llm.fence(json.dumps(dict(req.jawaban), ensure_ascii=False, indent=1), "jawaban"),
         llm.fence(rujukan, "rujukan"),
     ])
-    drafted, model = await llm.complete(DRAFT_SYSTEM, user, parse, deadline)
+    drafted, model = await llm.complete(DRAFT_SYSTEM, user, parse, deadline, prefer=req.model)
 
     clauses = [
         ai_pb2.Clause(
@@ -223,3 +223,16 @@ async def redact_text(req: ai_pb2.RedactTextRequest, deadline: float | None = No
             if item.jenis not in kinds:
                 kinds.append(item.jenis)
     return ai_pb2.RedactTextResponse(text=text, redacted_kinds=kinds)
+
+
+async def summarize_contract(req: ai_pb2.SummarizeContractRequest, deadline: float | None = None) -> ai_pb2.SummarizeContractResponse:
+    # Validasi pydantic (ValidationError adalah ValueError) -> INVALID_ARGUMENT.
+    from app.rest_summarize import SummarizeRequest, llm_summary
+
+    res = await llm_summary(SummarizeRequest(
+        judul=req.judul, jenis=req.jenis, nilai=req.nilai, tenggat=req.tenggat,
+        pihak_pertama=req.pihak_pertama or "Pemerintah Desa", pihak_kedua=req.pihak_kedua or "Penyedia", isi_teks=req.isi_teks,
+    ), deadline)
+    return ai_pb2.SummarizeContractResponse(
+        lead=res.lead, items=[ai_pb2.SummaryPoint(title=i.title, desc=i.desc) for i in res.items], model=res.model,
+    )

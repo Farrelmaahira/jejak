@@ -191,3 +191,56 @@ def test_redact_returns_regex_result_when_llm_down(monkeypatch):
 def test_regex_keeps_money_and_masks_bank_account():
     text, kinds = pii.redact_regex("Nilai Rp 1500000000. Transfer ke No. Rek: BRI 0123-4567-8901 a.n. desa.")
     assert "1500000000" in text and "0123-4567-8901" not in text and kinds == ["rekening"]
+
+
+# ---------- SummarizeContract ----------
+
+SUMMARY = ai_pb2.SummarizeContractRequest(judul="Pengadaan pipa PVC", jenis="pengadaan", nilai=4_500_000, isi_teks="Pasal 1 Lingkup\nPipa PVC 3 inci.")
+
+
+def test_summarize_uses_llm(monkeypatch):
+    answer = json.dumps({"lead": "Desa membeli pipa.", "items": [{"title": "Ruang Lingkup", "desc": "20 batang pipa."}]})
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": answer}))
+    res = rpc("SummarizeContract", SUMMARY)
+    assert res.lead == "Desa membeli pipa." and [(i.title, i.desc) for i in res.items] == [("Ruang Lingkup", "20 batang pipa.")]
+    assert res.model == "groq:test"
+
+
+def test_summarize_fails_closed_when_llm_down(monkeypatch):
+    # Tidak boleh OK dengan ringkasan aturan/karangan: warga harus tahu ini bukan hasil AI.
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": DOWN, "gemini": DOWN}))
+    assert code_of("SummarizeContract", SUMMARY) == grpc.StatusCode.UNAVAILABLE
+
+
+def test_summarize_requires_title():
+    assert code_of("SummarizeContract", ai_pb2.SummarizeContractRequest()) == grpc.StatusCode.INVALID_ARGUMENT
+
+
+# ---------- Pilihan model & Status ----------
+
+
+def test_preferred_model_is_tried_first(monkeypatch):
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": NO_FINDINGS, "gemini": NO_FINDINGS}))
+    gemini = next(f"{n}:{m}" for n, m in llm.chain() if n == "gemini")
+    req = ai_pb2.AuditContractRequest()
+    req.CopyFrom(AUDIT)
+    req.model = gemini
+    assert rpc("AuditContract", req).model == "gemini:test"
+
+
+def test_preferred_model_falls_back_when_it_fails(monkeypatch):
+    monkeypatch.setattr(llm, "call_provider", fake({"groq": NO_FINDINGS, "gemini": DOWN}))
+    gemini = next(f"{n}:{m}" for n, m in llm.chain() if n == "gemini")
+    req = ai_pb2.AuditContractRequest()
+    req.CopyFrom(AUDIT)
+    req.model = gemini
+    assert rpc("AuditContract", req).model == "groq:test"
+
+
+def test_unknown_preferred_model_is_ignored():
+    assert llm.ordered("openai:gpt-x") == llm.chain()
+
+
+def test_status_lists_chain():
+    res = rpc("Status", ai_pb2.StatusRequest())
+    assert list(res.models) == [f"{n}:{m}" for n, m in llm.chain()] and res.models

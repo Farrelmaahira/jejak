@@ -5,7 +5,7 @@ import warnings
 
 from . import ai_pb2 as ai__pb2
 
-GRPC_GENERATED_VERSION = '1.85.1'
+GRPC_GENERATED_VERSION = '1.86.1'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
@@ -50,6 +50,16 @@ class AiEngineStub:
                 request_serializer=ai__pb2.RedactTextRequest.SerializeToString,
                 response_deserializer=ai__pb2.RedactTextResponse.FromString,
                 _registered_method=True)
+        self.SummarizeContract = channel.unary_unary(
+                '/jejak.ai.v1.AiEngine/SummarizeContract',
+                request_serializer=ai__pb2.SummarizeContractRequest.SerializeToString,
+                response_deserializer=ai__pb2.SummarizeContractResponse.FromString,
+                _registered_method=True)
+        self.Status = channel.unary_unary(
+                '/jejak.ai.v1.AiEngine/Status',
+                request_serializer=ai__pb2.StatusRequest.SerializeToString,
+                response_deserializer=ai__pb2.StatusResponse.FromString,
+                _registered_method=True)
 
 
 class AiEngineServicer:
@@ -77,6 +87,20 @@ class AiEngineServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def SummarizeContract(self, request, context):
+        """Merangkum kontrak publik untuk warga dalam bahasa awam. Gagal tertutup: tanpa LLM -> UNAVAILABLE, bukan ringkasan karangan.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Status(self, request, context):
+        """Model aktif di rantai (urutan coba). Murah, tanpa LLM: dipakai backend untuk status "AI siap" dan membangunkan container.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_AiEngineServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -94,6 +118,16 @@ def add_AiEngineServicer_to_server(servicer, server):
                     servicer.RedactText,
                     request_deserializer=ai__pb2.RedactTextRequest.FromString,
                     response_serializer=ai__pb2.RedactTextResponse.SerializeToString,
+            ),
+            'SummarizeContract': grpc.unary_unary_rpc_method_handler(
+                    servicer.SummarizeContract,
+                    request_deserializer=ai__pb2.SummarizeContractRequest.FromString,
+                    response_serializer=ai__pb2.SummarizeContractResponse.SerializeToString,
+            ),
+            'Status': grpc.unary_unary_rpc_method_handler(
+                    servicer.Status,
+                    request_deserializer=ai__pb2.StatusRequest.FromString,
+                    response_serializer=ai__pb2.StatusResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -178,6 +212,60 @@ class AiEngine:
             '/jejak.ai.v1.AiEngine/RedactText',
             ai__pb2.RedactTextRequest.SerializeToString,
             ai__pb2.RedactTextResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def SummarizeContract(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/jejak.ai.v1.AiEngine/SummarizeContract',
+            ai__pb2.SummarizeContractRequest.SerializeToString,
+            ai__pb2.SummarizeContractResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Status(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/jejak.ai.v1.AiEngine/Status',
+            ai__pb2.StatusRequest.SerializeToString,
+            ai__pb2.StatusResponse.FromString,
             options,
             channel_credentials,
             insecure,

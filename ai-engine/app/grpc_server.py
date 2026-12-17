@@ -7,7 +7,7 @@ import grpc
 from grpc_health.v1 import health, health_pb2, health_pb2_grpc
 
 from app import contract_ai, llm
-from app.gen import ai_pb2_grpc
+from app.gen import ai_pb2, ai_pb2_grpc
 
 SERVICE = "jejak.ai.v1.AiEngine"
 
@@ -54,6 +54,12 @@ class AiEngine(ai_pb2_grpc.AiEngineServicer):
 
     async def RedactText(self, request, context):
         return await _run(contract_ai.redact_text, request, context)
+
+    async def SummarizeContract(self, request, context):
+        return await _run(contract_ai.summarize_contract, request, context)
+
+    async def Status(self, request, context):
+        return ai_pb2.StatusResponse(models=[f"{name}:{model}" for name, model in llm.chain()])
 
 
 async def start(port: int, api_key: str, host: str = "[::]") -> tuple[grpc.aio.Server, int]:
