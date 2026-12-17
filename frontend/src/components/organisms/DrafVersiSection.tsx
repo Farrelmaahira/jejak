@@ -16,6 +16,7 @@ import { isEditable } from "@/lib/db/is-editable";
 import { openCritical } from "@/lib/db/open-critical";
 import type { DContract } from "@/interfaces/db";
 import type { Session } from "@/interfaces/auth";
+import { stripClauseHead } from "@/lib/letter/clause-parts";
 
 interface DrafVersiSectionProps {
   c: DContract;
@@ -36,7 +37,7 @@ export default function DrafVersiSection({ c, session }: DrafVersiSectionProps) 
   const audit = server.audit?.ok ? server.audit.data : null;
   // the one count behind "Kirim tanpa mengikuti N saran?": the server's latest check, else the local one
   const suggestions = audit ? audit.findings.filter((f) => f.tingkat === "kritis").length : openCritical(c);
-  const applyTip = (f: ApiFinding) => editor.start(editor.latest.clauses.map((cl) => (cl.key === f.kodePasal ? { ...cl, text: f.usulan! } : cl)));
+  const applyTip = (f: ApiFinding) => editor.start(editor.latest.clauses.map((cl) => (cl.key === f.kodePasal ? { ...cl, text: stripClauseHead(f.usulan!, cl.title) } : cl)));
 
   return (
     <div className="grid gap-20 [&>*]:min-w-0">

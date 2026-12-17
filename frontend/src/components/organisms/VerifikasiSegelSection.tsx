@@ -14,6 +14,7 @@ import FormAlert from '@/components/atoms/FormAlert'
 import { fmtDate } from '@/lib/dates/fmt-date'
 import Empty from '@/components/molecules/Empty'
 import SkeletonList from '@/components/molecules/SkeletonList'
+import { contractHrefById } from '@/lib/dash/contract-href'
 
 /* Checks an uploaded copy against the seals of the area, and lists those seals. Access is checked by AuditSegelTemplate. */
 export default function VerifikasiSegelSection() {
@@ -38,7 +39,7 @@ export default function VerifikasiSegelSection() {
     <>
       <p className="text-[1.6rem] leading-[1.5] max-w-700 text-dim">Unggah salinan kontrak yang Anda terima. JEJAK menghitung SHA-256 di peramban dan mencocokkannya dengan segel kontrak di wilayah Anda.</p>
       <section className="[align-content:start] rounded-[2rem] grid gap-16 bg-ink text-white py-30 px-24 md:p-40 d-panel-ink">
-        <VerifyDoc onOpen={(_, id) => router.push(`/dashboard/kontrak/${id}?tab=segel`)} onResult={onResult} />
+        <VerifyDoc onOpen={(_, id) => router.push(contractHrefById(id, 'segel'))} onResult={onResult} />
       </section>
       <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
         <Panel title="Pemeriksaan sesi ini" desc="Pemeriksaan yang cocok tercatat di server.">

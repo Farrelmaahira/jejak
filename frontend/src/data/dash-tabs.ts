@@ -4,15 +4,13 @@ import RingkasanTab from '@/components/organisms/RingkasanTab'
 import DokumenTab from '@/components/organisms/DokumenTab'
 import ProgresTerminTab from '@/components/organisms/ProgresTerminTab'
 import LaporanTab from '@/components/organisms/LaporanTab'
+import { tabSections } from '@/lib/dash/contract-href'
 
-/* The four tabs of a contract and the sections (old tab keys) each one holds */
+/* The four tabs of a contract (keys as in ?tab=) and the sections (#hash) each one holds, from lib/dash/contract-href */
 export const allTabs: { key: string; label: string; sections: string[]; C: (p: TabProps) => ReactNode }[] = [
-  { key: 'ringkasan', label: 'Ringkasan', sections: ['ringkasan', 'publikasi', 'segel', 'riwayat'], C: RingkasanTab },
-  { key: 'dokumen', label: 'Isi & tanda tangan', sections: ['draf', 'audit', 'peninjauan', 'tanda-tangan', 'spk'], C: DokumenTab },
-  { key: 'progres', label: 'Pekerjaan & pembayaran', sections: ['progres', 'termin'], C: ProgresTerminTab },
-  { key: 'laporan', label: 'Laporan warga', sections: ['laporan'], C: LaporanTab },
+  { key: 'ringkasan', label: 'Ringkasan', sections: tabSections.ringkasan, C: RingkasanTab },
+  { key: 'isi', label: 'Isi & tanda tangan', sections: tabSections.isi, C: DokumenTab },
+  { key: 'pekerjaan', label: 'Pekerjaan & pembayaran', sections: tabSections.pekerjaan, C: ProgresTerminTab },
+  { key: 'laporan', label: 'Laporan warga', sections: tabSections.laporan, C: LaporanTab },
 ]
-
-/* old key -> tab, so links like ?tab=segel or nextStep().tab still land in the right place */
-export const tabAliases: Record<string, string> = Object.fromEntries(allTabs.flatMap((t) => t.sections.map((s) => [s, t.key])))
 

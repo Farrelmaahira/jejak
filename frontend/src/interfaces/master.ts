@@ -9,6 +9,9 @@ export interface Village {
   code: string;
   district: string;
   regionId: string;
+  /* Contoh alamat dan telepon kantor desa untuk kop surat (data demo) */
+  alamat?: string;
+  telepon?: string;
 }
 
 export type CounterpartyType =

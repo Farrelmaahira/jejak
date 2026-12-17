@@ -15,6 +15,7 @@ import { reaudit } from '@/lib/drafting/reaudit'
 import { PARTY_NOT_ON_SERVER, partyApiId } from '@/lib/drafting/party-api-id'
 import { wizardPayload } from '@/lib/drafting/wizard-payload'
 import { toApiClauses } from '@/lib/api/to-api-clauses'
+import { stripClauseHead } from '@/lib/letter/clause-parts'
 
 interface Options {
   template: TemplateKey | null
@@ -134,7 +135,7 @@ export function useContractDraft({ template, answers, partyId, regionId, village
   // AI suggestion with a proposed text: "Terapkan" puts it in its clause; it then counts as fixed (the text differs from what the AI checked)
   const applyUsulan = (id: string) => {
     const f = audit?.findings.find((x) => x.id === id)
-    if (f?.usulan && f.clauseKey) edit(clauses.map((c) => (c.key === f.clauseKey ? { ...c, text: f.usulan! } : c)))
+    if (f?.usulan && f.clauseKey) edit(clauses.map((c) => (c.key === f.clauseKey ? { ...c, text: stripClauseHead(f.usulan!, c.title) } : c)))
   }
 
   const full = ai ? fromServerAudit(ai.audit, clauses, ai.original, ai.at) : localAudit

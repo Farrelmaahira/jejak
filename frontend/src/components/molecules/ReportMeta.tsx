@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Icon from '@/components/atoms/Icon'
 import type { DContract, DReport } from '@/interfaces/db'
+import { contractHref } from '@/lib/dash/contract-href'
 
 interface ReportMetaProps {
   r: DReport
@@ -15,7 +16,7 @@ export default function ReportMeta({ r, contract, hideReporter }: ReportMetaProp
     <ul className="grid text-[1.3rem] gap-8 list-none list-outside text-dim [&_li]:items-start [&_li]:flex [&_li]:gap-8 [&_li]:leading-[1.5] [&_a]:text-blue [&_a]:font-code [&_a]:whitespace-nowrap d-report-meta">
       <li>
         <Icon name="file" />
-        <Link href={`/dashboard/kontrak/${r.contractCode}?tab=laporan`}>{r.contractCode}</Link>
+        <Link href={contractHref({ code: r.contractCode }, 'laporan')}>{r.contractCode}</Link>
         {contract && <span>{contract.title}</span>}
       </li>
       <li>

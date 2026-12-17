@@ -2,6 +2,7 @@ import Btn from '@/components/atoms/Btn'
 import FormField from '@/components/molecules/FormField'
 import Panel from '@/components/molecules/Panel'
 import type { useReviewForm } from '@/hooks/use-review-form'
+import { plainText } from '@/lib/letter/clause-parts'
 
 interface ReviewCommentPanelProps {
   form: ReturnType<typeof useReviewForm>
@@ -20,7 +21,7 @@ export default function ReviewCommentPanel({ form }: ReviewCommentPanelProps) {
           ))}
         </select>
       </FormField>
-      <p className="bg-soft border-l-[0.3rem] border-l-blue [border-left-style:solid] rounded-[0_1rem_1rem_0] text-[1.4rem] leading-[1.5] py-10 px-14">{form.ver.clauses.find((x) => x.key === form.clauseKey)?.text}</p>
+      <p className="bg-soft border-l-[0.3rem] border-l-blue [border-left-style:solid] rounded-[0_1rem_1rem_0] text-[1.4rem] leading-[1.5] py-10 px-14">{plainText(form.ver.clauses.find((x) => x.key === form.clauseKey)?.text ?? '')}</p>
       <FormField label="Komentar">
         <textarea rows={3} value={form.text} onChange={(e) => form.setText(e.target.value)} placeholder="Contoh: Mohon tenggat diperpanjang 7 hari karena musim hujan." />
       </FormField>

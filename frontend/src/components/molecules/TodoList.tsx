@@ -3,6 +3,7 @@ import Empty from '@/components/molecules/Empty'
 import Link from 'next/link'
 import Icon from '@/components/atoms/Icon'
 import { shownCode } from '@/lib/db/shown-code'
+import { contractHref } from '@/lib/dash/contract-href'
 
 interface TodoListProps { items: Todo[]; empty: string }
 
@@ -12,7 +13,7 @@ export default function TodoList({ items, empty }: TodoListProps) {
     <ul className="grid gap-6 list-none list-outside [&_a]:items-center [&_a]:border-[0.15rem] [&_a]:border-[#ececea] [&_a]:border-solid [&_a]:rounded-[1.4rem] [&_a]:grid [&_a]:gap-12 [&_a]:grid-cols-[auto_minmax(0,1fr)_auto] [&_a]:py-11 [&_a]:px-14 [&_a]:[transition:border-color_0.2s,_box-shadow_0.2s] [&_a:hover]:border-ink [&_a:hover]:[box-shadow:0.3rem_0.3rem_0_var(--color-ink)] max-md:[&_a]:grid-cols-[auto_minmax(0,1fr)] d-todo">
       {items.map((t) => (
         <li key={t.key}>
-          <Link href={`/dashboard/kontrak/${t.c.code}?tab=${t.tab}`} className={`tone-${t.tone}`}>
+          <Link href={contractHref(t.c, t.tab)} className={`tone-${t.tone}`}>
             <span className="items-center bg-blue rounded-[50%] text-white flex h-34 justify-center w-34 [.tone-red_&]:bg-red [.tone-red_&]:text-white [.tone-ink_&]:bg-ink! [.tone-ink_&]:text-white!" aria-hidden="true">
               <Icon name={t.tone === 'red' ? 'alert' : 'arrow'} />
             </span>

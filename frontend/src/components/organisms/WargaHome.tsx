@@ -11,11 +11,14 @@ import Panel from '@/components/molecules/Panel'
 import NotifList from '@/components/molecules/NotifList'
 import ReportMini from '@/components/molecules/ReportMini'
 import Badge from '@/components/atoms/Badge'
+import StatusBadge from '@/components/atoms/StatusBadge'
+import { toContractStatus } from '@/lib/contracts/to-contract-status'
 import Btn from '@/components/atoms/Btn'
 import TextLink from '@/components/atoms/TextLink'
 import ContractLink from '@/components/molecules/ContractLink'
 import DataTable from '@/components/molecules/DataTable'
 import { formatRp } from '@/lib/contracts/format-rp'
+import { contractHref } from '@/lib/dash/contract-href'
 
 export default function WargaHome() {
   const { session, server, notifs, read, reports, contracts, answered, inProgress, closed } = useWargaHome()
@@ -59,11 +62,11 @@ export default function WargaHome() {
           <DataTable columns={['Nomor / Judul', 'Jenis', 'Rekanan', 'Nilai', 'Status']}>
             {contracts.slice(0, 5).map((c) => (
               <tr key={c.id}>
-                <td><ContractLink href={`/dashboard/kontrak/${c.id}`} code={c.nomor} title={c.judul} /></td>
+                <td><ContractLink href={contractHref({ number: c.nomor, code: String(c.id) })} code={c.nomor} title={c.judul} /></td>
                 <td data-label="Jenis"><Badge tone="tint">{c.jenis}</Badge></td>
                 <td data-label="Rekanan">{c.counterpartyNama || '-'}</td>
                 <td data-label="Nilai">{formatRp(c.nilai)}</td>
-                <td data-label="Status"><Badge tone="blue">{c.status}</Badge></td>
+                <td data-label="Status"><StatusBadge status={toContractStatus(c.status)} /></td>
               </tr>
             ))}
           </DataTable>

@@ -8,6 +8,7 @@ import DraftError from "@/components/organisms/DraftError";
 import DraftLoading from "@/components/organisms/DraftLoading";
 import ClauseEditor from "@/components/organisms/ClauseEditorLazy";
 import ClauseList from "@/components/organisms/ClauseList";
+import type { ReactNode } from "react";
 import type { TemplateInfo, TemplateKey } from "@/interfaces/drafting";
 import type { useContractDraft } from "@/hooks/use-contract-draft";
 import { backendJenis } from "@/data/drafting";
@@ -18,6 +19,8 @@ interface BuatKontrakDrafProps {
   draft: ReturnType<typeof useContractDraft>;
   onRetry: () => void;
   onManual: () => void;
+  /* the live document preview under the score */
+  preview?: ReactNode;
 }
 
 export default function BuatKontrakDraf({
@@ -26,6 +29,7 @@ export default function BuatKontrakDraf({
   draft,
   onRetry,
   onManual,
+  preview,
 }: BuatKontrakDrafProps) {
   const {
     clauses,
@@ -102,6 +106,7 @@ export default function BuatKontrakDraf({
           onRecheck={mode === "ai" ? draft.recheck : undefined}
           checking={draft.checking}
         />
+        {preview}
       </div>
     </div>
   );

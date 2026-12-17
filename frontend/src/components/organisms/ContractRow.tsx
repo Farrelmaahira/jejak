@@ -23,6 +23,7 @@ import { counterpartyById } from '@/lib/master/counterparty-by-id'
 import { villageById } from '@/lib/master/village-by-id'
 import { cn } from '@/lib/utils'
 import { shownCode } from '@/lib/db/shown-code'
+import { contractHref } from '@/lib/dash/contract-href'
 
 interface ContractRowProps {
   c: DContract
@@ -40,7 +41,7 @@ export default function ContractRow({ c, role, mine }: ContractRowProps) {
   return (
     <tr>
       <td>
-        <ContractLink href={`/dashboard/kontrak/${c.code}`} code={shownCode(c)} title={c.title} sub={`${templates[c.template].label}, tenggat ${fmtDate(deadlineOf(c))}`} />
+        <ContractLink href={contractHref(c)} code={shownCode(c)} title={c.title} sub={`${templates[c.template].label}, tenggat ${fmtDate(deadlineOf(c))}`} />
         {!c.apiId && <Badge tone="muted">Contoh lokal</Badge>}
       </td>
       {role === 'inspektorat' && <td data-label="Desa">{villageById(c.villageId)?.name}</td>}
@@ -62,7 +63,7 @@ export default function ContractRow({ c, role, mine }: ContractRowProps) {
       </td>
       <td data-label="Berikutnya">
         {step ? (
-          <Link className={cn('items-start inline-flex text-[1.35rem] gap-6 leading-[1.35] max-w-260 [&:hover]:[text-decoration:underline] d-step', mine ? 'text-blue font-[450]' : 'text-dim')} href={`/dashboard/kontrak/${c.code}?tab=${step.tab}`}>
+          <Link className={cn('items-start inline-flex text-[1.35rem] gap-6 leading-[1.35] max-w-260 [&:hover]:[text-decoration:underline] d-step', mine ? 'text-blue font-[450]' : 'text-dim')} href={contractHref(c, step.tab)}>
             {mine && <Icon name="arrow" />}
             {mine ? step.text : step.wait}
           </Link>

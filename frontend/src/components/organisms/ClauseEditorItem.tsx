@@ -1,6 +1,7 @@
 import Btn from '@/components/atoms/Btn'
 import type { useClauseEditor } from '@/hooks/use-clause-editor'
 import type { Clause } from '@/interfaces/drafting'
+import { useTextTools } from '@/hooks/use-text-tools'
 
 interface ClauseEditorItemProps {
   c: Clause
@@ -19,15 +20,23 @@ const LABEL = 'text-[1.25rem] tracking-[0.04em] text-dim uppercase'
 /* One clause: title, text, legal basis, and the buttons to move or delete it */
 export default function ClauseEditorItem({ c, i, count, editor }: ClauseEditorItemProps) {
   const known = editor.refs?.ok && editor.refs.data.some((r) => r.id === c.legalReferenceId)
+  const { ref: textRef, bold, item } = useTextTools(c.text, (text) => editor.set(c.key, { text }))
   return (
     <li>
           <label>
             <span className={LABEL}>Judul pasal {i + 1}</span>
             <input id={`judul-${c.key}`} className={FIELD} value={c.title} onChange={(e) => editor.set(c.key, { title: e.target.value })} placeholder="Contoh: Sanksi Keterlambatan" />
           </label>
+          {/* the visible title of the text field; the field itself is labelled below, after the writing tools */}
+          <span className={LABEL} aria-hidden="true">Isi pasal {i + 1}</span>
+          <div className="flex flex-wrap gap-6 items-center" role="toolbar" aria-label={`Alat tulis pasal ${i + 1}`}>
+            <Btn small variant="ghost" label="Tebalkan teks yang dipilih" onClick={bold}>Tebal</Btn>
+            <Btn small variant="ghost" label="Tambah butir bernomor" onClick={item}>Daftar bernomor</Btn>
+          </div>
           <label>
-            <span className={LABEL}>Isi pasal {i + 1}</span>
+            <span className="sr-only">Isi pasal {i + 1}</span>
             <textarea
+              ref={textRef}
               rows={3}
               className={`${FIELD} leading-[1.5] resize-y`}
               value={c.text}

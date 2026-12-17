@@ -17,6 +17,8 @@ export const villages: Village[] = [
     code: "3203152005",
     district: "Kec. Cibeber",
     regionId: "kab-cianjur",
+    alamat: "Jl. Raya Sukamaju No. 1, Kec. Cibeber, Kab. Cianjur 43262",
+    telepon: "(0263) 512345",
   },
   {
     id: "cibodas",
@@ -24,6 +26,8 @@ export const villages: Village[] = [
     code: "3203152011",
     district: "Kec. Cibeber",
     regionId: "kab-cianjur",
+    alamat: "Jl. Raya Cibodas No. 7, Kec. Cibeber, Kab. Cianjur 43262",
+    telepon: "(0263) 512346",
   },
   {
     id: "mekarsari",
@@ -31,6 +35,8 @@ export const villages: Village[] = [
     code: "3213082004",
     district: "Kec. Pagaden",
     regionId: "kab-subang",
+    alamat: "Jl. Mekarsari No. 3, Kec. Pagaden, Kab. Subang 41252",
+    telepon: "(0260) 452117",
   },
 ];
 

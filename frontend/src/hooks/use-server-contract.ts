@@ -3,12 +3,16 @@ import type { UserRole } from '@/interfaces/auth'
 import { fetchContractsAPI } from '@/lib/api/contracts'
 import { loadContract } from '@/lib/api/load-contract'
 import { upsertContract } from '@/lib/db/upsert-contract'
+import { idFromNumber } from '@/lib/dash/contract-href'
 
 /* The id behind a route code: the server id itself (links from notifications), or the number of a listed contract. */
 async function serverId(code: string): Promise<number | null> {
   if (/^\d+$/.test(code)) return Number(code)
   const hit = (await fetchContractsAPI()).find((c) => c.contractNumber === code)
-  return hit ? Number(hit.id) : null
+  if (hit) return Number(hit.id)
+  // a number from before the prefix change still carries the id
+  const id = idFromNumber(code)
+  return id ? Number(id) : null
 }
 
 /* Loads a contract from the server into the local store, once per route code. True while that is still going on.

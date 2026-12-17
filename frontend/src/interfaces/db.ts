@@ -1,6 +1,7 @@
 ﻿import type { Answers, Audit, Clause, ClauseSource, TemplateKey } from '@/interfaces/drafting'
 import type { RoleKey } from '@/interfaces/auth'
 import { pubFields } from '@/data/db'
+import type { ProgressEvidence } from '@/interfaces/api'
 
 export type ContractStatus = 'draf' | 'diaudit' | 'ditinjau' | 'ditandatangani' | 'dipublikasikan' | 'berjalan' | 'selesai' | 'dibatalkan'
 
@@ -25,7 +26,8 @@ export interface Seal { hash: string; at: string; prev: string | null; versionNo
 /* apiId: payment_terms.id when the term comes from the server (needed to pay it) */
 export interface Term { no: number; label: string; percent: number; amount: number; planDate: string; paidDate?: string; apiId?: number; submitted?: boolean }
 
-export interface ProgressEntry { id: string; percent: number; note: string; at: string; by: string; role: RoleKey; photos: number }
+/* bukti: the server's evidence of a report (files and pasted links), see hooks/use-evidence */
+export interface ProgressEntry { id: string; percent: number; note: string; at: string; by: string; role: RoleKey; photos: number; bukti?: ProgressEvidence[] }
 
 export type PubField = (typeof pubFields)[number]
 

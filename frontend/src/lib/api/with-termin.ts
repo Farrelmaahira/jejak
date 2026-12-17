@@ -29,6 +29,7 @@ export function withTermin(c: DContract, t: ContractTermin): DContract {
       by: p.pelaporNama || 'Pelapor',
       role: 'pihak_kedua',
       photos: p.bukti?.length ?? 0,
+      bukti: p.bukti ?? undefined,
     })),
   }
 }

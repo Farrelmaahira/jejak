@@ -1,6 +1,9 @@
 import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 import FormField from '@/components/molecules/FormField'
+import Segmented from '@/components/molecules/Segmented'
+import Icon from '@/components/atoms/Icon'
+import { perataanIcons, perataanLabels, perataanOptions } from '@/data/letter-format'
 import ClauseEditor from '@/components/organisms/ClauseEditorLazy'
 import { backendJenis } from '@/data/drafting'
 import type { useDraftEditor } from '@/hooks/use-draft-editor'
@@ -17,6 +20,9 @@ interface DraftEditBodyProps {
 export default function DraftEditBody({ c, editor: e, revising }: DraftEditBodyProps) {
   return (
     <>
+      <FormField label="Perataan teks surat" group>
+        <div className="flex"><Segmented options={perataanOptions} value={e.perataan} onChange={e.setPerataan} render={(p) => <Icon name={perataanIcons[p]} />} nameOf={(p) => perataanLabels[p]} /></div>
+      </FormField>
       <ClauseEditor clauses={e.draft} onChange={e.change} jenis={backendJenis[c.template]} />
       {revising && (
         <FormField label="Catatan perubahan untuk pihak kedua">

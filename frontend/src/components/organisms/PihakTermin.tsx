@@ -9,6 +9,7 @@ import { fmtDate } from '@/lib/dates/fmt-date'
 import Badge from '@/components/atoms/Badge'
 import Empty from '@/components/molecules/Empty'
 import type { TerminListItem } from '@/interfaces/api'
+import { contractHrefById } from '@/lib/dash/contract-href'
 
 interface PihakTerminProps {
   rows: TerminListItem[]
@@ -46,7 +47,7 @@ export default function PihakTermin({ rows: list }: PihakTerminProps) {
                   return (
                     <tr key={t.id}>
                       <td>
-                        <Link className="grid gap-2 min-w-220 [&_code]:text-[1.2rem] [&_code]:text-dim [&_strong]:font-[420] [&_strong]:[transition:color_0.2s] [&:hover_strong]:text-blue [&_small]:text-[1.25rem]! [&_small]:text-dim! max-md:min-w-0 d-row-link" href={`/dashboard/kontrak/${c.contractId}?tab=termin`}>
+                        <Link className="grid gap-2 min-w-220 [&_code]:text-[1.2rem] [&_code]:text-dim [&_strong]:font-[420] [&_strong]:[transition:color_0.2s] [&:hover_strong]:text-blue [&_small]:text-[1.25rem]! [&_small]:text-dim! max-md:min-w-0 d-row-link" href={contractHrefById(c.contractId, 'termin')}>
                           <code>{c.nomor}</code>
                           <strong>{c.judul}</strong>
                         </Link>

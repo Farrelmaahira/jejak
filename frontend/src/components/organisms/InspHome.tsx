@@ -15,6 +15,7 @@ import { rpShort } from '@/lib/dash/rp-short'
 import { valueOf } from '@/lib/db/value-of'
 import { isLate } from '@/lib/db/is-late'
 import { shownCode } from '@/lib/db/shown-code'
+import { contractHref } from '@/lib/dash/contract-href'
 
 export default function InspHome() {
   const { session, role: r, contracts, villageRows, openEsc, risky } = useInspHome()
@@ -34,7 +35,7 @@ export default function InspHome() {
             <ul className="grid gap-6 list-none list-outside [&_a]:items-start [&_a]:border-[0.15rem] [&_a]:border-[#ececea] [&_a]:border-solid [&_a]:rounded-[1.4rem] [&_a]:grid [&_a]:gap-14 [&_a]:grid-cols-[auto_minmax(0,1fr)] [&_a]:py-12 [&_a]:px-14 [&_a]:[transition:border-color_0.2s,_box-shadow_0.2s] [&_a:hover]:border-ink [&_a:hover]:[box-shadow:0.3rem_0.3rem_0_var(--color-ink)]">
               {risky.slice(0, 5).map(({ c, score, reasons }) => (
                 <li key={c.code}>
-                  <Link href={`/dashboard/kontrak/${c.code}`}>
+                  <Link href={contractHref(c)}>
                     <span className={`items-center bg-gray rounded-[1rem] text-white flex text-[2rem] font-[400] h-44 justify-center w-44 [&.is-mid]:bg-ink [&.is-high]:bg-red! ${score >= 5 ? 'is-high' : score >= 3 ? 'is-mid' : ''}`}>{score}</span>
                     <span className="grid gap-3 [&_strong]:font-[420] [&_small]:text-[1.25rem] [&_small]:text-dim">
                       <strong>{c.title}</strong>

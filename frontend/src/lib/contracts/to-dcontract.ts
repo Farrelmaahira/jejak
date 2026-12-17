@@ -26,6 +26,8 @@ const asAnswers = (l: ContractLifecycleResponse, v: ContractVersionItem): Answer
     scheme: f.scheme ?? (k.skemaPembayaran === 'termin' ? 'Termin' : 'Sekaligus'),
     terms: f.terms ?? 2,
     method: f.method ?? 'Pengadaan langsung',
+    ...(f.kop && { kop: f.kop }),
+    ...(f.format && { format: f.format }),
   }
 }
 

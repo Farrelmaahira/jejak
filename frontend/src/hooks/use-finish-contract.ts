@@ -5,6 +5,7 @@ import type { Answers, Audit, Clause, ClauseSource, TemplateKey } from '@/interf
 import { PARTY_NOT_ON_SERVER, partyApiId } from '@/lib/drafting/party-api-id'
 import { saveWizardContract } from '@/lib/drafting/save-wizard-contract'
 import { sendForReview } from '@/lib/db/send-for-review'
+import { contractHref } from '@/lib/dash/contract-href'
 
 interface Input {
   template: TemplateKey | null
@@ -33,7 +34,7 @@ export function useFinishContract(i: Input) {
     const error = !send ? '' : saved.apiId ? await sendForReview(saved, i.session, confirm) : 'Draf tersimpan di perangkat ini tetapi belum sampai ke server, jadi belum bisa dikirim.'
     setBusy(false)
     if (error) return setFailed({ code: saved.code, message: `Draf ${saved.code} tersimpan, tetapi belum terkirim. ${error}` })
-    router.push(`/dashboard/kontrak/${saved.code}`)
+    router.push(contractHref(saved))
   }
 
   return { busy, failed, finish }

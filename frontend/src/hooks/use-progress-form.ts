@@ -6,6 +6,7 @@ import { reportProgress } from '@/lib/api/report-progress'
 import { validateProgress } from '@/lib/dash/validate-progress'
 import { addProgress } from '@/lib/db/add-progress'
 import { progressOf } from '@/lib/db/progress-of'
+import { useFileUpload } from '@/hooks/use-file-upload'
 
 /* The "Catat progres" form: server contracts send percent, note, evidence links and an optional term; local ones keep a simulated photo count. */
 export function useProgressForm(c: DContract, session: Session, onSaved: () => void) {
@@ -19,6 +20,8 @@ export function useProgressForm(c: DContract, session: Session, onSaved: () => v
   const [error, setError] = useState('')
   const [serverError, setServerError] = useState('')
   const [busy, setBusy] = useState(false)
+  // evidence uploaded with POST /files; a pasted https link stays the other way
+  const files = useFileUpload('progres')
 
   const save = async () => {
     const checked = validateProgress({ pct, last, note, links: c.apiId ? links : undefined })
@@ -30,10 +33,11 @@ export function useProgressForm(c: DContract, session: Session, onSaved: () => v
     if (c.apiId) {
       setBusy(true)
       setServerError('')
-      const res = await reportProgress(c.apiId, { persenSelesai: pct, catatan: note.trim(), termId: termId ? Number(termId) : undefined, buktiUrl: checked.buktiUrl })
+      const res = await reportProgress(c.apiId, { persenSelesai: pct, catatan: note.trim(), termId: termId ? Number(termId) : undefined, buktiUrl: checked.buktiUrl, ...(files.ids.length && { fileIds: files.ids }) })
       setBusy(false)
       if (!res.ok) return setServerError(res.error)
       setLinks('')
+      files.reset()
       setTermId('')
       onSaved()
     } else addProgress(c.code, { percent: pct, note: note.trim(), photos }, session)
@@ -42,5 +46,5 @@ export function useProgressForm(c: DContract, session: Session, onSaved: () => v
     setPct(Math.min(100, pct + 10))
   }
 
-  return { pct, setPct, note, setNote, links, setLinks, termId, setTermId, photos, setPhotos: (n: number) => setPhotos(Math.max(0, n)), error, serverError, busy, save }
+  return { pct, setPct, note, setNote, links, setLinks, termId, setTermId, photos, setPhotos: (n: number) => setPhotos(Math.max(0, n)), error, serverError, busy: busy || files.busy, save, files }
 }

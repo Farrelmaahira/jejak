@@ -5,6 +5,7 @@ import { statusLabels } from '@/data/db'
 
 interface Props { status: ContractStatus }
 
+/* The status of a contract as one of five labels (Draft, Review, Berjalan, Selesai, Batal), one colour each */
 export default function StatusBadge({ status }: Props) {
-  return <Badge tone={statusTone[status]}>{statusLabels[status]}</Badge>
+  return <Badge tone={statusTone[statusLabels[status]]}>{statusLabels[status]}</Badge>
 }

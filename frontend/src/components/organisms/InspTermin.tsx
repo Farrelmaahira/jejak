@@ -7,6 +7,7 @@ import Bar from '@/components/atoms/Bar'
 import Badge from '@/components/atoms/Badge'
 import Empty from '@/components/molecules/Empty'
 import type { TerminListItem } from '@/interfaces/api'
+import { contractHrefById } from '@/lib/dash/contract-href'
 
 interface InspTerminProps {
   rows: TerminListItem[]
@@ -33,7 +34,7 @@ export default function InspTermin({ rows: list }: InspTerminProps) {
           <ul className="grid list-none list-outside [&_li]:items-center [&_li]:border-t-[0.1rem] [&_li]:border-t-[#ececea] [&_li]:[border-top-style:solid] [&_li]:grid [&_li]:gap-12 [&_li]:py-16 [&_li]:px-0 [&_li:first-child]:border-t-0 [&_li:first-child]:[border-top-style:none] [&_li:first-child]:pt-0 md:[&_li]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] md:[&_li]:gap-24 d-compare">
             {rows.map(({ c, paidPct, prog, gap }) => (
               <li key={c.contractId} className={gap > 10 ? 'is-flag' : ''}>
-                <Link href={`/dashboard/kontrak/${c.contractId}?tab=termin`} className="grid gap-2 [&_code]:text-[1.2rem] [&_code]:text-dim [&_strong]:font-[420] [&:hover_strong]:text-blue [&_small]:text-[1.25rem]! [&_small]:text-dim!">
+                <Link href={contractHrefById(c.contractId, 'termin')} className="grid gap-2 [&_code]:text-[1.2rem] [&_code]:text-dim [&_strong]:font-[420] [&:hover_strong]:text-blue [&_small]:text-[1.25rem]! [&_small]:text-dim!">
                   <code>{c.nomor}</code>
                   <strong>{c.judul}</strong>
                   <small>

@@ -34,7 +34,7 @@ export default function DokumenTab(p: DokumenTabProps) {
   const signed = signedOrLater(c.status)
   // the village answers a revision request next to the clauses it edits (see DrafVersiSection)
   const revising = session.role.role === 'perangkat_desa' && c.status === 'ditinjau' && c.reviewDecision === 'revisi'
-  // kept in the address (?tab=audit), so links to the AI suggestions open it directly
+  // kept in the address (?tab=isi#audit), so links to the AI suggestions open it directly
   const auditOpen = section === 'audit'
   const active = nextStep(c)?.tab
   const reviewDone = c.reviewDecision === 'setuju' || signed
@@ -65,7 +65,7 @@ export default function DokumenTab(p: DokumenTabProps) {
           action={
             // server contracts are checked in the AI panel below the clauses; the separate local check is only for local drafts
             can('audit') && !c.apiId && (!sent || revising) && (
-              <Btn small variant={auditOpen ? 'dark' : 'ghost'} icon={auditOpen ? 'close' : 'search'} onClick={() => go(auditOpen ? 'dokumen' : 'audit')}>
+              <Btn small variant={auditOpen ? 'dark' : 'ghost'} icon={auditOpen ? 'close' : 'search'} onClick={() => go(auditOpen ? 'isi' : 'audit')}>
                 {auditOpen ? 'Tutup pemeriksaan AI' : 'Periksa dengan AI'}
               </Btn>
             )

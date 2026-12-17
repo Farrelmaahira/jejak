@@ -4,6 +4,7 @@ import type { Audit } from '@/interfaces/drafting'
 import { fmtDate } from '@/lib/dates/fmt-date'
 import Badge from '@/components/atoms/Badge'
 import Btn from '@/components/atoms/Btn'
+import { CARD, SCORE_NUM, SEV, SIDE_CARD, scoreTone, sevBadge, USULAN } from '@/data/audit-tone'
 
 interface AuditPanelProps {
   audit: Audit
@@ -20,33 +21,43 @@ interface AuditPanelProps {
 }
 
 /* A short summary of the AI's suggestions: how many are open, the general ones, and a new check. Never sticky, never its own scroll area.
-   The score reads as completeness, not as a pass or fail: the decision stays with the person. */
+   The score and the red/blue cards show how serious each point is; sending stays the person's choice. */
 export default function AuditPanel({ audit, onApply, onDismiss, readOnly, fromServer, inline, onRecheck, checking }: AuditPanelProps) {
   const open = audit.findings.filter((f) => !f.applied)
   const listed = inline ? open.filter((f) => !f.clauseKey) : open
+  const done = audit.findings.filter((f) => f.applied && (!inline || !f.clauseKey))
   return (
-    <aside className="bg-white border-[0.15rem] border-ink border-solid rounded-[2rem] [box-shadow:0.6rem_0.6rem_0_var(--color-ink)] grid gap-14 p-20">
-      <div className="grid gap-2">
-        <strong className="text-[3.2rem] font-[350] tracking-[-0.03em] leading-[1.1]">{open.length ? `${open.length} saran AI` : 'Tidak ada saran'}</strong>
-        <small className="text-[1.3rem] text-dim">
-          Kelengkapan isi {audit.score} dari 100, diperiksa {fmtDate(audit.at)}
-        </small>
+    <aside className={SIDE_CARD}>
+      <div className="items-center flex gap-14">
+        <strong className={`${SCORE_NUM} ${scoreTone(audit.score)}`}>{audit.score}</strong>
+        <span className="grid text-[1.4rem]">
+          Skor audit AI
+          <small className="text-[1.2rem] text-dim">Diperiksa {fmtDate(audit.at)}</small>
+        </span>
       </div>
+      <strong className="text-[2rem] font-[450]">{open.length ? `${open.length} saran AI` : 'Tidak ada saran terbuka'}</strong>
       <p className="text-[1.4rem] leading-[1.5]">AI hanya memberi saran. Keputusan tetap di Anda.</p>
       {inline && open.length > listed.length && <p className="text-[1.35rem] leading-[1.5] text-dim">Saran untuk tiap pasal ada tepat di bawah pasalnya.</p>}
-      {listed.length > 0 && (
-        <ul className="grid gap-8 list-none list-outside [&>li]:bg-soft [&>li]:rounded-[1.2rem] [&>li]:grid [&>li]:gap-6 [&>li]:justify-items-start [&>li]:py-12 [&>li]:px-14 [&_strong]:font-[450] [&_p]:text-[1.35rem] [&_p]:leading-[1.5]">
+      {listed.length + done.length > 0 && (
+        <ul className="grid gap-8 list-none list-outside d-findings">
           {listed.map((f) => (
-            <li key={f.id}>
-              <Badge tone={f.severity === 'kritis' ? 'blue' : 'tint'}>Saran AI</Badge>
+            <li key={f.id} className={`${CARD} ${SEV[f.severity]}`}>
+              <Badge tone={sevBadge(f.severity).tone}>{sevBadge(f.severity).label}</Badge>
               <strong>{f.title}</strong>
               <p>{f.text}</p>
+              {f.usulan && <p className={USULAN}>Usulan isi: {f.usulan}</p>}
               {!readOnly && (
                 <div className="flex flex-wrap gap-8">
                   {f.fixable && onApply && <Btn small onClick={() => onApply(f.id)}>Terapkan</Btn>}
                   {onDismiss && <Btn small variant="ghost" onClick={() => onDismiss(f.id)}>Abaikan</Btn>}
                 </div>
               )}
+            </li>
+          ))}
+          {done.map((f) => (
+            <li key={f.id} className="items-center flex flex-wrap gap-8 text-dim py-4">
+              <Badge tone="done">Diperbaiki</Badge>
+              <strong className="font-[450]">{f.title}</strong>
             </li>
           ))}
         </ul>

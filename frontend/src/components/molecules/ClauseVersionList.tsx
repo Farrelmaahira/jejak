@@ -3,6 +3,7 @@ import Hint from '@/components/atoms/Hint'
 import type { Version } from '@/interfaces/db'
 import { changedFrom } from '@/lib/dash/changed-from'
 import { cn } from '@/lib/utils'
+import { plainText } from '@/lib/letter/clause-parts'
 
 interface ClauseVersionListProps {
   version: Version
@@ -25,7 +26,7 @@ export default function ClauseVersionList({ version, previous }: ClauseVersionLi
               <strong>{cl.title}</strong>
               {changed && <Badge tone="tint">Diubah</Badge>}
             </div>
-            <p>{cl.text}</p>
+            <p>{plainText(cl.text)}</p>
             <Hint as="small">{cl.plain}</Hint>
           </li>
         )
