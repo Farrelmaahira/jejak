@@ -1,12 +1,12 @@
-﻿import Grip from '@/components/atoms/Grip'
+import Grip from '@/components/atoms/Grip'
 import TypeIcon from '@/components/atoms/TypeIcon'
 import type { ContractTypeOption } from '@/interfaces/simulator'
 
-interface Props {
+interface TypeCardBodyProps {
   option: ContractTypeOption
 }
 
-export default function TypeCardBody({ option }: Props) {
+export default function TypeCardBody({ option }: TypeCardBodyProps) {
   return (
     <>
       <Grip />

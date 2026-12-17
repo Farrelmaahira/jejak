@@ -1,6 +1,5 @@
-﻿'use client'
+'use client'
 
-import type { TabProps } from '@/interfaces/dash'
 import { useEffect, useState } from 'react'
 import { signedOrLater } from '@/lib/dash/signed-or-later'
 import { latestVersion } from '@/lib/db/latest-version'
@@ -12,10 +11,17 @@ import Panel from '@/components/molecules/Panel'
 import Btn from '@/components/atoms/Btn'
 import Icon from '@/components/atoms/Icon'
 import Locked from '@/components/atoms/Locked'
-import Badge from '@/components/atoms/Badge'
-import { fmtDateTime } from '@/lib/dates/fmt-date-time'
+import HashCode from '@/components/atoms/HashCode'
+import SealChain from '@/components/molecules/SealChain'
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
 
-export default function SegelSection({ c, session }: TabProps) {
+interface SegelSectionProps {
+  c: DContract
+  session: Session
+}
+
+export default function SegelSection({ c, session }: SegelSectionProps) {
   const [current, setCurrent] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const last = c.seals[c.seals.length - 1]
@@ -59,7 +65,7 @@ export default function SegelSection({ c, session }: TabProps) {
             <Icon name={intact === false ? 'alert' : 'shield'} />
             <div>
               <strong>{intact === null ? 'Memeriksa…' : intact ? 'Dokumen utuh. Isi sama dengan saat disegel.' : 'Isi dokumen berbeda dari segel terakhir.'}</strong>
-              <code className="bg-soft rounded-[0.6rem] block font-code text-[1.2rem] leading-[1.5] mt-6 wrap-anywhere py-6 px-8 [.d-integrity_&]:bg-white [.d-chain_dd_&]:mt-3 [.d-integrity_&]:text-ink">{last.hash || 'menghitung…'}</code>
+              <HashCode>{last.hash || 'menghitung…'}</HashCode>
             </div>
           </div>
         ) : (
@@ -74,24 +80,7 @@ export default function SegelSection({ c, session }: TabProps) {
       </Panel>
       {c.seals.length > 0 && (
         <Panel title="Rantai segel" desc="Setiap segel menyimpan hash segel sebelumnya, sehingga urutan tidak bisa diubah diam-diam.">
-          <ol className="grid gap-10 list-none list-outside [&_li]:border-l-[0.3rem] [&_li]:border-l-blue [&_li]:[border-left-style:solid] [&_li]:grid [&_li]:gap-8 [&_li]:pt-4 [&_li]:pr-0 [&_li]:pb-4 [&_li]:pl-16 [&_dt]:text-[1.2rem] [&_dt]:text-dim [&_dd]:mb-6 d-chain">
-            {[...c.seals].reverse().map((s, i) => (
-              <li key={`${s.at}-${i}`}>
-                <div className="items-center flex gap-10 [&_small]:text-[1.25rem] [&_small]:text-dim">
-                  <Badge tone="blue">Versi {s.versionNo}</Badge>
-                  <small>{fmtDateTime(s.at)}</small>
-                </div>
-                <dl>
-                  <dt>Hash</dt>
-                  <dd>
-                    <code className="bg-soft rounded-[0.6rem] block font-code text-[1.2rem] leading-[1.5] mt-6 wrap-anywhere py-6 px-8 [.d-integrity_&]:bg-white [.d-chain_dd_&]:mt-3 [.d-integrity_&]:text-ink">{s.hash || 'menghitung…'}</code>
-                  </dd>
-                  <dt>Hash sebelumnya</dt>
-                  <dd>{s.prev ? <code className="bg-soft rounded-[0.6rem] block font-code text-[1.2rem] leading-[1.5] mt-6 wrap-anywhere py-6 px-8 [.d-integrity_&]:bg-white [.d-chain_dd_&]:mt-3 [.d-integrity_&]:text-ink">{s.prev}</code> : <span className="text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">Segel pertama</span>}</dd>
-                </dl>
-              </li>
-            ))}
-          </ol>
+          <SealChain seals={c.seals} />
         </Panel>
       )}
     </div>

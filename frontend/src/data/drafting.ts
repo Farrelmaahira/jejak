@@ -4,7 +4,7 @@ export const templates: Record<TemplateKey, TemplateInfo> = {
   pengadaan: {
     label: 'Pengadaan',
     desc: 'Membeli barang atau jasa, misalnya material bangunan.',
-    art: 'document-ready_o5d5',
+    art: 'data-reports_l2u3', // not document-ready: its big check mark read as "already selected" on the picker
     partyTypes: ['Penyedia', 'UMKM'],
     workLabel: 'Barang atau pekerjaan apa yang dibeli?',
     workPlaceholder: 'Contoh: 30 batang pipa PVC 3 inci untuk air bersih Dusun Babakan',

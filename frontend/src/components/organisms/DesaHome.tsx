@@ -18,7 +18,7 @@ export default function DesaHome() {
   return (
     <>
       <PageHead
-        label={`Beranda · ${wilayahLabel(role)}`}
+        label={`Beranda, ${wilayahLabel(role)}`}
         title={`${greeting()}, ${session.name.split(' ')[0]}.`}
         desc="Ringkasan kontrak desa hari ini. Mulai dari daftar “Perlu tindakan”."
         actions={<Btn to="/dashboard/kontrak/baru" icon="plus">Buat kontrak</Btn>}

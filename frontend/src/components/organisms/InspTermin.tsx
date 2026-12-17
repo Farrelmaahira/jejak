@@ -1,4 +1,3 @@
-﻿import type { TerminLine } from '@/interfaces/dash'
 import PageHead from '@/components/molecules/PageHead'
 import Stat from '@/components/molecules/Stat'
 import { formatRp } from '@/lib/contracts/format-rp'
@@ -7,8 +6,13 @@ import Link from 'next/link'
 import Bar from '@/components/atoms/Bar'
 import Badge from '@/components/atoms/Badge'
 import Empty from '@/components/molecules/Empty'
+import type { TerminListItem } from '@/interfaces/api'
 
-export default function InspTermin({ rows: list }: TerminLine) {
+interface InspTerminProps {
+  rows: TerminListItem[]
+}
+
+export default function InspTermin({ rows: list }: InspTerminProps) {
   const rows = list
     .map((c) => {
       const paidPct = Math.round((c.totalDibayar / Math.max(1, c.nilai)) * 100)
@@ -33,7 +37,7 @@ export default function InspTermin({ rows: list }: TerminLine) {
                   <code>{c.nomor}</code>
                   <strong>{c.judul}</strong>
                   <small>
-                    {c.villageName} · {formatRp(c.nilai)}
+                    {c.villageName}, {formatRp(c.nilai)}
                   </small>
                 </Link>
                 <div className="grid gap-6 [&_div]:items-center [&_div]:grid [&_div]:text-[1.25rem] [&_div]:gap-10 [&_div]:grid-cols-[6.4rem_1fr_4rem] [&_b]:font-[450] [&_b]:text-right">

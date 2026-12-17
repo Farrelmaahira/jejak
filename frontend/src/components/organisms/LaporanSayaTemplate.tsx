@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useDash } from '@/hooks/use-dash'
 import { useMyReports } from '@/hooks/use-my-reports'
@@ -8,6 +8,7 @@ import Empty from '@/components/molecules/Empty'
 import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 import WargaReportCard from '@/components/organisms/WargaReportCard'
+import SkeletonCards from '@/components/molecules/SkeletonCards'
 
 export default function LaporanSayaTemplate() {
   const { session } = useDash()
@@ -31,7 +32,7 @@ export default function LaporanSayaTemplate() {
         onChange={setFilter}
       />
       {!res ? (
-        <p className="text-[1.4rem] text-dim" role="status">Memuat laporan…</p>
+        <SkeletonCards label="Memuat laporan" />
       ) : !res.ok ? (
         <FormAlert>{res.error}</FormAlert>
       ) : list.length ? (

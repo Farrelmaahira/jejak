@@ -3,11 +3,11 @@
 import { useState } from 'react'
 import type { FaqEntry } from '@/interfaces/content'
 
-interface Props {
+interface FaqItemProps {
   entry: FaqEntry
 }
 
-export default function FaqItem({ entry }: Props) {
+export default function FaqItem({ entry }: FaqItemProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   return (

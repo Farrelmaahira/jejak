@@ -1,8 +1,8 @@
-﻿import type { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import Icon from '@/components/atoms/Icon'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface NextStepBannerProps {
   tone: 'mine' | 'waiting' | 'done'
   icon: string
   title: string
@@ -12,7 +12,7 @@ interface Props {
 }
 
 /* The banner at the top of a contract: what comes next, for whom */
-export default function NextStepBanner({ tone, icon, title, children, action }: Props) {
+export default function NextStepBanner({ tone, icon, title, children, action }: NextStepBannerProps) {
   return (
     <div
       className={cn(

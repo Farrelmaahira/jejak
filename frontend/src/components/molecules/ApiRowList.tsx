@@ -4,6 +4,7 @@ import Empty from "@/components/molecules/Empty";
 import FormAlert from "@/components/atoms/FormAlert";
 import RowList from "@/components/molecules/RowList";
 import type { ApiResult } from "@/interfaces/api";
+import SkeletonList from "@/components/molecules/SkeletonList";
 
 interface Row {
   key: string | number;
@@ -16,7 +17,7 @@ interface Row {
   badgeTone?: string;
 }
 
-interface Props<T> {
+interface ApiRowListProps<T> {
   /* null while the request is still running */
   result: ApiResult<T[]> | null;
   loading: string;
@@ -25,19 +26,16 @@ interface Props<T> {
   toRow: (item: T) => Row;
 }
 
-/* Rows from an API list: a loading line, the error, an empty state, or one row per item */
 export default function ApiRowList<T>({
   result,
   loading,
   empty,
   emptyText,
   toRow,
-}: Props<T>) {
+}: ApiRowListProps<T>) {
   if (!result)
     return (
-      <p className="text-[1.4rem] text-dim" role="status">
-        {loading}
-      </p>
+      <SkeletonList label={loading} rows={3} />
     );
   if (!result.ok) return <FormAlert>{result.error}</FormAlert>;
   if (!result.data.length) return <Empty title={empty} text={emptyText} />;

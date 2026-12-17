@@ -1,11 +1,15 @@
-﻿import type { TabProps } from '@/interfaces/dash'
 import Panel from '@/components/molecules/Panel'
 import StatusBadge from '@/components/atoms/StatusBadge'
 import { fmtDateTime } from '@/lib/dates/fmt-date-time'
 import Activity from '@/components/molecules/Activity'
 import ActivityFeed from '@/components/molecules/ActivityFeed'
+import type { DContract } from '@/interfaces/db'
 
-export default function RiwayatSection({ c }: TabProps) {
+interface RiwayatSectionProps {
+  c: DContract
+}
+
+export default function RiwayatSection({ c }: RiwayatSectionProps) {
   return (
     <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
       <Panel title="Perubahan status">

@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useCallback, useRef } from 'react'
 import Icon from '@/components/atoms/Icon'
@@ -7,9 +7,9 @@ import { useNotificationPanel } from '@/hooks/use-notification-panel'
 import { useOutsideClose } from '@/hooks/use-outside-close'
 import type { Session } from '@/interfaces/auth'
 
-interface Props { session: Session }
+interface NotificationsProps { session: Session }
 
-export default function Notifications({ session }: Props) {
+export default function Notifications({ session }: NotificationsProps) {
   const p = useNotificationPanel(session)
   const { open, unread, setOpen } = p
   const ref = useRef<HTMLDivElement>(null)

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Locked from "@/components/atoms/Locked";
 
-interface Props {
+interface PageSectionProps {
   id: string;
   title: string;
   action?: ReactNode;
@@ -15,7 +15,7 @@ export default function PageSection({
   action,
   locked,
   children,
-}: Props) {
+}: PageSectionProps) {
   return (
     <section
       id={id}

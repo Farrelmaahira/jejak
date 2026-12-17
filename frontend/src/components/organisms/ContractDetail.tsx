@@ -7,12 +7,12 @@ import ContractHead from "./ContractHead";
 import HashCard from "./HashCard";
 import ProgressCard from "./ProgressCard";
 
-interface Props {
+interface ContractDetailProps {
   contract: SealedContract;
   onReport: () => void;
 }
 
-export default function ContractDetail({ contract: c, onReport }: Props) {
+export default function ContractDetail({ contract: c, onReport }: ContractDetailProps) {
   return (
     <article className="[animation:pop_0.45s_ease-out] mb-100">
       <ContractHead c={c} />

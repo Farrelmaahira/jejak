@@ -1,19 +1,20 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 import Hint from '@/components/atoms/Hint'
 import AuditResult from '@/components/molecules/AuditResult'
 import Panel from '@/components/molecules/Panel'
 import type { useServerAudit } from '@/hooks/use-server-audit'
 import type { Clause } from '@/interfaces/drafting'
+import SkeletonLines from '@/components/molecules/SkeletonLines'
 
-interface Props {
+interface ServerAuditPanelProps {
   linked: boolean
   clauses: Clause[]
   server: ReturnType<typeof useServerAudit>
 }
 
 /* Runs and shows the server's audit of the latest version */
-export default function ServerAuditPanel({ linked, clauses, server }: Props) {
+export default function ServerAuditPanel({ linked, clauses, server }: ServerAuditPanelProps) {
   const { audit, auditing, run } = server
   return (
     <Panel
@@ -28,7 +29,7 @@ export default function ServerAuditPanel({ linked, clauses, server }: Props) {
           <Btn small icon="refresh" onClick={server.retry}>Coba lagi</Btn>
         </div>
       )}
-      {!auditing && linked && !audit && <p role="status" className="text-[1.4rem] text-dim">Memuat audit terakhir…</p>}
+      {!auditing && linked && !audit && <SkeletonLines label="Memuat audit terakhir" />}
       {!auditing && audit?.ok && !audit.data && <Hint>Belum ada audit untuk versi terbaru. Tekan Audit ulang untuk memeriksanya.</Hint>}
       {!auditing && audit?.ok && audit.data && <AuditResult audit={audit.data} clauses={clauses} />}
     </Panel>

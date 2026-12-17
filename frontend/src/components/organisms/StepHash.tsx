@@ -1,7 +1,7 @@
-﻿import HashPanel from '@/components/molecules/HashPanel'
+import HashPanel from '@/components/molecules/HashPanel'
 import PaperHead from '@/components/molecules/PaperHead'
 
-interface Props {
+interface StepHashProps {
   code: string
   clauseCount: number
   value: number
@@ -13,7 +13,7 @@ interface Props {
   onRestore: () => void
 }
 
-export default function StepHash({ code, clauseCount, value, sealed, scramble, liveHash, onValue, onSeal, onRestore }: Props) {
+export default function StepHash({ code, clauseCount, value, sealed, scramble, liveHash, onValue, onSeal, onRestore }: StepHashProps) {
 
   return (
     <div className="grid gap-16 lg:[align-items:start] lg:gap-24 lg:grid-cols-[1fr_1.1fr]">

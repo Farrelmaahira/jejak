@@ -1,15 +1,15 @@
-﻿'use client'
+'use client'
 
 import { useState, type InputHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
-interface Props extends InputHTMLAttributes<HTMLInputElement> {
+interface PasswordFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string
   error?: string
   hint?: string
 }
 
-export default function PasswordField({ label, error, hint, id, ...input }: Props) {
+export default function PasswordField({ label, error, hint, id, ...input }: PasswordFieldProps) {
   const [show, setShow] = useState(false)
   const msgId = `${id}-msg`
   return (

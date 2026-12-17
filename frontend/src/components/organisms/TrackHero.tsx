@@ -4,7 +4,7 @@ import HeroBg from '@/components/atoms/HeroBg'
 import TrackHeading from '@/components/organisms/TrackHeading'
 import type { SealedContract } from '@/interfaces/contract'
 
-interface Props {
+interface TrackHeroProps {
   registry: SealedContract[]
   input: string
   onInput: (value: string) => void
@@ -12,7 +12,7 @@ interface Props {
   onOpen: (code: string) => void
 }
 
-export default function TrackHero({ registry, input, onInput, onSearch, onOpen }: Props) {
+export default function TrackHero({ registry, input, onInput, onSearch, onOpen }: TrackHeroProps) {
   // only a contract whose published detail is loaded carries its seal hash
   const sample = registry.find((c) => c.hash)
   return (

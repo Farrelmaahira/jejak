@@ -8,13 +8,13 @@ import NotAllowed from "@/components/molecules/NotAllowed";
 import DashSidebar from "./DashSidebar";
 import DashTopbar from "./DashTopbar";
 
-interface Props {
+interface DashShellProps {
   session: Session;
   children: ReactNode;
   onLeaving: () => void;
 }
 
-export default function DashShell({ session, children, onLeaving }: Props) {
+export default function DashShell({ session, children, onLeaving }: DashShellProps) {
   const { nav, actions, items, blocked } = useDashShell(session, onLeaving);
 
   return (

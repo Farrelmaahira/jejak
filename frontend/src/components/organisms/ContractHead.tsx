@@ -1,11 +1,11 @@
-﻿import type { SealedContract } from "@/interfaces/contract";
+import type { SealedContract } from "@/interfaces/contract";
 
-interface Props {
+interface ContractHeadProps {
   c: SealedContract;
 }
 
 /* Type and status tags, title and village of a published contract */
-export default function ContractHead({ c }: Props) {
+export default function ContractHead({ c }: ContractHeadProps) {
   return (
     <header className="mb-40 [&_h2]:text-[3.8rem] [&_h2]:font-[320] [&_h2]:tracking-[-0.035em] [&_h2]:leading-[1.05] [&_h2]:max-w-1200 [&>p]:text-[1.8rem] [&>p]:mt-14 [&>p]:opacity-[0.7] md:[&_h2]:text-[5.6rem] lg:[&_h2]:text-[7rem]">
       <div className="flex flex-wrap gap-8 mb-24">

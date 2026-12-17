@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { useDash } from '@/hooks/use-dash'
 import { useServerContract } from '@/hooks/use-server-contract'
@@ -31,6 +31,7 @@ export function useContractLookup() {
   }, [code, local, role])
 
   const c = local || published
-  const loading = useServerContract(code, role, !c && role.role !== 'warga')
-  return { code, c, loading, session }
+  // A contract known here is still refreshed once: the other party may have signed it, or the server sealed it, on another device.
+  const loading = useServerContract(code, local?.apiId, role, role.role !== 'warga' && (!c || Boolean(local?.apiId)))
+  return { code, c, loading: loading && !c, session }
 }

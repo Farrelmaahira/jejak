@@ -13,7 +13,7 @@ const FIELD = [
   '[&_select]:appearance-none [&_select]:cursor-pointer [&_select]:bg-[url("data:image/svg+xml,%3Csvg_xmlns=\'http://www.w3.org/2000/svg\'_fill=\'none\'_viewBox=\'0_0_24_24\'_stroke=\'%235c5c66\'_stroke-width=\'2\'%3E%3Cpath_stroke-linecap=\'round\'_stroke-linejoin=\'round\'_d=\'M19_9l-7_7-7-7\'%3E%3C/path%3E%3C/svg%3E")] [&_select]:bg-[position:right_1.4rem_center] [&_select]:bg-no-repeat [&_select]:bg-[size:1.6rem_1.6rem] [&_select]:pr-44 [&_select]:text-ellipsis',
 ].join(' ')
 
-interface Props {
+interface FormFieldProps {
   label: string
   error?: string
   /* fieldset + legend for a group of buttons instead of a label around one control */
@@ -25,7 +25,7 @@ interface Props {
 }
 
 /* Labelled form control (input, select, textarea) with the dashboard field look and an error line */
-export default function FormField({ label, error, group, hideLabel, className, children }: Props) {
+export default function FormField({ label, error, group, hideLabel, className, children }: FormFieldProps) {
   const Tag = group ? 'fieldset' : 'label'
   const Title = group ? 'legend' : 'span'
   return (

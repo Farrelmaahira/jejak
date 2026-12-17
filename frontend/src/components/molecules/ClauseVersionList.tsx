@@ -1,16 +1,16 @@
-﻿import Badge from '@/components/atoms/Badge'
+import Badge from '@/components/atoms/Badge'
 import Hint from '@/components/atoms/Hint'
 import type { Version } from '@/interfaces/db'
 import { changedFrom } from '@/lib/dash/changed-from'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface ClauseVersionListProps {
   version: Version
   previous?: Version
 }
 
 /* Clauses of one version; the ones that differ from the previous version are outlined and labelled */
-export default function ClauseVersionList({ version, previous }: Props) {
+export default function ClauseVersionList({ version, previous }: ClauseVersionListProps) {
   return (
     <ol className="grid gap-8 list-none list-outside [&>li]:border-[0.15rem] [&>li]:border-solid [&>li]:rounded-[1.4rem] [&>li]:grid [&>li]:gap-8 [&>li]:py-14 [&>li]:px-16 [&>li_p]:text-[1.5rem] [&>li_p]:leading-[1.6]">
       {version.clauses.map((cl, i) => {

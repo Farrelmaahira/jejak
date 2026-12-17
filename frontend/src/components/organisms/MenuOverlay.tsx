@@ -1,4 +1,4 @@
-﻿import Illustration from '@/components/atoms/Illustration'
+import Illustration from '@/components/atoms/Illustration'
 import Link from 'next/link'
 import CloseIcon from '@/components/atoms/CloseIcon'
 import CurvedArrow from '@/components/atoms/CurvedArrow'
@@ -6,12 +6,12 @@ import { useNavLinks } from '@/hooks/use-nav-links'
 import { SITE_TAGLINE } from '@/data/site'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface MenuOverlayProps {
   open: boolean
   onClose: () => void
 }
 
-export default function MenuOverlay({ open, onClose }: Props) {
+export default function MenuOverlay({ open, onClose }: MenuOverlayProps) {
   const navLinks = useNavLinks()
 
   return (

@@ -7,13 +7,13 @@ import FormField from '@/components/molecules/FormField'
 import type { useSpkForm } from '@/hooks/use-spk-form'
 import type { DContract } from '@/interfaces/db'
 
-interface Props {
+interface SpkFormProps {
   c: DContract
   spk: ReturnType<typeof useSpkForm>
 }
 
 /* Number and dates of the SPK, with the button to issue or save it */
-export default function SpkForm({ c, spk }: Props) {
+export default function SpkForm({ c, spk }: SpkFormProps) {
   const { form } = spk
   return (
     <>

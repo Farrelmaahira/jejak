@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
 import { useDash } from '@/hooks/use-dash'
@@ -9,6 +9,8 @@ import PageHead from '@/components/molecules/PageHead'
 import FormAlert from '@/components/atoms/FormAlert'
 import PihakTermin from '@/components/organisms/PihakTermin'
 import InspTermin from '@/components/organisms/InspTermin'
+import SkeletonTable from '@/components/molecules/SkeletonTable'
+import Panel from '@/components/molecules/Panel'
 
 export default function TerminTemplate() {
   const { session } = useDash()
@@ -30,7 +32,7 @@ export default function TerminTemplate() {
     return (
       <>
         <PageHead label="Termin" title={r === 'pihak_kedua' ? 'Termin pembayaran' : 'Termin dibanding progres fisik'} />
-        {res ? <FormAlert>{res.error}</FormAlert> : <p className="text-[1.4rem] text-dim" role="status">Memuat termin…</p>}
+        {res ? <FormAlert>{res.error}</FormAlert> : <Panel><SkeletonTable label="Memuat termin" cols={5} /></Panel>}
       </>
     )
   return r === 'pihak_kedua' ? <PihakTermin rows={res.data} /> : <InspTermin rows={res.data} />

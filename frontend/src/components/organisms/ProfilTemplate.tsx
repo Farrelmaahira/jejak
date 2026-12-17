@@ -25,7 +25,7 @@ export default function ProfilTemplate() {
       <PageHead
         label="Profil"
         title={title}
-        desc={`${roleLabels[r]} · ${wilayahLabel(session.role)}`}
+        desc={`${roleLabels[r]}, ${wilayahLabel(session.role)}`}
       />
       <div className="grid gap-20 [&>*]:min-w-0">
         {r === "perangkat_desa" && <ProfilDesa />}

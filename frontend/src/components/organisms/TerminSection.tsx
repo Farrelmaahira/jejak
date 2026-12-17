@@ -8,7 +8,15 @@ import Panel from '@/components/molecules/Panel'
 import TerminSummary from '@/components/organisms/TerminSummary'
 import TerminTable from '@/components/organisms/TerminTable'
 import { useTerminActions } from '@/hooks/use-termin-actions'
-import type { TerminSectionProps } from '@/interfaces/dash'
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
+
+interface TerminSectionProps {
+  c: DContract
+  session: Session
+  server: boolean
+  reload: () => void
+}
 
 export default function TerminSection({ c, session, server, reload }: TerminSectionProps) {
   const actions = useTerminActions(c, reload)

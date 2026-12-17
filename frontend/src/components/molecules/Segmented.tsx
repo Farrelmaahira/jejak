@@ -1,13 +1,13 @@
-﻿import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 
-interface Props<T extends string> {
+interface SegmentedProps<T extends string> {
   options: readonly T[]
   value: T
   onChange: (v: T) => void
 }
 
 /* Pill-shaped switch between a few options, e.g. "Sekaligus" or "Termin" */
-export default function Segmented<T extends string>({ options, value, onChange }: Props<T>) {
+export default function Segmented<T extends string>({ options, value, onChange }: SegmentedProps<T>) {
   return (
     <div className="[align-self:start] bg-soft rounded-[3rem] grid gap-4 [grid-auto-columns:1fr] grid-flow-col p-4">
       {options.map((o) => (

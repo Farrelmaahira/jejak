@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useDash } from '@/hooks/use-dash'
 import { counterpartyStore } from '@/lib/master/counterparty-store'
@@ -11,6 +11,7 @@ import FormAlert from '@/components/atoms/FormAlert'
 import { getMe } from '@/lib/api/get-me'
 import { updateMe } from '@/lib/api/update-me'
 import { apiUserId } from '@/lib/auth/api-user-id'
+import SkeletonLines from '@/components/molecules/SkeletonLines'
 
 export default function ProfilUsaha() {
   const { session } = useDash()
@@ -36,7 +37,7 @@ export default function ProfilUsaha() {
       active = false
     }
   }, [onServer])
-  if (onServer && !server) return <Panel title="Profil usaha"><p className="text-[1.4rem] text-dim" role="status">Memuat profil usaha…</p></Panel>
+  if (onServer && !server) return <Panel title="Profil usaha"><SkeletonLines label="Memuat profil usaha" lines={5} /></Panel>
   if (onServer && server?.error) return <Panel title="Profil usaha"><FormAlert>{server.error}</FormAlert></Panel>
   if (!onServer && !cp) return null
 

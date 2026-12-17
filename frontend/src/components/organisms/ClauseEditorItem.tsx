@@ -1,8 +1,8 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import type { useClauseEditor } from '@/hooks/use-clause-editor'
 import type { Clause } from '@/interfaces/drafting'
 
-interface Props {
+interface ClauseEditorItemProps {
   c: Clause
   /* zero-based position and how many clauses there are */
   i: number
@@ -17,7 +17,7 @@ const SELECT =
 const LABEL = 'text-[1.25rem] tracking-[0.04em] text-dim uppercase'
 
 /* One clause: title, text, legal basis, and the buttons to move or delete it */
-export default function ClauseEditorItem({ c, i, count, editor }: Props) {
+export default function ClauseEditorItem({ c, i, count, editor }: ClauseEditorItemProps) {
   const known = editor.refs?.ok && editor.refs.data.some((r) => r.id === c.legalReferenceId)
   return (
     <li>
@@ -48,7 +48,7 @@ export default function ClauseEditorItem({ c, i, count, editor }: Props) {
               {editor.refs?.ok &&
                 editor.refs.data.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.peraturan} · {r.nomorPasal}
+                    {r.peraturan}, {r.nomorPasal}
                   </option>
                 ))}
             </select>

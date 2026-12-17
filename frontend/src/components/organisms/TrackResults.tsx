@@ -1,12 +1,13 @@
-﻿import type { Ref } from 'react'
+import type { Ref } from 'react'
 import FormAlert from '@/components/atoms/FormAlert'
 import Illustration from '@/components/atoms/Illustration'
 import OpenContractCard from '@/components/molecules/OpenContractCard'
 import type { SealedContract } from '@/interfaces/contract'
 import { shortHash } from '@/lib/contracts/short-hash'
 import ContractDetail from './ContractDetail'
+import SkeletonCards from '@/components/molecules/SkeletonCards'
 
-interface Props {
+interface TrackResultsProps {
   ref: Ref<HTMLElement>
   registry: SealedContract[]
   loading: boolean
@@ -19,11 +20,11 @@ interface Props {
   onClearVillage?: () => void
 }
 
-export default function TrackResults({ ref, registry, loading, error, query: q, found, onOpen, onReport, activeVillage, onClearVillage }: Props) {
+export default function TrackResults({ ref, registry, loading, error, query: q, found, onOpen, onReport, activeVillage, onClearVillage }: TrackResultsProps) {
   return (
     <section className="pt-80 px-0 pb-120 [scroll-margin-top:1rem] lg:pt-120 lg:px-0 lg:pb-160" ref={ref}>
       <div className="my-0 mx-auto max-w-1680 py-0 px-20 relative w-full md:py-0 md:px-40 lg:py-0 lg:px-80 [.auth>&]:relative [.auth>&]:z-1 [.page-hero>&]:relative [.page-hero>&]:z-1 container">
-        {loading && <p className="text-[1.8rem] opacity-[0.6]" role="status">Memuat arsip kontrak…</p>}
+        {loading && <SkeletonCards label="Memuat arsip kontrak" />}
 
         {!loading && error && <div className="mb-40"><FormAlert>{error}</FormAlert></div>}
 

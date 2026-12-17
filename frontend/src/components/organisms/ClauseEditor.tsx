@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
@@ -6,9 +6,9 @@ import ClauseEditorItem from '@/components/organisms/ClauseEditorItem'
 import { useClauseEditor } from '@/hooks/use-clause-editor'
 import type { Clause } from '@/interfaces/drafting'
 
-interface Props { clauses: Clause[]; onChange: (clauses: Clause[]) => void; jenis: string }
+export interface ClauseEditorProps { clauses: Clause[]; onChange: (clauses: Clause[]) => void; jenis: string }
 
-export default function ClauseEditor({ clauses, onChange, jenis }: Props) {
+export default function ClauseEditor({ clauses, onChange, jenis }: ClauseEditorProps) {
   const editor = useClauseEditor(clauses, onChange, jenis)
   const { refs } = editor
 

@@ -1,14 +1,14 @@
-﻿import PillButton from "@/components/atoms/PillButton";
+import PillButton from "@/components/atoms/PillButton";
 import ReportListItem from "@/components/molecules/ReportListItem";
 import type { SealedContract } from "@/interfaces/contract";
 
-interface Props {
+interface CitizenReportsProps {
   c: SealedContract;
   onReport: () => void;
 }
 
 /* Citizen reports on this contract, and the button to add one */
-export default function CitizenReports({ c, onReport }: Props) {
+export default function CitizenReports({ c, onReport }: CitizenReportsProps) {
   return (
     <div className="bg-soft rounded-[1.6rem] grid gap-20 justify-items-start mt-20 p-28">
       <p className="text-[1.3rem] uppercase">

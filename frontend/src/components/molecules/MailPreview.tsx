@@ -1,6 +1,6 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 
-interface Props {
+interface MailPreviewProps {
   to: string
   subject: string
   body: string
@@ -8,7 +8,7 @@ interface Props {
   href: string
 }
 
-export default function MailPreview({ to, subject, body, action, href }: Props) {
+export default function MailPreview({ to, subject, body, action, href }: MailPreviewProps) {
   return (
     <div className="bg-soft [border:0.15rem_dashed_#bdbdb7] rounded-[1.4rem] grid gap-12 p-18 [&_dl]:grid [&_dl]:text-[1.3rem] [&_dl]:gap-4 [&_dl_div]:grid [&_dl_div]:gap-10 [&_dl_div]:grid-cols-[6rem_1fr] [&_dt]:opacity-[0.55] [&_dd]:wrap-anywhere">
       <p className="text-blue font-hand text-[2.2rem] leading-[1]">Email simulasi</p>

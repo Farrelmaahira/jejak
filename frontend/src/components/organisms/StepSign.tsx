@@ -1,4 +1,4 @@
-﻿import Grip from '@/components/atoms/Grip'
+import Grip from '@/components/atoms/Grip'
 import Meterai from '@/components/atoms/Meterai'
 import Signature from '@/components/atoms/Signature'
 import DragItem from '@/components/molecules/DragItem'
@@ -10,13 +10,13 @@ import type { SignedState } from '@/interfaces/simulator'
 import { today } from '@/lib/simulator/today'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface StepSignProps {
   signed: SignedState
   message: string | null
   onPlace: (id: string, zone: string) => void
 }
 
-export default function StepSign({ signed, message, onPlace }: Props) {
+export default function StepSign({ signed, message, onPlace }: StepSignProps) {
   const allSigned = signed.kades && signed.meterai && signed.penyedia
 
   return (

@@ -42,7 +42,7 @@ export default function PihakHome() {
 
   return (
     <>
-      <PageHead label={`Beranda · ${cp?.name ?? 'Pihak kedua'}`} title={`${greeting()}, ${session.name.split(' ')[0]}.`} desc="Kontrak yang menunggu tinjauan dan tanda tangan Anda ada di sini." />
+      <PageHead label={`Beranda, ${cp?.name ?? 'Pihak kedua'}`} title={`${greeting()}, ${session.name.split(' ')[0]}.`} desc="Kontrak yang menunggu tinjauan dan tanda tangan Anda ada di sini." />
       <StatGrid cols={4}>
         <Stat label="Menunggu tinjauan" value={toReview.length} icon="eye" tone={toReview.length ? 'red' : 'blue'} to="/dashboard/kontrak" />
         <Stat label="Menunggu tanda tangan" value={toSign.length} icon="sign" tone={toSign.length ? 'red' : 'blue'} />
@@ -60,10 +60,10 @@ export default function PihakHome() {
                 <li key={`${c.code}-${t.no}`}>
                   <div>
                     <strong>
-                      {t.label} · {formatRp(t.amount)}
+                      {t.label}, {formatRp(t.amount)}
                     </strong>
                     <small>
-                      <code>{c.code}</code> · {c.title}
+                      <code>{c.code}</code> {c.title}
                     </small>
                   </div>
                   <Badge tone={daysUntil(t.planDate) < 0 ? 'red' : 'tint'}>{fmtDate(t.planDate)}</Badge>

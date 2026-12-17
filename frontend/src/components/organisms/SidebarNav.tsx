@@ -1,16 +1,16 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import Icon from "@/components/atoms/Icon";
 import type { NavItem } from "@/interfaces/dash";
 import { isNavOn } from "@/lib/dash/is-nav-on";
 
-interface Props {
+interface SidebarNavProps {
   items: NavItem[];
   path: string;
   collapsed: boolean;
 }
 
 /* The menu of the dashboard: one link per page, the current one highlighted, with badges and notes */
-export default function SidebarNav({ items, path, collapsed }: Props) {
+export default function SidebarNav({ items, path, collapsed }: SidebarNavProps) {
   return (
     <nav className="grid gap-3 [&_a]:items-center [&_a]:rounded-[3rem] [&_a]:flex [&_a]:text-[1.5rem] [&_a]:gap-12 [&_a]:min-h-46 [&_a]:py-0 [&_a]:px-16 [&_a]:[transition:background_0.2s,_color_0.2s] [&_a:hover]:bg-deep [&_a_span]:flex-1 lg:[.is-collapsed_&_a_span]:hidden lg:[.is-collapsed_&]:justify-items-center lg:[.is-collapsed_&]:w-full lg:[.is-collapsed_&_a]:justify-center lg:[.is-collapsed_&_a]:p-0 lg:[.is-collapsed_&_a]:relative lg:[.is-collapsed_&_a]:w-46 app-nav">
       {items.map((i) => {

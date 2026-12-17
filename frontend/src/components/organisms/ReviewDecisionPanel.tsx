@@ -1,4 +1,4 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import Callout from '@/components/atoms/Callout'
 import Hint from '@/components/atoms/Hint'
 import FormField from '@/components/molecules/FormField'
@@ -6,7 +6,7 @@ import Panel from '@/components/molecules/Panel'
 import type { useReviewForm } from '@/hooks/use-review-form'
 import type { DContract } from '@/interfaces/db'
 
-interface Props {
+interface ReviewDecisionPanelProps {
   c: DContract
   form: ReturnType<typeof useReviewForm>
   /* the contract is under review */
@@ -16,7 +16,7 @@ interface Props {
 }
 
 /* The second party's decision on the latest version: approve, ask for a revision, or see what was decided */
-export default function ReviewDecisionPanel({ c, form, open, deciding }: Props) {
+export default function ReviewDecisionPanel({ c, form, open, deciding }: ReviewDecisionPanelProps) {
   const no = form.ver.no
   return (
     <Panel title="Keputusan pihak kedua">

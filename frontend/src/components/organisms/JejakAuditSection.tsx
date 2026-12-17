@@ -11,6 +11,7 @@ import AuditTrailTable from '@/components/organisms/AuditTrailTable'
 import { useAuditTrail } from '@/hooks/use-audit-trail'
 import { useDash } from '@/hooks/use-dash'
 import type { AuditFilter } from '@/interfaces/dash'
+import SkeletonTable from '@/components/molecules/SkeletonTable'
 
 const CHIPS: { key: AuditFilter; label: string }[] = [
   { key: 'semua', label: 'Semua' },
@@ -35,7 +36,7 @@ export default function JejakAuditSection() {
         <DateFilter label="Sampai" value={t.to} min={t.from || undefined} onChange={t.setTo} />
       </div>
       {!current ? (
-        <p className="text-[1.4rem] text-dim" role="status">Memuat jejak audit…</p>
+        <SkeletonTable label="Memuat jejak audit" cols={4} />
       ) : current.error && !loaded.length ? (
         <FormAlert>{current.error}</FormAlert>
       ) : list.length ? (

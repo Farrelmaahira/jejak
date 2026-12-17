@@ -1,4 +1,4 @@
-﻿import Cross from '@/components/atoms/Cross'
+import Cross from '@/components/atoms/Cross'
 import Grip from '@/components/atoms/Grip'
 import Typewriter from '@/components/atoms/Typewriter'
 import DragItem from '@/components/molecules/DragItem'
@@ -9,7 +9,7 @@ import CompletenessCard from '@/components/molecules/CompletenessCard'
 import SimFeedback from '@/components/molecules/SimFeedback'
 import { clauses, distractor, trayOrder } from '@/data/simulator'
 
-interface Props {
+interface StepClausesProps {
   placed: string[]
   aiIds: string[]
   message: string | null
@@ -18,7 +18,7 @@ interface Props {
   onApplyAi: (id: string) => void
 }
 
-export default function StepClauses({ placed, aiIds, message, onAdd, onRemove, onApplyAi }: Props) {
+export default function StepClauses({ placed, aiIds, message, onAdd, onRemove, onApplyAi }: StepClausesProps) {
   const missing = clauses.filter((c) => !placed.includes(c.id))
   const suggestion = placed.length >= 2 ? missing[0] : undefined
 

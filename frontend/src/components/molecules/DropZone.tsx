@@ -1,16 +1,16 @@
-﻿"use client";
+"use client";
 
 import type { ReactNode } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/utils";
 
-interface Props {
+interface DropZoneProps {
   id: string;
   children: ReactNode;
   className?: string;
 }
 
-export default function DropZone({ id, children, className }: Props) {
+export default function DropZone({ id, children, className }: DropZoneProps) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
     <div

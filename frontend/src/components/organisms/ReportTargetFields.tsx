@@ -1,14 +1,14 @@
-﻿import ErrorText from "@/components/atoms/ErrorText";
+import ErrorText from "@/components/atoms/ErrorText";
 import FormField from "@/components/molecules/FormField";
 import { reportCategories } from "@/data/report-form";
 import type { useBuatLaporan } from "@/hooks/use-buat-laporan";
 
-interface Props {
+interface ReportTargetFieldsProps {
   report: ReturnType<typeof useBuatLaporan>;
 }
 
 /* Which published contract, what kind of irregularity and which clause the citizen reports */
-export default function ReportTargetFields({ report: r }: Props) {
+export default function ReportTargetFields({ report: r }: ReportTargetFieldsProps) {
   const { contract, contracts, detail, fields, errors, tried } = r;
   const shown = (field: keyof typeof errors) => (tried ? errors[field] : "");
   return (
@@ -20,7 +20,7 @@ export default function ReportTargetFields({ report: r }: Props) {
         >
           {contracts.map((c) => (
             <option key={c.code} value={c.code}>
-              {c.code} · {c.title}
+              {c.code}, {c.title}
             </option>
           ))}
         </select>

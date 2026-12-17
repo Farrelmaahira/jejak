@@ -13,6 +13,7 @@ import Badge from '@/components/atoms/Badge'
 import FormAlert from '@/components/atoms/FormAlert'
 import { fmtDate } from '@/lib/dates/fmt-date'
 import Empty from '@/components/molecules/Empty'
+import SkeletonList from '@/components/molecules/SkeletonList'
 
 /* Checks an uploaded copy against the seals of the area, and lists those seals. Access is checked by AuditSegelTemplate. */
 export default function VerifikasiSegelSection() {
@@ -51,7 +52,7 @@ export default function VerifikasiSegelSection() {
                       <code>{shortHash(x.hash)}</code>
                     </small>
                   </div>
-                  <Badge tone={x.match ? 'done' : 'red'}>{x.match ? `Asli · ${x.match.code} v${x.match.version}` : 'Tidak cocok'}</Badge>
+                  <Badge tone={x.match ? 'done' : 'red'}>{x.match ? `Asli: ${x.match.code} v${x.match.version}` : 'Tidak cocok'}</Badge>
                 </li>
               ))}
             </ul>
@@ -61,7 +62,7 @@ export default function VerifikasiSegelSection() {
         </Panel>
         <Panel title="Kontrak tersegel" desc={seals?.ok ? `${sealed.length} segel di wilayah Anda` : undefined}>
           {!seals ? (
-            <p className="text-[1.4rem] text-dim" role="status">Memuat segel…</p>
+            <SkeletonList label="Memuat segel" />
           ) : !seals.ok ? (
             <FormAlert>{seals.error}</FormAlert>
           ) : sealed.length ? (
@@ -71,7 +72,7 @@ export default function VerifikasiSegelSection() {
                   <div>
                     <strong>{x.judul}</strong>
                     <small>
-                      <code>{x.nomor}</code> · {x.villageName} · v{x.nomorVersi} · {fmtDate(x.waktuSegel)} · {x.jumlahVerifikasi} kali diverifikasi
+                      <code>{x.nomor}</code> {x.villageName}, v{x.nomorVersi}, {fmtDate(x.waktuSegel)}, {x.jumlahVerifikasi} kali diverifikasi
                     </small>
                   </div>
                   <code className="text-blue font-code text-[1.2rem]">{shortHash(x.sha256)}</code>

@@ -1,6 +1,6 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
-interface Props {
+interface ContractLinkProps {
   href: string;
   code: string;
   title: string;
@@ -8,7 +8,12 @@ interface Props {
   sub?: string;
 }
 
-export default function ContractLink({ href, code, title, sub }: Props) {
+export default function ContractLink({
+  href,
+  code,
+  title,
+  sub,
+}: ContractLinkProps) {
   return (
     <Link
       href={href}

@@ -1,10 +1,10 @@
-﻿import Hint from '@/components/atoms/Hint'
+import Hint from '@/components/atoms/Hint'
 import StepTitle from '@/components/atoms/StepTitle'
 import PartyOption from '@/components/molecules/PartyOption'
 import type { TemplateInfo } from '@/interfaces/drafting'
 import type { Counterparty } from '@/interfaces/master'
 
-interface Props {
+interface BuatKontrakPihakProps {
   info: TemplateInfo
   choices: Counterparty[]
   partyId: string
@@ -12,7 +12,7 @@ interface Props {
 }
 
 /* Wizard step 2: choose the second party among the businesses registered on the server */
-export default function BuatKontrakPihak({ info, choices, partyId, onPick }: Props) {
+export default function BuatKontrakPihak({ info, choices, partyId, onPick }: BuatKontrakPihakProps) {
   return (
     <div>
       <StepTitle>Siapa pihak keduanya?</StepTitle>

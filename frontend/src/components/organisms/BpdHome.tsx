@@ -31,7 +31,7 @@ export default function BpdHome() {
 
   return (
     <>
-      <PageHead label={`Beranda · BPD ${wilayahLabel(r)}`} title={`${greeting()}, ${session.name.split(' ')[0]}.`} desc="Awasi kontrak desa dan tindak lanjuti laporan warga. Semua data kontrak hanya bisa dibaca." />
+      <PageHead label={`Beranda, BPD ${wilayahLabel(r)}`} title={`${greeting()}, ${session.name.split(' ')[0]}.`} desc="Awasi kontrak desa dan tindak lanjuti laporan warga. Semua data kontrak hanya bisa dibaca." />
       <StatGrid cols={4}>
         <Stat label="Kontrak di desa" value={contracts.length} icon="file" to="/dashboard/kontrak" />
         <Stat label="Laporan warga baru" value={fresh.length} icon="flag" tone={fresh.length ? 'red' : 'blue'} to="/dashboard/laporan" />
@@ -47,7 +47,7 @@ export default function BpdHome() {
                   <div>
                     <strong>{x.category}</strong>
                     <small>
-                      <code>{x.id}</code> · {x.text}
+                      <code>{x.id}</code> {x.text}
                     </small>
                   </div>
                   <Btn small variant="ghost" to="/dashboard/laporan">

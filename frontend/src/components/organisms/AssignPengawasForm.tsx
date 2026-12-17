@@ -1,15 +1,15 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 import FormField from '@/components/molecules/FormField'
 import type { useAdminOversight } from '@/hooks/use-admin-oversight'
 import { jenisLabel } from '@/lib/admin/jenis-label'
 
-interface Props {
+interface AssignPengawasFormProps {
   admin: ReturnType<typeof useAdminOversight>
 }
 
 /* Pick a contract and a pengawas, then assign them */
-export default function AssignPengawasForm({ admin }: Props) {
+export default function AssignPengawasForm({ admin }: AssignPengawasFormProps) {
   const { form, setForm, contracts, people } = admin
   return (
     <form className="grid gap-12 md:grid-cols-2" noValidate onSubmit={(e) => { e.preventDefault(); admin.save() }}>
@@ -18,7 +18,7 @@ export default function AssignPengawasForm({ admin }: Props) {
           <option value="">{contracts.length ? 'Pilih kontrak' : 'Belum ada kontrak terbit'}</option>
           {contracts.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.nomor} · {c.judul}
+              {c.nomor}, {c.judul}
             </option>
           ))}
         </select>

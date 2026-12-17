@@ -1,3 +1,4 @@
+import type { ContractSignatures } from '@/interfaces/db'
 ﻿/* Dummy contract registry shapes for the design prototype. No API: data lives in data/ and in localStorage. */
 
 export type MilestoneStatus = "done" | "current" | "pending";
@@ -61,4 +62,21 @@ export interface Contract {
 
 export interface SealedContract extends Contract {
   hash: string;
+  /* signature slots of the sealed letter (public API); absent for seed and simulation contracts */
+  signatures?: ContractSignatures;
+}
+
+/* Plain-language summary of a contract for citizens */
+export interface SummaryPoints {
+  lead: string
+  items: { title: string; desc: string }[]
+}
+
+/* Totals of one village on the public registry */
+export interface VillageRecap {
+  name: string
+  total: number
+  count: number
+  sealed: number
+  avgProgress: number
 }

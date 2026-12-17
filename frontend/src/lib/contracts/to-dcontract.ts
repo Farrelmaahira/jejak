@@ -4,6 +4,7 @@ import type { DContract, Review, Version } from '@/interfaces/db'
 import type { Answers, Audit, Clause, TemplateKey } from '@/interfaces/drafting'
 import type { ContractLifecycleResponse, ContractVersionItem } from '@/lib/api/contracts'
 import { clausesFromText } from '@/lib/api/clauses-from-text'
+import { serverSignatures } from '@/lib/contracts/server-signatures'
 import { backendJenis } from '@/data/drafting'
 import { toContractStatus } from '@/lib/contracts/to-contract-status'
 import { villageById } from '@/lib/master/village-by-id'
@@ -51,6 +52,11 @@ export function toDContract(l: ContractLifecycleResponse, audit: ContractAudit |
     resolved: r.status === 'selesai',
     replies: [],
   }))
+  // A signature only counts for the version it was made on, the same rule the server seals by.
+  const signatures = serverSignatures(
+    l.signatures.filter((s) => s.versionId === l.currentVersion.id),
+    k.counterpartyNama ?? 'Pihak kedua',
+  )
   return {
     code: code || `PRK-2026-${String(k.id).padStart(3, '0')}`,
     apiId: k.id,
@@ -62,7 +68,7 @@ export function toDContract(l: ContractLifecycleResponse, audit: ContractAudit |
     createdAt: k.createdAt.slice(0, 10),
     versions,
     reviews,
-    signatures: {},
+    signatures,
     seals: l.seal ? [{ hash: l.seal.sha256, at: l.seal.waktuSegel, prev: null, versionNo: latest }] : [],
     terms: [],
     progress: [],

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import type { ContractAudit } from '@/interfaces/api'
 import type { Answers, Audit, Clause, ClauseSource, TemplateKey } from '@/interfaces/drafting'
 import { backendJenis } from '@/data/drafting'
@@ -35,6 +35,8 @@ export function useContractDraft({ template, answers, partyId, regionId, village
   const [loadingTemplate, setLoadingTemplate] = useState(false)
   const [error, setError] = useState('')
   const [model, setModel] = useState<string | null>(null)
+  // why the AI could not audit its draft; the local rule check stands in meanwhile
+  const [auditNotice, setAuditNotice] = useState<string | null>(null)
 
   const apply = (list: Clause[], source: ClauseSource) => {
     setClauses(list)
@@ -52,11 +54,13 @@ export function useContractDraft({ template, answers, partyId, regionId, village
     setError('')
     setAudit(null)
     setAi(null)
+    setAuditNotice(null)
     const r = await previewDraft(wizardPayload(template, answers, party))
     setThinking(false)
     if (!r.ok) return setError(r.code === 'AI_UNAVAILABLE' ? r.error : `Draf AI belum bisa dibuat. ${r.error}`)
     setModel(r.data.model)
     apply(r.data.clauses, 'ai')
+    setAuditNotice(r.data.auditNotice)
     if (r.data.audit) setAi({ audit: r.data.audit, original: r.data.clauses, at: nowIso() })
   }
 
@@ -64,13 +68,16 @@ export function useContractDraft({ template, answers, partyId, regionId, village
   const writeManual = async () => {
     if (!template) return
     setLoadingTemplate(true)
-    const r = await fetchDraftOptions(backendJenis[template])
+    // counterpartyId is not part of the options query, so 0 stands in for it
+    const { judul, nilai, tenggat, skemaPembayaran } = wizardPayload(template, answers, 0)
+    const r = await fetchDraftOptions(backendJenis[template], { judul, nilai, tenggat, skemaPembayaran })
     setLoadingTemplate(false)
     // shortcut: an older backend sends no clauseTemplate (or cannot be reached), so the local template keeps manual mode usable; drop draftClauses here once every backend serves clauseTemplate
     const list = r.ok && r.data.clauseTemplate?.length ? r.data.clauseTemplate : draftClauses(template, answers, draftContext(villageId!, partyId))
     setError('')
     setModel(null)
     setAi(null)
+    setAuditNotice(null)
     apply(list, 'manual')
   }
 
@@ -99,6 +106,7 @@ export function useContractDraft({ template, answers, partyId, regionId, village
     loadingTemplate,
     error,
     model,
+    auditNotice,
     fromServer: ai !== null,
     critical: audit?.findings.filter((f) => f.severity === 'kritis' && !f.applied).length ?? 0,
     // an AI draft a person changed is recorded as a manual version

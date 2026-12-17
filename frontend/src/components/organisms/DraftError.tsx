@@ -1,7 +1,7 @@
-﻿import Btn from "@/components/atoms/Btn";
+import Btn from "@/components/atoms/Btn";
 import FormAlert from "@/components/atoms/FormAlert";
 
-interface Props {
+interface DraftErrorProps {
   error: string;
   loadingTemplate: boolean;
   onRetry: () => void;
@@ -14,7 +14,7 @@ export default function DraftError({
   loadingTemplate,
   onRetry,
   onManual,
-}: Props) {
+}: DraftErrorProps) {
   return (
     <div className="grid gap-14 justify-items-start">
       <FormAlert>{error}</FormAlert>

@@ -1,4 +1,4 @@
-﻿import PillButton from "@/components/atoms/PillButton";
+import PillButton from "@/components/atoms/PillButton";
 import OptionCards from "@/components/molecules/OptionCards";
 import TextField from "@/components/molecules/TextField";
 import { typeHints } from "@/data/auth";
@@ -6,7 +6,7 @@ import { counterpartyTypes } from "@/data/master";
 import type { AuthError } from "@/interfaces/auth";
 import type { CounterpartyType } from "@/interfaces/master";
 
-interface Props {
+interface RegisterBusinessStepProps {
   business: string;
   type: CounterpartyType | null;
   npwp: string;
@@ -30,7 +30,7 @@ export default function RegisterBusinessStep({
   onNpwp,
   onAddress,
   onBack,
-}: Props) {
+}: RegisterBusinessStepProps) {
   const fieldError = (f: string) =>
     error?.field === f ? error.error : undefined;
 

@@ -1,11 +1,11 @@
-interface Props {
+interface ToggleSwitchProps {
   label: string
   checked: boolean
   onChange: (checked: boolean) => void
 }
 
 /* On/off switch with a text label, built on a real checkbox */
-export default function ToggleSwitch({ label, checked, onChange }: Props) {
+export default function ToggleSwitch({ label, checked, onChange }: ToggleSwitchProps) {
   return (
     <label className="items-center cursor-pointer flex text-[1.6rem] gap-12 relative w-fit">
       <input className="peer h-[1px] opacity-[0] pointer-events-none absolute w-[1px]" type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />

@@ -1,13 +1,13 @@
-﻿import { ReactNode } from "react";
+import { ReactNode } from "react";
 
-interface Props {
+interface PageHeadProps {
   label: string;
   title: string;
   desc?: string;
   actions?: ReactNode;
 }
 
-export default function PageHead({ label, title, desc, actions }: Props) {
+export default function PageHead({ label, title, desc, actions }: PageHeadProps) {
   return (
     <header className="items-center flex flex-wrap gap-y-16 gap-x-24 justify-between pt-16 px-0 pb-4">
       <div>

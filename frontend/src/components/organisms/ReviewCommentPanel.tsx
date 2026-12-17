@@ -1,21 +1,21 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import FormField from '@/components/molecules/FormField'
 import Panel from '@/components/molecules/Panel'
 import type { useReviewForm } from '@/hooks/use-review-form'
 
-interface Props {
+interface ReviewCommentPanelProps {
   form: ReturnType<typeof useReviewForm>
 }
 
 /* The second party picks a clause, reads it, and writes a comment on it */
-export default function ReviewCommentPanel({ form }: Props) {
+export default function ReviewCommentPanel({ form }: ReviewCommentPanelProps) {
   return (
     <Panel title="Tambah komentar">
       <FormField label="Pasal">
         <select value={form.clauseKey} onChange={(e) => form.setClauseKey(e.target.value)}>
           {form.ver.clauses.map((cl, i) => (
             <option key={cl.key} value={cl.key}>
-              Pasal {i + 1} · {cl.title}
+              Pasal {i + 1}, {cl.title}
             </option>
           ))}
         </select>

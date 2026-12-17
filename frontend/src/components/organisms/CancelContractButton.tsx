@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -11,10 +11,10 @@ import { withStatus } from '@/lib/db/with-status'
 import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 
-interface Props { c: DContract; session: Session }
+interface CancelContractButtonProps { c: DContract; session: Session }
 
 /* Cancel a contract that is still a draft (DELETE /contracts/{id}). Only the village, only server contracts, only before signing. */
-export default function CancelContractButton({ c, session }: Props) {
+export default function CancelContractButton({ c, session }: CancelContractButtonProps) {
   const confirm = useConfirm()
   const router = useRouter()
   const [busy, setBusy] = useState(false)

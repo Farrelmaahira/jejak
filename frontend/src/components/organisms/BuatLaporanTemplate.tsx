@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import FormAlert from '@/components/atoms/FormAlert'
 import Empty from '@/components/molecules/Empty'
@@ -8,6 +8,7 @@ import Panel from '@/components/molecules/Panel'
 import BuatLaporanForm from '@/components/organisms/BuatLaporanForm'
 import ReportSent from '@/components/organisms/ReportSent'
 import { useBuatLaporan } from '@/hooks/use-buat-laporan'
+import SkeletonLines from '@/components/molecules/SkeletonLines'
 
 export default function BuatLaporanTemplate() {
   const report = useBuatLaporan()
@@ -21,7 +22,7 @@ export default function BuatLaporanTemplate() {
         {report.loadError ? (
           <FormAlert>{report.loadError}</FormAlert>
         ) : !report.registry ? (
-          <p className="text-[1.4rem] text-dim" role="status">Memuat kontrak desa…</p>
+          <SkeletonLines label="Memuat kontrak desa" lines={4} />
         ) : !report.contracts.length ? (
           <Empty title="Belum ada kontrak yang dipublikasikan." text="Laporan bisa dikirim setelah desa mempublikasikan kontraknya." />
         ) : (

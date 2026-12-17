@@ -1,12 +1,12 @@
-﻿import MilestoneItem from "@/components/molecules/MilestoneItem";
+import MilestoneItem from "@/components/molecules/MilestoneItem";
 import type { SealedContract } from "@/interfaces/contract";
 
-interface Props {
+interface ProgressCardProps {
   c: SealedContract;
 }
 
 /* Blue card: progress, payment and the milestones of the work */
-export default function ProgressCard({ c }: Props) {
+export default function ProgressCard({ c }: ProgressCardProps) {
   return (
     <div className="bg-blue rounded-[1.6rem] text-white p-28">
       <div className="items-baseline flex justify-between [&_p]:text-[1.3rem] [&_p]:opacity-[0.8] [&_p]:uppercase [&_strong]:text-[6rem] [&_strong]:font-[300] [&_strong]:tracking-[-0.04em] [&_strong]:leading-[1]">

@@ -1,15 +1,15 @@
-﻿import Stat from '@/components/molecules/Stat'
+import Stat from '@/components/molecules/Stat'
 import StatGrid from '@/components/molecules/StatGrid'
 import type { useDesaHome } from '@/hooks/use-desa-home'
 import { rpShort } from '@/lib/dash/rp-short'
 import { daysUntil } from '@/lib/dates/days-until'
 
-interface Props {
+interface DesaStatsProps {
   home: ReturnType<typeof useDesaHome>
 }
 
 /* Five numbers: active contracts, value, terms due, unanswered reports, integrity. Server metrics replace the local ones once loaded. */
-export default function DesaStats({ home: h }: Props) {
+export default function DesaStats({ home: h }: DesaStatsProps) {
   const m = h.metrics
   return (
     <StatGrid cols={5}>

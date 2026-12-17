@@ -1,8 +1,8 @@
-﻿import Check from "@/components/atoms/Check";
+import Check from "@/components/atoms/Check";
 import Cross from "@/components/atoms/Cross";
 import PillButton from "@/components/atoms/PillButton";
 
-interface Props {
+interface HashPanelProps {
   sealed: string;
   scramble: string;
   liveHash: string;
@@ -17,7 +17,7 @@ export default function HashPanel({
   liveHash,
   onSeal,
   onRestore,
-}: Props) {
+}: HashPanelProps) {
   const changed =
     sealed && liveHash
       ? [...liveHash].filter((ch, i) => ch !== sealed[i]).length

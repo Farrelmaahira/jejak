@@ -7,6 +7,8 @@ export function clausesFromText(text: string): Clause[] {
   const out: Clause[] = []
   for (const raw of text.split('\n')) {
     const line = raw.trim()
+    // the closing sentence and the text signature block end the clauses; the letter draws its own signature slots
+    if (out.length && /^demikian\b/i.test(line)) break
     if (HEADING.test(line)) out.push({ title: line.replace(HEADING, '') || line, text: '' })
     else if (line && out.length) out[out.length - 1].text = `${out[out.length - 1].text} ${line}`.trim()
   }

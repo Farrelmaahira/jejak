@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import type { ReactNode } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { cn } from "@/lib/utils";
 
-interface Props {
+interface DragItemProps {
   id: string;
   children: ReactNode;
   className?: string;
@@ -18,7 +18,7 @@ export default function DragItem({
   className,
   onPick,
   disabled,
-}: Props) {
+}: DragItemProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id,
     disabled,

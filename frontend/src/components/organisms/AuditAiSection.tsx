@@ -1,6 +1,5 @@
-﻿'use client'
+'use client'
 
-import type { TabProps } from '@/interfaces/dash'
 import { isEditable } from '@/lib/db/is-editable'
 import AuditPanel from '@/components/organisms/AuditPanel'
 import { latestVersion } from '@/lib/db/latest-version'
@@ -10,8 +9,15 @@ import { fmtDate } from '@/lib/dates/fmt-date'
 import Badge from '@/components/atoms/Badge'
 import Locked from '@/components/atoms/Locked'
 import SourceBadge from '@/components/atoms/SourceBadge'
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
 
-export default function AuditAiSection({ c, session }: TabProps) {
+interface AuditAiSectionProps {
+  c: DContract
+  session: Session
+}
+
+export default function AuditAiSection({ c, session }: AuditAiSectionProps) {
   const canApply = session.role.role === 'perangkat_desa' && isEditable(c)
   return (
     <div className="items-stretch grid gap-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">
@@ -23,7 +29,7 @@ export default function AuditAiSection({ c, session }: TabProps) {
               <div>
                 <strong>Versi {v.no} <SourceBadge source={v.source} /></strong>
                 <small>
-                  {fmtDate(v.at)} · {v.audit.findings.filter((f) => !f.applied).length} temuan terbuka
+                  {fmtDate(v.at)}, {v.audit.findings.filter((f) => !f.applied).length} temuan terbuka
                 </small>
               </div>
               <Badge tone={v.audit.score >= 85 ? 'done' : v.audit.score >= 65 ? 'tint' : 'red'}>{v.audit.score}/100</Badge>

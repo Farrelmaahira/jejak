@@ -22,7 +22,7 @@ export function notificationsFor(s: Session, d: Db): Notif[] {
   for (const c of contracts) {
     const step = nextStep(c)
     if (!step || step.who !== r.role || (r.role === 'perangkat_desa' && (step.tab === 'progres' || step.tab === 'termin'))) continue
-    list.push({ id: `step:${c.code}:${c.status}:${step.tab}:${c.versions.length}`, kind: 'tindakan', title: step.text, text: `${c.code} · ${c.title}`, to: `/dashboard/kontrak/${c.code}?tab=${step.tab}`, at: lastAt(c.code), tone: 'blue' })
+    list.push({ id: `step:${c.code}:${c.status}:${step.tab}:${c.versions.length}`, kind: 'tindakan', title: step.text, text: `${c.code}, ${c.title}`, to: `/dashboard/kontrak/${c.code}?tab=${step.tab}`, at: lastAt(c.code), tone: 'blue' })
   }
 
   const needsMe = reports.filter((x) =>
@@ -30,7 +30,7 @@ export function notificationsFor(s: Session, d: Db): Notif[] {
   )
   for (const x of needsMe) {
     const title = r.role === 'perangkat_desa' ? 'Laporan warga perlu ditanggapi' : r.role === 'bpd' ? 'Laporan warga baru perlu diverifikasi' : 'Laporan diteruskan BPD'
-    list.push({ id: `rep:${x.id}:${x.flow}:${x.actions.length}`, kind: 'tindakan', title, text: `${x.id} · ${x.category}`, to: `/dashboard/kontrak/${x.contractCode}?tab=laporan`, at: x.actions.at(-1)?.at ?? (/^\d{4}-/.test(x.date) ? x.date : lastAt(x.contractCode)), tone: 'red' })
+    list.push({ id: `rep:${x.id}:${x.flow}:${x.actions.length}`, kind: 'tindakan', title, text: `${x.id}, ${x.category}`, to: `/dashboard/kontrak/${x.contractCode}?tab=laporan`, at: x.actions.at(-1)?.at ?? (/^\d{4}-/.test(x.date) ? x.date : lastAt(x.contractCode)), tone: 'red' })
   }
 
   if (r.role === 'perangkat_desa' || r.role === 'pihak_kedua') {
@@ -42,7 +42,7 @@ export function notificationsFor(s: Session, d: Db): Notif[] {
           id: `term:${c.code}:${t.no}`,
           kind: 'tindakan',
           title: `${t.label} ${late ? 'lewat jatuh tempo' : `jatuh tempo ${fmtDate(t.planDate)}`}`,
-          text: `${c.code} · ${c.title}`,
+          text: `${c.code}, ${c.title}`,
           to: `/dashboard/kontrak/${c.code}?tab=termin`,
           at: t.planDate,
           tone: late ? 'red' : 'ink',

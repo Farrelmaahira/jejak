@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import FormAlert from '@/components/atoms/FormAlert'
 import PillButton from '@/components/atoms/PillButton'
 import DemoAccounts from '@/components/molecules/DemoAccounts'
@@ -8,7 +8,7 @@ import TextField from '@/components/molecules/TextField'
 import type { AuthError } from '@/interfaces/auth'
 import { rememberEmail } from '@/lib/auth/remember-email'
 
-interface Props {
+interface LoginCredentialsStepProps {
   email: string
   password: string
   error: AuthError | null
@@ -20,7 +20,7 @@ interface Props {
   onPickDemo: (email: string, password: string) => void
 }
 
-export default function LoginCredentialsStep({ email, password, error, busy, resent, onEmail, onPassword, onResend, onPickDemo }: Props) {
+export default function LoginCredentialsStep({ email, password, error, busy, resent, onEmail, onPassword, onResend, onPickDemo }: LoginCredentialsStepProps) {
   const fieldError = (f: string) => (error?.field === f ? error.error : undefined)
 
   return (

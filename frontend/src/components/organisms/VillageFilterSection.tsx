@@ -3,47 +3,17 @@
 import { useMemo } from 'react'
 import Bar from '@/components/atoms/Bar'
 import type { SealedContract } from '@/interfaces/contract'
+import { shortAmount } from '@/lib/contracts/short-amount'
+import { villageRecap } from '@/lib/contracts/village-recap'
 
-interface Props {
+interface VillageFilterSectionProps {
   registry: SealedContract[]
   active: string | null
   onPick: (village: string | null) => void
 }
 
-interface VillageRecap {
-  name: string
-  total: number
-  count: number
-  sealed: number
-  avgProgress: number
-}
-
-const recap = (registry: SealedContract[]): VillageRecap[] => {
-  const map = new Map<string, VillageRecap & { progressSum: number }>()
-  for (const c of registry) {
-    let v = map.get(c.village)
-    if (!v) {
-      v = { name: c.village, total: 0, count: 0, sealed: 0, avgProgress: 0, progressSum: 0 }
-      map.set(c.village, v)
-    }
-    v.total += c.value
-    v.count += 1
-    v.progressSum += c.progress
-    if (c.hash) v.sealed += 1
-  }
-  return [...map.values()]
-    .map(({ progressSum, ...v }) => ({ ...v, avgProgress: v.count ? Math.round(progressSum / v.count) : 0 }))
-    .sort((a, b) => b.total - a.total)
-}
-
-const shortRp = (n: number) => {
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} M`
-  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 0 })} jt`
-  return n.toLocaleString('id-ID')
-}
-
-export default function VillageFilterSection({ registry, active, onPick }: Props) {
-  const villages = useMemo(() => recap(registry), [registry])
+export default function VillageFilterSection({ registry, active, onPick }: VillageFilterSectionProps) {
+  const villages = useMemo(() => villageRecap(registry), [registry])
   if (villages.length < 2) return null
 
   return (
@@ -77,10 +47,10 @@ export default function VillageFilterSection({ registry, active, onPick }: Props
                 <p className="text-[1.2rem] uppercase tracking-[0.06em] text-dim">{v.name}</p>
                 <p className="text-[4.2rem] font-[300] tracking-[-0.04em] leading-[1] [&_small]:text-[0.45em] [&_small]:tracking-0 [&_small]:opacity-80">
                   <small>Rp</small>
-                  {shortRp(v.total)}
+                  {shortAmount(v.total)}
                 </p>
                 <p className="text-[1.4rem] text-dim">
-                  {v.count} perjanjian · {v.sealed} tersegel
+                  {v.count} perjanjian, {v.sealed} tersegel
                 </p>
                 <div className="flex items-center gap-10">
                   <Bar value={v.avgProgress} />

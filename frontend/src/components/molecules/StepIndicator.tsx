@@ -1,12 +1,12 @@
 import Check from '@/components/atoms/Check'
 
-interface Props {
+interface StepIndicatorProps {
   steps: string[]
   current: number
 }
 
 /* Numbered progress for multi-step forms: done steps get a check, the current one is filled */
-export default function StepIndicator({ steps, current }: Props) {
+export default function StepIndicator({ steps, current }: StepIndicatorProps) {
   return (
     <ol className="grid gap-8 [grid-auto-columns:1fr] grid-flow-col list-none list-outside mb-28 [&_li]:border-t-[0.3rem] [&_li]:border-t-[#e3e3e0] [&_li]:[border-top-style:solid] [&_li]:flex [&_li]:flex-col [&_li]:text-[1.2rem] [&_li]:gap-6 [&_li]:opacity-[0.55] [&_li]:pt-10 [&_li]:[transition:border-color_0.4s_var(--ease-jejak),_opacity_0.4s] auth-steps" aria-label={`Langkah ${current + 1} dari ${steps.length}`}>
       {steps.map((s, i) => (

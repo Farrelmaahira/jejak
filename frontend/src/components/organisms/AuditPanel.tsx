@@ -1,18 +1,18 @@
-﻿'use client'
+'use client'
 
 import type { Audit } from '@/interfaces/drafting'
 import { fmtDate } from '@/lib/dates/fmt-date'
 import Badge from '@/components/atoms/Badge'
 import Btn from '@/components/atoms/Btn'
 
-interface Props { audit: Audit; onApply?: (id: string) => void; readOnly?: boolean; /* the findings come from the AI server, not the local rules */ fromServer?: boolean }
+interface AuditPanelProps { audit: Audit; onApply?: (id: string) => void; readOnly?: boolean; /* the findings come from the AI server, not the local rules */ fromServer?: boolean }
 
 const SEV: Record<'kritis' | 'saran', string> = {
   kritis: "[.d-findings_&]:bg-red [.d-findings_&]:text-white",
   saran: "[.d-findings_&]:bg-blue [.d-findings_&]:text-white",
 }
 
-export default function AuditPanel({ audit, onApply, readOnly, fromServer }: Props) {
+export default function AuditPanel({ audit, onApply, readOnly, fromServer }: AuditPanelProps) {
   const open = audit.findings.filter((f) => !f.applied)
   const done = audit.findings.filter((f) => f.applied)
   return (

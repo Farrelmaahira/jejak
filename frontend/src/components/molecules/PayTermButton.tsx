@@ -1,11 +1,11 @@
-﻿'use client'
+'use client'
 
 import Btn from '@/components/atoms/Btn'
 import { useConfirm } from '@/hooks/use-confirm'
 import type { Term } from '@/interfaces/db'
 import { formatRp } from '@/lib/contracts/format-rp'
 
-interface Props {
+interface PayTermButtonProps {
   term: Term
   overdue: boolean
   disabled: boolean
@@ -13,7 +13,7 @@ interface Props {
 }
 
 /* "Tandai dibayar", after the user confirms the amount */
-export default function PayTermButton({ term, overdue, disabled, onPay }: Props) {
+export default function PayTermButton({ term, overdue, disabled, onPay }: PayTermButtonProps) {
   const confirm = useConfirm()
   return (
     <Btn

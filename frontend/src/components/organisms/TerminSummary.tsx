@@ -1,4 +1,4 @@
-﻿import Callout from '@/components/atoms/Callout'
+import Callout from '@/components/atoms/Callout'
 import Stat from '@/components/molecules/Stat'
 import StatGrid from '@/components/molecules/StatGrid'
 import type { DContract } from '@/interfaces/db'
@@ -7,8 +7,12 @@ import { paymentSummary } from '@/lib/db/payment-summary'
 import { paidOf } from '@/lib/db/paid-of'
 import { valueOf } from '@/lib/db/value-of'
 
+interface TerminSummaryProps {
+  c: DContract
+}
+
 /* Contract value, how much is paid, physical progress, and a warning when payment runs ahead of the work */
-export default function TerminSummary({ c }: { c: DContract }) {
+export default function TerminSummary({ c }: TerminSummaryProps) {
   const { paidPct, progress, ahead } = paymentSummary(c)
   return (
     <>

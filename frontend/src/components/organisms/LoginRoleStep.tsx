@@ -1,9 +1,9 @@
-﻿import FormAlert from '@/components/atoms/FormAlert'
+import FormAlert from '@/components/atoms/FormAlert'
 import PillButton from '@/components/atoms/PillButton'
 import RoleChoice from '@/components/molecules/RoleChoice'
 import type { AuthError, UserRole } from '@/interfaces/auth'
 
-interface Props {
+interface LoginRoleStepProps {
   roles: UserRole[]
   roleId: string | null
   error: AuthError | null
@@ -11,7 +11,7 @@ interface Props {
   onBack: () => void
 }
 
-export default function LoginRoleStep({ roles, roleId, error, onRole, onBack }: Props) {
+export default function LoginRoleStep({ roles, roleId, error, onRole, onBack }: LoginRoleStepProps) {
   return (
     <div className="[animation:pop_0.35s_ease-out] grid gap-20" key="role">
       {error && <FormAlert>{error.error}</FormAlert>}

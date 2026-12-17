@@ -1,4 +1,5 @@
-﻿import Badge from "@/components/atoms/Badge";
+import AuditUnavailableNotice from "@/components/molecules/AuditUnavailableNotice";
+import Badge from "@/components/atoms/Badge";
 import Hint from "@/components/atoms/Hint";
 import StepTitle from "@/components/atoms/StepTitle";
 import AuditPanel from "@/components/organisms/AuditPanel";
@@ -10,7 +11,7 @@ import type { TemplateInfo, TemplateKey } from "@/interfaces/drafting";
 import type { useContractDraft } from "@/hooks/use-contract-draft";
 import { backendJenis } from "@/data/drafting";
 
-interface Props {
+interface BuatKontrakDrafProps {
   info: TemplateInfo;
   template: TemplateKey;
   draft: ReturnType<typeof useContractDraft>;
@@ -24,7 +25,7 @@ export default function BuatKontrakDraf({
   draft,
   onRetry,
   onManual,
-}: Props) {
+}: BuatKontrakDrafProps) {
   const {
     clauses,
     audit,
@@ -84,7 +85,10 @@ export default function BuatKontrakDraf({
           </>
         )}
       </div>
-      <AuditPanel audit={audit} onApply={applySuggestion} fromServer={draft.fromServer} />
+      <div className="grid gap-16">
+        {draft.auditNotice && <AuditUnavailableNotice message={draft.auditNotice} />}
+        <AuditPanel audit={audit} onApply={applySuggestion} fromServer={draft.fromServer} />
+      </div>
     </div>
   );
 }

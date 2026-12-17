@@ -1,12 +1,16 @@
-﻿'use client'
+'use client'
 
 import dynamic from 'next/dynamic'
-import Hint from '@/components/atoms/Hint'
+import SkeletonCards from '@/components/molecules/SkeletonCards'
+import type { ClauseEditorProps } from '@/components/organisms/ClauseEditor'
 
 // The clause editor is only needed once a draft is open for editing.
-const ClauseEditorLazy = dynamic(() => import('@/components/organisms/ClauseEditor'), {
+const ClauseEditor = dynamic(() => import('@/components/organisms/ClauseEditor'), {
   ssr: false,
-  loading: () => <Hint>Memuat editor pasal…</Hint>,
+  loading: () => <SkeletonCards label="Memuat editor pasal" />,
 })
 
-export default ClauseEditorLazy
+/* ClauseEditor, loaded only when it is first shown */
+export default function ClauseEditorLazy(props: ClauseEditorProps) {
+  return <ClauseEditor {...props} />
+}

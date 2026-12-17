@@ -1,4 +1,4 @@
-﻿import Illustration from '@/components/atoms/Illustration'
+import Illustration from '@/components/atoms/Illustration'
 import TypeIcon from '@/components/atoms/TypeIcon'
 import DragItem from '@/components/molecules/DragItem'
 import DropZone from '@/components/molecules/DropZone'
@@ -7,14 +7,14 @@ import TypeCardBody from '@/components/molecules/TypeCardBody'
 import { types } from '@/data/simulator'
 import { cn } from '@/lib/utils'
 
-interface Props {
+interface StepTypeProps {
   type: string | null
   message: string | null
   onChoose: (id: string) => void
   onClear: () => void
 }
 
-export default function StepType({ type, message, onChoose, onClear }: Props) {
+export default function StepType({ type, message, onChoose, onClear }: StepTypeProps) {
   return (
     <>
       <div className="grid gap-20 lg:[align-items:start] lg:gap-30 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">

@@ -1,8 +1,8 @@
-﻿'use client'
+'use client'
 
-interface Props<T extends string> { items: { key: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void }
+interface ChipsProps<T extends string> { items: { key: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void }
 
-export default function Chips<T extends string>({ items, value, onChange }: Props<T>) {
+export default function Chips<T extends string>({ items, value, onChange }: ChipsProps<T>) {
   return (
     <div className="flex flex-wrap gap-6 [&_button]:items-center [&_button]:bg-white [&_button]:border-[0.15rem] [&_button]:border-[#dcdcd8] [&_button]:border-solid [&_button]:rounded-[3rem] [&_button]:[color:inherit] [&_button]:inline-flex [&_button]:text-[1.35rem] [&_button]:gap-8 [&_button]:min-h-38 [&_button]:py-0 [&_button]:px-14 [&_button]:[transition:border-color_0.2s,_background_0.2s,_color_0.2s] [&_button:hover]:border-ink [&_button_span]:text-[1.2rem] [&_button_span]:text-dim d-chips">
       {items.map((i) => (

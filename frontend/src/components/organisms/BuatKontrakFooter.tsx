@@ -1,6 +1,6 @@
-﻿import Btn from "@/components/atoms/Btn";
+import Btn from "@/components/atoms/Btn";
 
-interface Props {
+interface BuatKontrakFooterProps {
   step: number;
   busy: boolean;
   thinking: boolean;
@@ -25,7 +25,7 @@ export default function BuatKontrakFooter({
   onNext,
   onManual,
   onFinish,
-}: Props) {
+}: BuatKontrakFooterProps) {
   return (
     <footer className="items-center border-t-[0.1rem] border-t-[#ececea] [border-top-style:solid] flex flex-wrap gap-10 justify-between pt-20">
       {step > 0 && !thinking ? (

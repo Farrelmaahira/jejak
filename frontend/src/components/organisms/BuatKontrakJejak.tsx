@@ -5,28 +5,26 @@ import ConfirmCritical from '@/components/molecules/ConfirmCritical'
 import SummaryList from '@/components/molecules/SummaryList'
 import BuatKontrakSurat from '@/components/organisms/BuatKontrakSurat'
 import type { Answers, Audit, Clause, TemplateInfo, TemplateKey } from '@/interfaces/drafting'
-import type { useLetterSigning } from '@/hooks/use-letter-signing'
 import { fmtDate } from '@/lib/dates/fmt-date'
 import { formatRp } from '@/lib/contracts/format-rp'
 
-interface Props {
+interface BuatKontrakJejakProps {
   info: TemplateInfo
   template: TemplateKey
   partyName?: string
   partyId: string
   villageId: string
-  signerName: string
   answers: Answers
   clauses: Clause[]
   audit: Audit
   critical: number
   confirmed: boolean
   onConfirm: (checked: boolean) => void
-  letter: ReturnType<typeof useLetterSigning>
+  letterDate: string
 }
 
-/* Wizard step 5: summary of the answers, the audit score and the letter to sign */
-export default function BuatKontrakJejak({ info, template, partyName, partyId, villageId, signerName, answers, clauses, audit, critical, confirmed, onConfirm, letter }: Props) {
+/* Wizard step 5: summary of the answers, the audit score and the letter preview */
+export default function BuatKontrakJejak({ info, template, partyName, partyId, villageId, answers, clauses, audit, critical, confirmed, onConfirm, letterDate }: BuatKontrakJejakProps) {
   return (
     <div>
       <StepTitle>Periksa lalu simpan</StepTitle>
@@ -48,7 +46,7 @@ export default function BuatKontrakJejak({ info, template, partyName, partyId, v
         </Callout>
       )}
       {critical > 0 && <ConfirmCritical count={critical} checked={confirmed} onChange={onConfirm} />}
-      <BuatKontrakSurat template={template} answers={answers} clauses={clauses} villageId={villageId} partyId={partyId} signerName={signerName} letter={letter} />
+      <BuatKontrakSurat template={template} answers={answers} clauses={clauses} villageId={villageId} partyId={partyId} date={letterDate} />
     </div>
   )
 }

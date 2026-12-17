@@ -1,12 +1,12 @@
-﻿import { formatRp } from "@/lib/contracts/format-rp";
+import { formatRp } from "@/lib/contracts/format-rp";
 import type { SealedContract } from "@/interfaces/contract";
 
-interface Props {
+interface ContractFactsProps {
   c: SealedContract;
 }
 
 /* Parties, value, term and start date; parts the village chose to hide say so */
-export default function ContractFacts({ c }: Props) {
+export default function ContractFacts({ c }: ContractFactsProps) {
   const hides = (f: string) => Boolean(c.hidden?.includes(f));
 
   return (

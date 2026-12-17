@@ -1,4 +1,4 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 import FormField from '@/components/molecules/FormField'
 import ClauseEditor from '@/components/organisms/ClauseEditorLazy'
@@ -6,7 +6,7 @@ import { backendJenis } from '@/data/drafting'
 import type { useDraftEditor } from '@/hooks/use-draft-editor'
 import type { DContract } from '@/interfaces/db'
 
-interface Props {
+interface DraftEditBodyProps {
   c: DContract
   editor: ReturnType<typeof useDraftEditor>
   /* the second party asked for changes: a note is asked for and the save sends a new version */
@@ -14,7 +14,7 @@ interface Props {
 }
 
 /* Editing the clauses: the editor, the change note when revising, errors, and save or cancel */
-export default function DraftEditBody({ c, editor: e, revising }: Props) {
+export default function DraftEditBody({ c, editor: e, revising }: DraftEditBodyProps) {
   return (
     <>
       <ClauseEditor clauses={e.draft} onChange={e.change} jenis={backendJenis[c.template]} />

@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { FormEvent, useEffect, useState } from 'react'
 import { useDash } from '@/hooks/use-dash'
@@ -14,6 +14,7 @@ import { regionById } from '@/lib/master/region-by-id'
 import Panel from '@/components/molecules/Panel'
 import Badge from '@/components/atoms/Badge'
 import Icon from '@/components/atoms/Icon'
+import SkeletonLines from '@/components/molecules/SkeletonLines'
 
 export default function ProfilWarga() {
   const { session } = useDash()
@@ -64,7 +65,7 @@ export default function ProfilWarga() {
           </div>
           <div>
             <dt>Nomor HP</dt>
-            <dd>{onServer ? (phone === null ? 'Memuat…' : phone || '-') : (u?.phone ?? '-')}</dd>
+            <dd>{onServer ? (phone === null ? <SkeletonLines label="Memuat nomor telepon" lines={1} /> : phone || '-') : (u?.phone ?? '-')}</dd>
           </div>
           <div>
             <dt>Desa domisili</dt>

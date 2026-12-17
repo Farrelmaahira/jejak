@@ -8,7 +8,7 @@ import type { Session } from "@/interfaces/auth";
 import type { NavItem } from "@/interfaces/dash";
 import { cn } from "@/lib/utils";
 
-interface Props {
+interface DashSidebarProps {
   session: Session;
   items: NavItem[];
   path: string;
@@ -28,7 +28,7 @@ export default function DashSidebar({
   onClose,
   onReset,
   onSwitched,
-}: Props) {
+}: DashSidebarProps) {
   return (
     <aside
       className={cn(

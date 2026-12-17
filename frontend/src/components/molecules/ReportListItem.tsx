@@ -1,11 +1,11 @@
-﻿import { reportStatuses } from '@/data/report-statuses'
+import { reportStatuses } from '@/data/report-statuses'
 import type { Report } from '@/interfaces/contract'
 
-interface Props {
+interface ReportListItemProps {
   report: Report
 }
 
-export default function ReportListItem({ report: r }: Props) {
+export default function ReportListItem({ report: r }: ReportListItemProps) {
   return (
     <li>
       <div className="flex font-code text-[1.2rem] justify-between opacity-[0.6]">
@@ -15,7 +15,7 @@ export default function ReportListItem({ report: r }: Props) {
       <strong>{r.category}</strong>
       <p>{r.text}</p>
       <p className="mt-8 opacity-[0.6]">
-        Merujuk pasal {r.clause} · {r.reporter}
+        Merujuk pasal {r.clause}, {r.reporter}
       </p>
       <ol className="flex flex-wrap gap-6 list-none list-outside mt-14 [&_li]:border-[0.1rem] [&_li]:border-[rgba(15,_15,_23,_0.25)] [&_li]:border-solid [&_li]:rounded-[3rem] [&_li]:text-[1.1rem] [&_li]:opacity-[0.6] [&_li]:py-4 [&_li]:px-10 [&_li]:uppercase status-steps">
         {reportStatuses.map((s, i) => (

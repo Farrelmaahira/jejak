@@ -16,6 +16,8 @@ export interface PublicContractDetail extends PublicContractSummary {
   klausulList: string[]
   integrityScore: number
   sha256Hash?: string
+  /* signatures of the latest version, without signer identity */
+  tandaTangan?: { id: number; peranPihak: 'pertama' | 'kedua'; waktu: string }[]
   /* plan section 7.10: work and payment summary without notes or reporter names */
   progres?: {
     persenTerakhir: number

@@ -5,12 +5,20 @@ import Panel from "@/components/molecules/Panel";
 import ProgressHistory from "@/components/molecules/ProgressHistory";
 import ProgressFormPanel from "@/components/organisms/ProgressFormPanel";
 import { useProgressForm } from "@/hooks/use-progress-form";
-import type { TerminSectionProps } from "@/interfaces/dash";
 import { progressLockText } from "@/lib/dash/progress-lock-text";
 import { setSelfReport } from "@/lib/db/set-self-report";
 import { progressOf } from "@/lib/db/progress-of";
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
 
-export default function ProgresSection({ c, session, server, reload }: TerminSectionProps) {
+interface ProgresSectionProps {
+  c: DContract
+  session: Session
+  server: boolean
+  reload: () => void
+}
+
+export default function ProgresSection({ c, session, server, reload }: ProgresSectionProps) {
   const form = useProgressForm(c, session, reload);
   const role = session.role.role;
   const running = c.status === "berjalan";

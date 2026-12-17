@@ -1,16 +1,16 @@
-﻿import Icon from "@/components/atoms/Icon";
+import Icon from "@/components/atoms/Icon";
 import { roleLabels } from "@/data/auth";
 import type { Session } from "@/interfaces/auth";
 import { switchRole } from "@/lib/auth/switch-role";
 import { wilayahLabel } from "@/lib/auth/wilayah-label";
 
-interface Props {
+interface SidebarRoleCardProps {
   session: Session;
   onSwitched: () => void;
 }
 
 /* "Masuk sebagai": the active role and area, with a switch when the account has several roles */
-export default function SidebarRoleCard({ session, onSwitched }: Props) {
+export default function SidebarRoleCard({ session, onSwitched }: SidebarRoleCardProps) {
   const role = session.role;
   return (
     <div className="bg-deep rounded-[1.6rem] grid gap-3 p-16 [&_strong]:text-[1.8rem] [&_strong]:font-[450] lg:[.is-collapsed_&]:hidden">
@@ -40,7 +40,7 @@ export default function SidebarRoleCard({ session, onSwitched }: Props) {
           >
             {session.roles.map((r) => (
               <option key={r.id} value={r.id}>
-                {roleLabels[r.role]} · {wilayahLabel(r)}
+                {roleLabels[r.role]}, {wilayahLabel(r)}
               </option>
             ))}
           </select>

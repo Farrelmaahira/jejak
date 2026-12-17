@@ -5,9 +5,15 @@ import ReviewCommentPanel from '@/components/organisms/ReviewCommentPanel'
 import ReviewComments from '@/components/organisms/ReviewComments'
 import ReviewDecisionPanel from '@/components/organisms/ReviewDecisionPanel'
 import { useReviewForm } from '@/hooks/use-review-form'
-import type { TabProps } from '@/interfaces/dash'
+import type { DContract } from '@/interfaces/db'
+import type { Session } from '@/interfaces/auth'
 
-export default function PeninjauanSection({ c, session }: TabProps) {
+interface PeninjauanSectionProps {
+  c: DContract
+  session: Session
+}
+
+export default function PeninjauanSection({ c, session }: PeninjauanSectionProps) {
   const form = useReviewForm(c, session)
   const role = session.role.role
   const isPihak = role === 'pihak_kedua'

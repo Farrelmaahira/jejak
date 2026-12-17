@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import Hint from '@/components/atoms/Hint'
 import DataTable from '@/components/molecules/DataTable'
 import type { AuditLogItem } from '@/interfaces/api'
@@ -6,14 +6,14 @@ import { auditLabelOf } from '@/lib/dash/audit-label-of'
 import { roleLabelOf } from '@/lib/dash/role-label-of'
 import { fmtDateTime } from '@/lib/dates/fmt-date-time'
 
-interface Props {
+interface AuditTrailTableProps {
   rows: AuditLogItem[]
   /* regency auditors also see which village each row is from */
   withVillage: boolean
 }
 
 /* One row per recorded action: when, who, what, on which contract */
-export default function AuditTrailTable({ rows, withVillage }: Props) {
+export default function AuditTrailTable({ rows, withVillage }: AuditTrailTableProps) {
   return (
     <DataTable columns={['Waktu', 'Pelaku', 'Tindakan', 'Kontrak', ...(withVillage ? ['Desa'] : [])]}>
       {rows.map((l) => (

@@ -1,11 +1,11 @@
-﻿import Btn from '@/components/atoms/Btn'
+import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 import Hint from '@/components/atoms/Hint'
 import { pubFieldLabels, pubFields } from '@/data/db'
 import type { usePublication } from '@/hooks/use-publication'
 import type { DContract } from '@/interfaces/db'
 
-interface Props {
+interface PublishEditorProps {
   c: DContract
   pub: ReturnType<typeof usePublication>
 }
@@ -13,7 +13,7 @@ interface Props {
 const CHECK = 'items-start cursor-pointer flex text-[1.45rem] gap-10 leading-[1.45] [&_input]:[accent-color:var(--color-blue)] [&_input]:flex-none [&_input]:h-18 [&_input]:mt-2 [&_input]:w-18'
 
 /* Choose which parts citizens see, confirm nothing private is left, then publish or save */
-export default function PublishEditor({ c, pub }: Props) {
+export default function PublishEditor({ c, pub }: PublishEditorProps) {
   return (
     <>
       <fieldset className="border-0 border-none grid gap-6 [&_legend]:text-[1.25rem] [&_legend]:tracking-[0.04em] [&_legend]:mb-8 [&_legend]:text-dim [&_legend]:uppercase [&_label]:items-start [&_label]:cursor-pointer [&_label]:flex [&_label]:text-[1.45rem]! [&_label]:gap-10 [&_label]:leading-[1.45] [&_input]:[accent-color:var(--color-blue)] [&_input]:flex-none [&_input]:h-18 [&_input]:mt-2 [&_input]:w-18">

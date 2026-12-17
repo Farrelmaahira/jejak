@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState, type FormEvent } from 'react'
 import FormAlert from '@/components/atoms/FormAlert'
@@ -11,11 +11,11 @@ import type { AuthError } from '@/interfaces/auth'
 import { checkPassword } from '@/lib/auth/check-password'
 import { resetPassword } from '@/lib/api/reset-password'
 
-interface Props {
+interface ResetFormProps {
   token: string
 }
 
-export default function ResetForm({ token }: Props) {
+export default function ResetForm({ token }: ResetFormProps) {
   // the token is only checked by the server when the new password is sent (POST /auth/password/reset)
   const [check, setCheck] = useState<AuthError | { ok: true }>(token ? { ok: true } : { ok: false, error: 'Link atur ulang tidak lengkap.' })
   const [password, setPassword] = useState('')
