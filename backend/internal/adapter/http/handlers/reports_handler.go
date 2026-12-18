@@ -39,25 +39,28 @@ type reportPhoto struct {
 	mime string
 }
 
-// readReportPhoto membaca satu foto dan menentukan jenisnya dari magic byte; pesan != "" berarti ditolak.
-func readReportPhoto(fh *multipart.FileHeader) (reportPhoto, string) {
-	if fh.Size > reportPhotoRule.max {
-		return reportPhoto{}, reportPhotoRule.tooBig
+// readImage membaca satu gambar dan menentukan jenisnya dari magic byte (JPG/PNG/WEBP); pesan != "" berarti ditolak.
+func readImage(fh *multipart.FileHeader, rule uploadRule) (reportPhoto, string) {
+	if fh.Size > rule.max {
+		return reportPhoto{}, rule.tooBig
 	}
 	f, err := fh.Open()
 	if err != nil {
-		return reportPhoto{}, "Foto tidak dapat dibaca."
+		return reportPhoto{}, "Gambar tidak dapat dibaca."
 	}
 	defer f.Close()
-	data, err := io.ReadAll(io.LimitReader(f, reportPhotoRule.max+1))
+	data, err := io.ReadAll(io.LimitReader(f, rule.max+1))
 	if err != nil {
-		return reportPhoto{}, "Foto tidak dapat dibaca."
+		return reportPhoto{}, "Gambar tidak dapat dibaca."
+	}
+	if int64(len(data)) > rule.max {
+		return reportPhoto{}, rule.tooBig
 	}
 	mime := http.DetectContentType(data)
 	if _, ok := reportPhotoExt[mime]; !ok {
-		return reportPhoto{}, "Isi file tidak sesuai dengan jenisnya. " + reportPhotoRule.badType
+		return reportPhoto{}, "Isi file tidak sesuai dengan jenisnya. " + rule.badType
 	}
-	if msg := checkContent(data, mime, reportPhotoRule); msg != "" {
+	if msg := checkContent(data, mime, rule); msg != "" {
 		return reportPhoto{}, msg
 	}
 	return reportPhoto{data: data, mime: mime}, ""
@@ -130,7 +133,7 @@ func HandleCreateCitizenReport(d *Deps) http.HandlerFunc {
 				return
 			}
 			for _, fHeader := range files {
-				p, msg := readReportPhoto(fHeader)
+				p, msg := readImage(fHeader, reportPhotoRule)
 				if msg != "" {
 					badInput(w, msg)
 					return

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -16,15 +17,16 @@ import (
 
 type lifecycleMockStore struct {
 	usecase.Store
-	contractID     int64
-	version        domain.ContractVersion
-	review         domain.ContractReview
-	signature      domain.Signature
-	seal           *domain.DocumentSeal
-	signedCount    int
-	lastRevise    usecase.ReviseContractParams
-	lastReview    usecase.SubmitReviewParams
-	lastSign      usecase.SignContractParams
+	contractID  int64
+	version     domain.ContractVersion
+	review      domain.ContractReview
+	signature   domain.Signature
+	seal        *domain.DocumentSeal
+	signedCount int
+	lastRevise  usecase.ReviseContractParams
+	lastReview  usecase.SubmitReviewParams
+	lastSign    usecase.SignContractParams
+	reviewErr   error
 }
 
 func (m *lifecycleMockStore) ReviseContract(ctx context.Context, p usecase.ReviseContractParams) (domain.ContractVersion, error) {
@@ -44,6 +46,9 @@ func (m *lifecycleMockStore) ReviseContract(ctx context.Context, p usecase.Revis
 
 func (m *lifecycleMockStore) SubmitContractReview(ctx context.Context, p usecase.SubmitReviewParams) (domain.ContractReview, error) {
 	m.lastReview = p
+	if m.reviewErr != nil {
+		return domain.ContractReview{}, m.reviewErr
+	}
 	m.review = domain.ContractReview{
 		ID:        10,
 		VersionID: 2,
@@ -293,3 +298,50 @@ func TestHandleGetContractLifecycle_Success(t *testing.T) {
 	}
 }
 
+// TestHandleSubmitContractReview_Komentar: komentar per pasal diterima; komentar kosong, revisi tanpa alasan,
+// status tak dikenal, dan clauseId di luar versi terbaru (ErrInvalidInput dari store) = 400.
+func TestHandleSubmitContractReview_Komentar(t *testing.T) {
+	store, deps := newLifecycleTestDeps()
+	vendorToken, _ := usecase.IssueToken(30, domain.RolePenyedia, nil, deps.Secret, time.Hour)
+	mux := http.NewServeMux()
+	mux.Handle("POST /api/v1/contracts/{id}/reviews", handlers.RequireAuth(deps.Secret)(handlers.HandleSubmitContractReview(deps)))
+	post := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/contracts/42/reviews", bytes.NewReader([]byte(body)))
+		req.Header.Set("Authorization", "Bearer "+vendorToken)
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, req)
+		return w
+	}
+
+	w := post(`{"status":"komentar","clauseId":7,"komentar":"  Denda terlalu tinggi.  "}`)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("komentar pasal: %d %s", w.Code, w.Body.String())
+	}
+	if p := store.lastReview; p.Status != "komentar" || p.ClauseID == nil || *p.ClauseID != 7 || p.Komentar != "Denda terlalu tinggi." {
+		t.Fatalf("params ke store salah: %+v", p)
+	}
+
+	if w := post(`{"status":"komentar","kodePasal":" P-02 ","komentar":"Denda terlalu tinggi."}`); w.Code != http.StatusCreated || store.lastReview.KodePasal != "P-02" || store.lastReview.ClauseID != nil {
+		t.Fatalf("komentar lewat kodePasal: %d %+v", w.Code, store.lastReview)
+	}
+
+	for name, body := range map[string]string{
+		"komentar kosong":      `{"status":"komentar","clauseId":7,"komentar":"  "}`,
+		"revisi tanpa alasan":  `{"status":"minta_revisi","komentar":"ok"}`,
+		"status tak dikenal":   `{"status":"tolak","komentar":"apa saja"}`,
+		"clauseId tidak valid": `{"status":"komentar","clauseId":0,"komentar":"isi"}`,
+	} {
+		if w := post(body); w.Code != http.StatusBadRequest {
+			t.Errorf("%s: expected 400, got %d %s", name, w.Code, w.Body.String())
+		}
+	}
+
+	store.reviewErr = fmt.Errorf("%w: pasal tidak ada pada versi terbaru kontrak ini", domain.ErrInvalidInput)
+	if w := post(`{"status":"komentar","clauseId":999,"komentar":"isi"}`); w.Code != http.StatusBadRequest {
+		t.Errorf("clauseId versi lain: expected 400, got %d", w.Code)
+	}
+	store.reviewErr = fmt.Errorf("%w: belum dikirim", domain.ErrInvalidState)
+	if w := post(`{"status":"setuju"}`); w.Code != http.StatusConflict {
+		t.Errorf("status kontrak salah: expected 409, got %d", w.Code)
+	}
+}

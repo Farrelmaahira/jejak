@@ -171,6 +171,9 @@ func TestStore_Reports_Workflow(t *testing.T) {
 				t.Errorf("%s: aktorUserId pelapor bocor di aksi %d", name, a.ID)
 			}
 		}
+		if len(rep.Actions) == 0 || rep.Actions[0].AktorPeran != domain.PeranSistem || rep.Actions[0].AktorNama != domain.NamaSistem {
+			t.Errorf("%s: tanda terima laporan harus aksi sistem: %+v", name, rep.Actions)
+		}
 	}
 	if repWarga.PelaporUserID != 3 {
 		t.Errorf("pelapor sendiri harus melihat id-nya, got %d", repWarga.PelaporUserID)

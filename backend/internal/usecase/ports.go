@@ -85,9 +85,32 @@ type SubmitReviewParams struct {
 	ContractID   int64
 	VendorUserID int64
 	ClauseID     *int64
+	KodePasal    string // alternatif clauseId: kode pasal pada versi terbaru (kunci pasal di FE)
 	Komentar     string
-	Status       string // "setuju" | "minta_revisi"
+	Status       string // "setuju" | "minta_revisi" | "komentar"
 	ActorIP      string
+}
+
+type ReviewReplyParams struct {
+	Scope      Scope
+	ContractID int64
+	ReviewID   int64
+	Isi        string // sudah divalidasi NormalizeReplyIsi
+	ActorIP    string
+}
+
+type ResolveReviewParams struct {
+	Scope      Scope
+	ContractID int64
+	ReviewID   int64
+	ActorIP    string
+}
+
+type SaveKopParams struct {
+	Scope     Scope
+	VillageID int64
+	Raw       map[string]any // body PUT apa adanya; disaring ValidateKop di store (butuh cek file logo/)
+	ActorIP   string
 }
 
 type SignContractParams struct {
@@ -95,7 +118,10 @@ type SignContractParams struct {
 	UserID     int64
 	CallerRole domain.UserRole
 	StorageKey string
-	Metode     string // "simulasi" | "psre"
+	FileID     *int64 // gambar tanda tangan (files, kunci ttd/) bila diunggah
+	// MeteraiSerial nomor seri e-meterai (sudah dinormalisasi); hanya pihak pertama.
+	MeteraiSerial string
+	Metode        string // selalu "simulasi" saat ini
 	// VillageID desa di token kades; kades hanya boleh menandatangani kontrak desanya sendiri.
 	VillageID *int64
 	ActorIP   string
@@ -148,6 +174,13 @@ type Store interface {
 	// Contract Lifecycle
 	ReviseContract(ctx context.Context, p ReviseContractParams) (domain.ContractVersion, error)
 	SubmitContractReview(ctx context.Context, p SubmitReviewParams) (domain.ContractReview, error)
+	// AddReviewReply: ErrNotFound bila kontrak/tinjauan di luar cakupan pemanggil.
+	AddReviewReply(ctx context.Context, p ReviewReplyParams) (domain.ReviewReply, error)
+	// ResolveReview menandai tinjauan selesai (desa); idempoten.
+	ResolveReview(ctx context.Context, p ResolveReviewParams) error
+	// GetVillageKop/SaveVillageKop: kop surat desa (villages.kop). ErrNotFound bila desa di luar cakupan.
+	GetVillageKop(ctx context.Context, villageID int64, sc Scope) (domain.VillageKop, error)
+	SaveVillageKop(ctx context.Context, p SaveKopParams) (domain.VillageKop, error)
 	SignContract(ctx context.Context, p SignContractParams) (domain.Signature, *domain.DocumentSeal, error)
 	GetContractLifecycleDetail(ctx context.Context, contractID int64, callerUserID int64, callerRole domain.UserRole, callerVillageID *int64) (domain.ContractLifecycleDetail, error)
 

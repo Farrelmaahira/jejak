@@ -443,7 +443,7 @@ func TestListReports_PrivacyAndScope(t *testing.T) {
 		100: {ID: 100, ContractID: 10, PelaporUserID: 3, PelaporNama: "Budi Santoso", KodePelacakan: "LAP-1",
 			Actions: []domain.ReportAction{
 				{ID: 1, AktorUserID: 3, AktorNama: "Budi Santoso", Tindakan: "klarifikasi"},
-				{ID: 2, AktorUserID: 1, AktorNama: "Hendra Wijaya", Tindakan: "tanggapi"},
+				{ID: 2, AktorUserID: 1, AktorNama: "Hendra Wijaya", AktorPeran: "perangkat_desa", Tindakan: "tanggapi"},
 			}},
 	}}
 	secret := "test-hmac-secret-min16chars"
@@ -477,11 +477,24 @@ func TestListReports_PrivacyAndScope(t *testing.T) {
 		if !strings.Contains(body, `"LAP-1"`) || !strings.Contains(body, "Hendra Wijaya") {
 			t.Errorf("%s: laporan desa 1 atau nama petugas hilang: %s", name, body)
 		}
+		var list []domain.CitizenReport
+		_ = json.Unmarshal(w.Body.Bytes(), &list)
+		if len(list) != 1 || len(list[0].Actions) != 2 {
+			t.Fatalf("%s: bentuk respons: %s", name, body)
+		}
+		// Tanda terima (tercatat atas nama pelapor) tampil sebagai aksi sistem; aksi petugas membawa perannya.
+		if a := list[0].Actions[0]; a.AktorPeran != "sistem" || a.AktorNama != domain.NamaSistem || a.AktorUserID != 0 {
+			t.Errorf("%s: tanda terima harus aksi sistem: %+v", name, a)
+		}
+		if a := list[0].Actions[1]; a.AktorPeran != "perangkat_desa" || a.AktorUserID != 1 {
+			t.Errorf("%s: aksi petugas: %+v", name, a)
+		}
 	}
 
-	// Pelapor sendiri tetap melihat namanya.
-	if w := get(tok(3, domain.RoleWarga, &one), "/api/v1/reports"); !strings.Contains(w.Body.String(), "Budi Santoso") {
-		t.Errorf("pelapor harus melihat namanya sendiri: %s", w.Body.String())
+	// Pelapor sendiri tetap melihat namanya di pelaporNama; tanda terima tetap aksi sistem.
+	if w := get(tok(3, domain.RoleWarga, &one), "/api/v1/reports"); !strings.Contains(w.Body.String(), `"pelaporNama":"Budi Santoso"`) ||
+		!strings.Contains(w.Body.String(), `"aktorPeran":"sistem"`) {
+		t.Errorf("pelapor harus melihat namanya sendiri dan tanda terima sistem: %s", w.Body.String())
 	}
 
 	// Kades tanpa desa + villageId=1: scope tetap tanpa desa (store menjawab kosong), villageId hanya filter.

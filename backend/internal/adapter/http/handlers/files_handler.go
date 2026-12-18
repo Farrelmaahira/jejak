@@ -154,7 +154,8 @@ func checkContent(data []byte, mime string, rule uploadRule) string {
 	return ""
 }
 
-// HandleGetFile: GET /files/{id}. logo/ publik; progres/ dan reports/ hanya pengunggah atau yang bisa melihat kontraknya.
+// HandleGetFile: GET /files/{id}. logo/ publik; progres/, reports/, dan ttd/ (gambar tanda tangan) hanya pengunggah
+// atau yang bisa melihat kontrak yang menautkannya.
 // Semua penolakan dijawab 404 agar id tidak bisa ditebak.
 func HandleGetFile(d *Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -169,7 +170,7 @@ func HandleGetFile(d *Deps) http.HandlerFunc {
 			return
 		}
 		public := strings.HasPrefix(f.Key, "logo/")
-		linked := strings.HasPrefix(f.Key, "progres/") || strings.HasPrefix(f.Key, "reports/")
+		linked := strings.HasPrefix(f.Key, "progres/") || strings.HasPrefix(f.Key, "reports/") || strings.HasPrefix(f.Key, "ttd/")
 		if !public && !(linked && canSeeLinkedFile(r, d, f)) {
 			notFound()
 			return

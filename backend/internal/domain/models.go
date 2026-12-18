@@ -2,6 +2,7 @@ package domain
 
 import (
 	"errors"
+	"fmt"
 	"time"
 )
 
@@ -170,6 +171,8 @@ type AuditResult struct {
 
 // Clause adalah satu pasal kontrak (contract_clauses / clause_library). Bentuk JSON disepakati FE ↔ BE.
 type Clause struct {
+	// ID baris contract_clauses (dipakai clauseId tinjauan); 0 untuk pasal yang belum disimpan atau hasil parsing naskah lama.
+	ID               int64  `json:"id,omitempty"`
 	KodePasal        string `json:"kodePasal"`
 	Judul            string `json:"judul"`
 	Isi              string `json:"isi"`
@@ -318,9 +321,31 @@ type ContractReview struct {
 	VersionID int64     `json:"versionId"`
 	PartyID   int64     `json:"partyId"`
 	ClauseID  *int64    `json:"clauseId,omitempty"`
+	KodePasal string    `json:"kodePasal,omitempty"`   // kode pasal dari clauseId
+	Urutan    int       `json:"urutanPasal,omitempty"` // nomor pasal dari clauseId (Pasal N)
 	Komentar  string    `json:"komentar"`
-	Status    string    `json:"status"` // "setuju" | "minta_revisi"
+	Status    string    `json:"status"`  // "setuju" | "minta_revisi" | "komentar"
+	Penulis   string    `json:"penulis"` // nama usaha pihak kedua (fallback "Penyedia"), bukan nama pribadi
 	Waktu     time.Time `json:"waktu"`
+	// Resolved: desa menandai komentar selesai. Replies: balasan dua arah desa/penyedia, dari yang terlama.
+	Resolved bool          `json:"resolved"`
+	Replies  []ReviewReply `json:"replies"`
+}
+
+// ReviewReply balasan pada satu tinjauan; AuthorName = nama petugas desa atau nama usaha penyedia (bukan warga).
+type ReviewReply struct {
+	ID         int64     `json:"id"`
+	ReviewID   int64     `json:"reviewId"`
+	AuthorRole string    `json:"authorRole"` // "desa" | "penyedia"
+	AuthorName string    `json:"authorName"`
+	Isi        string    `json:"isi"`
+	Waktu      time.Time `json:"waktu"`
+}
+
+// VillageKop kop surat desa yang tersimpan di server (villages.kop); Kop nil = belum pernah disimpan.
+type VillageKop struct {
+	VillageID int64      `json:"villageId"`
+	Kop       *PublicKop `json:"kop"`
 }
 
 type Signature struct {
@@ -332,7 +357,21 @@ type Signature struct {
 	Metode       string    `json:"metode"` // "simulasi" | "psre"
 	Referensi    string    `json:"referensi"`
 	Waktu        time.Time `json:"waktu"`
+	// FileID/GambarURL: gambar tanda tangan (ttd/) bila diunggah; dilayani GET /files/{id} bagi yang boleh melihat kontraknya.
+	FileID    *int64   `json:"fileId,omitempty"`
+	GambarURL string   `json:"gambarUrl,omitempty"`
+	Meterai   *Meterai `json:"meterai,omitempty"` // hanya pada tanda tangan pihak pertama
 }
+
+// Meterai e-meterai yang dibubuhkan desa saat menandatangani satu versi (emeterai_records).
+type Meterai struct {
+	Serial string    `json:"serial"`
+	Mode   string    `json:"mode"` // "simulasi" | "resmi"
+	Waktu  time.Time `json:"waktu"`
+}
+
+// SignatureImageURL: alamat gambar tanda tangan untuk FE.
+func SignatureImageURL(fileID int64) string { return fmt.Sprintf("/api/v1/files/%d", fileID) }
 
 type DocumentSeal struct {
 	ID                int64     `json:"id"`
@@ -436,6 +475,7 @@ type ReportAction struct {
 	ReportID         int64     `json:"reportId"`
 	AktorUserID      int64     `json:"aktorUserId"`
 	AktorNama        string    `json:"aktorNama,omitempty"`
+	AktorPeran       string    `json:"aktorPeran"` // "perangkat_desa" | "bpd" | "inspektorat" | "sistem"
 	Tindakan         string    `json:"tindakan"`
 	Catatan          string    `json:"catatan,omitempty"`
 	DiteruskanKeRole string    `json:"diteruskanKeRole,omitempty"`
@@ -463,22 +503,39 @@ type CitizenReport struct {
 // AnonimPelapor: label pengganti identitas pelapor bagi siapa pun selain pelapor sendiri.
 const AnonimPelapor = "Warga terverifikasi"
 
-// RedactReporterActions menyamarkan aksi milik pelapor (nama dan id) bila yang melihat bukan pelapor itu sendiri.
-func RedactReporterActions(acts []ReportAction, pelaporID, viewerID int64) {
-	if pelaporID == viewerID {
-		return
+// Label aksi otomatis (tanda terima laporan) yang di DB tercatat atas nama pelapor.
+const (
+	PeranSistem = "sistem"
+	NamaSistem  = "Sistem JEJAK"
+)
+
+// AksiPeran memetakan role user_roles ke aktorPeran untuk FE: kades -> perangkat_desa; role lain di luar petugas -> sistem.
+func AksiPeran(role string) string {
+	switch role {
+	case string(RoleKades), string(RolePerangkatDesa):
+		return string(RolePerangkatDesa)
+	case string(RoleBPD), string(RoleInspektorat):
+		return role
 	}
+	return PeranSistem
+}
+
+// RedactReporterActions: aksi yang tercatat atas nama pelapor adalah tanda terima otomatis saat laporan dibuat
+// (warga tidak bisa menambah aksi), jadi bagi semua pembaca tampil sebagai aksi sistem tanpa id/nama pelapor.
+// shortcut: akun multi-peran yang melapor lalu menindaklanjuti laporannya sendiri juga tampil sebagai sistem; simpan peran aksi di DB bila itu perlu dibedakan.
+func RedactReporterActions(acts []ReportAction, pelaporID int64) {
 	for i := range acts {
 		if acts[i].AktorUserID == pelaporID {
 			acts[i].AktorUserID = 0
-			acts[i].AktorNama = AnonimPelapor
+			acts[i].AktorNama = NamaSistem
+			acts[i].AktorPeran = PeranSistem
 		}
 	}
 }
 
 // RedactFor: identitas pelapor (nama, id) hanya untuk pelapor sendiri; semua role lain, termasuk BPD dan inspektorat, melihat label anonim.
 func (r *CitizenReport) RedactFor(viewerID int64) {
-	RedactReporterActions(r.Actions, r.PelaporUserID, viewerID)
+	RedactReporterActions(r.Actions, r.PelaporUserID)
 	if r.PelaporUserID != viewerID {
 		r.PelaporUserID = 0
 		r.PelaporNama = AnonimPelapor

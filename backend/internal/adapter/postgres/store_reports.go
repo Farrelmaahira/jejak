@@ -245,7 +245,11 @@ func (s *Store) UploadedFileByID(ctx context.Context, id int64) (usecase.StoredF
 				JOIN work_progress wp ON wp.id = pe.progress_id WHERE pe.file_id = f.id
 			UNION
 			SELECT cr.contract_id FROM report_attachments ra
-				JOIN citizen_reports cr ON cr.id = ra.report_id WHERE ra.file_id = f.id)
+				JOIN citizen_reports cr ON cr.id = ra.report_id WHERE ra.file_id = f.id
+			UNION
+			SELECT cv.contract_id FROM signatures s
+				JOIN contract_versions cv ON cv.id = s.version_id
+				WHERE s.referensi = f.kunci_penyimpanan AND f.kunci_penyimpanan LIKE 'ttd/%')
 		FROM files f WHERE f.id = $1`, id).Scan(&f.Key, &f.Mime, &f.Ukuran, &f.UploadedBy, &f.ContractIDs)
 	return f, notFound(err)
 }
@@ -315,22 +319,16 @@ func (s *Store) CreateCitizenReport(ctx context.Context, r domain.CitizenReport,
 	var action domain.ReportAction
 	action.ReportID = r.ID
 	action.AktorUserID = r.PelaporUserID
+	action.AktorPeran = domain.PeranSistem
 	action.Tindakan = "klarifikasi"
 	action.Catatan = "Laporan pengaduan masyarakat telah diterima sistem periksa."
 	_ = tx.QueryRow(ctx, actionQuery, r.ID, r.PelaporUserID).Scan(&action.ID, &action.Waktu)
 	r.Actions = []domain.ReportAction{action}
+	domain.RedactReporterActions(r.Actions, r.PelaporUserID) // tanda terima = aksi sistem, bukan aksi pelapor
 
-	// Pesan tanpa identitas pelapor. Penerima: pembuat kontrak + semua kades/perangkat desa/BPD desa kontrak
-	// (UNION menghapus duplikat). role::text karena enum DB belum punya 'perangkat_desa'.
-	if _, err := tx.Exec(ctx, `
-		INSERT INTO notifications (user_id, jenis, pesan, tautan, dibuat_pada)
-		SELECT x.uid, 'laporan_baru', $2::text, '/dashboard/laporan', NOW() FROM (
-			SELECT c.dibuat_oleh AS uid FROM contracts c WHERE c.id = $1
-			UNION
-			SELECT ur.user_id FROM user_roles ur JOIN contracts c ON c.village_id = ur.village_id
-			WHERE c.id = $1 AND ur.role::text IN ('kades', 'perangkat_desa', 'bpd')
-		) x WHERE x.uid IS NOT NULL`,
-		r.ContractID, fmt.Sprintf("Laporan warga baru (%s) untuk kontrak \"%s\".", r.KodePelacakan, contractTitle)); err != nil {
+	// Pesan tanpa identitas pelapor; penerima: pembuat kontrak + kades/perangkat desa/BPD desa kontrak.
+	if err := notifyVillageOfficials(ctx, tx, r.ContractID, []string{"kades", "perangkat_desa", "bpd"}, "laporan_baru",
+		fmt.Sprintf("Laporan warga baru (%s) untuk kontrak \"%s\".", r.KodePelacakan, contractTitle), "/dashboard/laporan"); err != nil {
 		return domain.CitizenReport{}, err
 	}
 
@@ -497,8 +495,19 @@ func (s *Store) loadAttachments(ctx context.Context, reportID int64) []domain.Re
 
 func (s *Store) loadActions(ctx context.Context, reportID int64) []domain.ReportAction {
 	query := `
-		SELECT ra.id, ra.report_id, ra.aktor_user_id, COALESCE(u.nama, ''), ra.tindakan::text, COALESCE(ra.catatan, ''), COALESCE(ra.diteruskan_ke_role::text, ''), ra.waktu
+		SELECT ra.id, ra.report_id, ra.aktor_user_id, COALESCE(u.nama, ''),
+			-- Peran saat aksi tidak disimpan: pakai peran petugas aktor yang paling cocok dengan desa/wilayah laporan.
+			COALESCE((SELECT ur.role::text FROM user_roles ur
+				WHERE ur.user_id = ra.aktor_user_id AND ur.role::text IN ('kades', 'perangkat_desa', 'bpd', 'inspektorat')
+				ORDER BY (ur.village_id IS NOT DISTINCT FROM c.village_id AND ur.village_id IS NOT NULL) DESC,
+					(ur.region_id IS NOT DISTINCT FROM v.region_id AND ur.region_id IS NOT NULL) DESC,
+					array_position(ARRAY['kades', 'perangkat_desa', 'bpd', 'inspektorat'], ur.role::text), ur.id
+				LIMIT 1), ''),
+			ra.tindakan::text, COALESCE(ra.catatan, ''), COALESCE(ra.diteruskan_ke_role::text, ''), ra.waktu
 		FROM report_actions ra
+		JOIN citizen_reports cr ON cr.id = ra.report_id
+		LEFT JOIN contracts c ON c.id = cr.contract_id
+		LEFT JOIN villages v ON v.id = c.village_id
 		LEFT JOIN users u ON u.id = ra.aktor_user_id
 		WHERE ra.report_id = $1
 		ORDER BY ra.waktu ASC
@@ -512,7 +521,9 @@ func (s *Store) loadActions(ctx context.Context, reportID int64) []domain.Report
 	var list []domain.ReportAction
 	for rows.Next() {
 		var act domain.ReportAction
-		if err := rows.Scan(&act.ID, &act.ReportID, &act.AktorUserID, &act.AktorNama, &act.Tindakan, &act.Catatan, &act.DiteruskanKeRole, &act.Waktu); err == nil {
+		var role string
+		if err := rows.Scan(&act.ID, &act.ReportID, &act.AktorUserID, &act.AktorNama, &role, &act.Tindakan, &act.Catatan, &act.DiteruskanKeRole, &act.Waktu); err == nil {
+			act.AktorPeran = domain.AksiPeran(role)
 			list = append(list, act)
 		}
 	}

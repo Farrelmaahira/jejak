@@ -145,7 +145,7 @@ func (s *Store) ContractDraftState(ctx context.Context, contractID int64) (domai
 // clausesByVersion membaca contract_clauses; judul diambil dari naskah versi karena tabel tidak punya kolom judul.
 func (s *Store) clausesByVersion(ctx context.Context, where string, arg int64) (map[int64][]domain.Clause, error) {
 	rows, err := s.db.Query(ctx, `
-		SELECT cc.version_id, cc.kode_pasal, cc.isi, cc.urutan, COALESCE(cc.legal_reference_id, 0), COALESCE(cv.isi, '')
+		SELECT cc.version_id, cc.id, cc.kode_pasal, cc.isi, cc.urutan, COALESCE(cc.legal_reference_id, 0), COALESCE(cv.isi, '')
 		FROM contract_clauses cc JOIN contract_versions cv ON cv.id = cc.version_id
 		WHERE `+where+` ORDER BY cc.version_id, cc.urutan`, arg)
 	if err != nil {
@@ -158,7 +158,7 @@ func (s *Store) clausesByVersion(ctx context.Context, where string, arg int64) (
 		var vid int64
 		var c domain.Clause
 		var naskah string
-		if err := rows.Scan(&vid, &c.KodePasal, &c.Isi, &c.Urutan, &c.LegalReferenceID, &naskah); err != nil {
+		if err := rows.Scan(&vid, &c.ID, &c.KodePasal, &c.Isi, &c.Urutan, &c.LegalReferenceID, &naskah); err != nil {
 			return nil, err
 		}
 		if titles[vid] == nil {
@@ -336,4 +336,3 @@ func (s *Store) LatestContractAudit(ctx context.Context, contractID int64) (int6
 	}
 	return villageID, &a, rows.Err()
 }
-
