@@ -38,7 +38,7 @@ export default function BpdHome() {
         <Stat label="Kontrak terlambat" value={late.length} icon="clock" tone={late.length ? 'red' : 'blue'} />
         <Stat label="Menunggu klarifikasi desa" value={waitingDesa.length} icon="alert" tone="ink" />
       </StatGrid>
-      <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
+      <div className="items-start grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
         <Panel title="Laporan warga baru" action={<TextLink href="/dashboard/laporan">Buka laporan</TextLink>}>
           {fresh.length ? (
             <ul className="grid list-none list-outside [&_li]:items-center [&_li]:border-t-[0.1rem] [&_li]:border-t-[#ececea] [&_li]:[border-top-style:solid] [&_li]:flex [&_li]:gap-14 [&_li]:justify-between [&_li]:py-12 [&_li]:px-0 [&_li:first-child]:border-t-0 [&_li:first-child]:[border-top-style:none] [&_li:first-child]:pt-0 [&_li>div]:grid [&_li>div]:gap-2 [&_li>div]:min-w-0 [&_strong]:font-[420] [&_small]:text-[1.3rem] [&_small]:text-dim [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap">

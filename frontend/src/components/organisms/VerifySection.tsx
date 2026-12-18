@@ -1,7 +1,7 @@
-import VerifyDoc from './VerifyDoc'
+import VerifyDoc from "./VerifyDoc";
 
 interface VerifySectionProps {
-  onOpen: (code: string) => void
+  onOpen: (code: string) => void;
 }
 
 export default function VerifySection({ onOpen }: VerifySectionProps) {
@@ -11,5 +11,5 @@ export default function VerifySection({ onOpen }: VerifySectionProps) {
         <VerifyDoc onOpen={onOpen} />
       </div>
     </section>
-  )
+  );
 }

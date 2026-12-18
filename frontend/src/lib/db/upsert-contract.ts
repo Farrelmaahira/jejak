@@ -15,6 +15,8 @@ const withServerRecord = (x: DContract, c: DContract): DContract => {
       ...(s.pihak ? { pihak: { ...s.pihak, image: x.signatures.pihak?.image } } : {}),
     },
     seals: c.seals.length ? c.seals : x.seals,
+    // the server's status history (statusHistory) replaces the local one; its fallback row ('Server') does not
+    history: c.history.some((h) => h.by !== 'Server') ? c.history : x.history,
   }
 }
 

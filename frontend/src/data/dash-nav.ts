@@ -1,1 +1,1 @@
-﻿export const NAV_KEY = 'jejak:nav-collapsed'
+﻿export const NAV_KEY = "jejak:nav-collapsed";

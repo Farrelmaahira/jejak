@@ -21,7 +21,7 @@ export default function PeninjauanSection({ c, session }: PeninjauanSectionProps
   const deciding = isPihak && open && !c.reviewDecision
 
   return (
-    <div className="items-stretch grid gap-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">
+    <div className="items-start grid gap-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">
       <ReviewComments c={c} session={session} canAnswer={open && (isPihak || role === 'perangkat_desa')} />
       <div className="grid gap-20 [&>*]:min-w-0">
         <ReviewDecisionPanel c={c} form={form} open={open} deciding={deciding} />

@@ -1,38 +1,38 @@
-'use client'
+"use client";
 
-import { useEffect, useState, type ReactNode } from 'react'
-import { usePathname } from 'next/navigation'
-import MenuOverlay from '@/components/organisms/MenuOverlay'
-import Navbar from '@/components/organisms/Navbar'
+import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import MenuOverlay from "@/components/organisms/MenuOverlay";
+import Navbar from "@/components/organisms/Navbar";
 
 interface SiteLayoutProps {
-  children: ReactNode
+  children: ReactNode;
   /* server-rendered footer, passed in so it stays out of the client bundle */
-  footer: ReactNode
+  footer: ReactNode;
 }
 
 export default function SiteLayout({ children, footer }: SiteLayoutProps) {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const pathname = usePathname()
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
 
-  const [lastPath, setLastPath] = useState(pathname)
-
-  // Close the menu on navigation. Menu links also close it on click, which covers same-page /#hash links.
+  const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
-    setLastPath(pathname)
-    setMenuOpen(false)
+    setLastPath(pathname);
+    setMenuOpen(false);
   }
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
-  }, [menuOpen])
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+  }, [menuOpen]);
 
-  // The dashboard has its own shell.
-  const isStandalone = pathname?.startsWith('/dashboard')
+  const isStandalone = pathname?.startsWith("/dashboard");
 
-  const cta = pathname === '/simulasi' ? { label: 'Lacak kontrak', href: '/lacak' } : { label: 'Coba simulasi', href: '/simulasi' }
+  const cta =
+    pathname === "/simulasi"
+      ? { label: "Lacak kontrak", href: "/lacak" }
+      : { label: "Coba simulasi", href: "/simulasi" };
 
-  if (isStandalone) return <>{children}</>
+  if (isStandalone) return <>{children}</>;
 
   return (
     <>
@@ -41,5 +41,5 @@ export default function SiteLayout({ children, footer }: SiteLayoutProps) {
       {children}
       {footer}
     </>
-  )
+  );
 }

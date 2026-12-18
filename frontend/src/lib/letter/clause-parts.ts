@@ -34,9 +34,27 @@ export function clauseParts(text: string): { lead: string; items: string[] } {
   return { lead: text.slice(0, c[0].at).trim(), items: c.map((x, i) => text.slice(x.end, c[i + 1]?.at ?? text.length).trim()) }
 }
 
-/* "Tebal": the selection between ** **; with nothing selected the marks go in and the cursor sits between them */
-export const wrapBold = (t: string, a: number, b: number) =>
-  a === b ? { text: `${t.slice(0, a)}****${t.slice(a)}`, cursor: a + 2 } : { text: `${t.slice(0, a)}**${t.slice(a, b)}**${t.slice(b)}`, cursor: b + 4 }
+const html = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/* The clause as the editor shows it: **tebal** as real bold, one <br> per line break */
+export const toHtml = (t: string) =>
+  t
+    .split('\n')
+    .map((line) => boldRuns(line).map((r) => (r.bold ? `<b>${html(r.text)}</b>` : html(r.text))).join(''))
+    .join('<br>') + (t.endsWith('\n') ? '<br>' : '')
+
+/* Bold text from the editor back into marks: per line (a mark never spans lines), spaces kept outside the marks, nothing for blank text */
+export const markBold = (s: string) =>
+  s
+    .split('\n')
+    .map((line) => {
+      const [, lead, core, trail] = /^(\s*)([\s\S]*?)(\s*)$/.exec(line)!
+      return core ? `${lead}**${core}**${trail}` : line
+    })
+    .join('\n')
+
+/* Tidy what the editor gives: no-break spaces as spaces, and "**a****b**" (two bold runs side by side) as one */
+export const tidyMarks = (s: string) => s.replace(/\u00a0/g, ' ').replace(/\*\*\*\*/g, '')
 
 /* "Daftar bernomor": the next number on a new line at the cursor */
 export function addItem(t: string, at: number) {

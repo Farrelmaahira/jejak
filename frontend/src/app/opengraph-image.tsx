@@ -32,9 +32,6 @@ export default async function OpengraphImage() {
         <div style={{ fontSize: 78, lineHeight: 1.05, marginTop: 28 }}>
           Setiap rupiah dana desa punya rekam integritas.
         </div>
-        <div style={{ fontSize: 30, marginTop: 36, opacity: 0.85 }}>
-          Platform Elektronik Rekam Integritas Kontrak Sistem Akuntabel
-        </div>
       </div>
       <div
         style={{

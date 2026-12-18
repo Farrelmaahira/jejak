@@ -1,4 +1,4 @@
-﻿import { createContext } from 'react'
-import type { DashCtx } from '@/interfaces/dash'
+﻿import { createContext } from "react";
+import type { DashCtx } from "@/interfaces/dash";
 
-export const DashContext = createContext<DashCtx | null>(null)
+export const DashContext = createContext<DashCtx | null>(null);

@@ -74,7 +74,10 @@ export function toDContract(l: ContractLifecycleResponse, audit: ContractAudit |
     seals: l.seal ? [{ hash: l.seal.sha256, at: l.seal.waktuSegel, prev: null, versionNo: latest }] : [],
     terms: [],
     progress: [],
-    history: [{ status: toContractStatus(k.status), at: k.createdAt, by: 'Server' }],
+    // the server's own status history; an older server without it leaves one row with the creation date (by 'Server')
+    history: l.statusHistory?.length
+      ? l.statusHistory.map((h) => ({ status: toContractStatus(h.statusKe), at: h.waktu, by: h.aktorNama || 'Sistem', ...(h.statusDari && { from: toContractStatus(h.statusDari) }) }))
+      : [{ status: toContractStatus(k.status), at: k.createdAt, by: 'Server' }],
     selfReport: false,
   }
 }

@@ -101,7 +101,7 @@ export default function DatePicker({
     const pop = popoverRef.current
     if (!trigger) return
     const rect = trigger.getBoundingClientRect()
-    const width = pop?.offsetWidth ?? 224
+    const width = pop?.offsetWidth ?? 300
     const height = pop?.offsetHeight ?? 320
     const margin = 8
     let top = rect.bottom + 6
@@ -334,26 +334,26 @@ export default function DatePicker({
             visibility: pos ? 'visible' : 'hidden',
           }}
           className={cn(
-            'fixed z-50 w-[224px]',
-            'bg-white border border-[#e2e2de] rounded-[10px]',
-            'shadow-[0_8px_24px_rgba(15,15,23,0.14)] p-[10px]',
+            'fixed z-50 w-[30rem]',
+            'bg-white border-[0.15rem] border-ink rounded-[1.2rem]',
+            'shadow-[0.4rem_0.4rem_0_var(--color-ink)] p-14',
             'animate-in fade-in-0 duration-150',
             popoverClassName,
           )}
         >
           {/* Header: Month Year and Navigation */}
-          <div className="flex items-center justify-between gap-2 mb-[8px]">
-            <span className="text-[13px] font-[500] text-ink">
+          <div className="flex items-center justify-between gap-8 mb-10">
+            <span className="text-[1.6rem] font-[450] text-ink">
               {MONTH_NAMES[viewMonth]} {viewYear}
             </span>
-            <div className="flex items-center gap-[2px]">
+            <div className="flex items-center gap-6">
               <button
                 type="button"
                 onClick={handlePrevMonth}
                 aria-label="Bulan sebelumnya"
-                className="w-[24px] h-[24px] flex items-center justify-center rounded-[6px] text-dim hover:text-blue hover:bg-[#f4f6fc] transition-colors cursor-pointer"
+                className="w-32 h-32 flex items-center justify-center rounded-[50%] border-[0.15rem] border-line text-ink hover:border-ink transition-colors cursor-pointer"
               >
-                <svg className="w-[12px] h-[12px]" viewBox="0 0 20 20" fill="currentColor">
+                <svg className="w-14 h-14" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clipRule="evenodd" />
                 </svg>
               </button>
@@ -361,9 +361,9 @@ export default function DatePicker({
                 type="button"
                 onClick={handleNextMonth}
                 aria-label="Bulan berikutnya"
-                className="w-[24px] h-[24px] flex items-center justify-center rounded-[6px] text-dim hover:text-blue hover:bg-[#f4f6fc] transition-colors cursor-pointer"
+                className="w-32 h-32 flex items-center justify-center rounded-[50%] border-[0.15rem] border-line text-ink hover:border-ink transition-colors cursor-pointer"
               >
-                <svg className="w-[12px] h-[12px]" viewBox="0 0 20 20" fill="currentColor">
+                <svg className="w-14 h-14" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" />
                 </svg>
               </button>
@@ -371,12 +371,12 @@ export default function DatePicker({
           </div>
 
           {/* Weekday Labels */}
-          <div className="grid grid-cols-7 gap-[2px] mb-[2px]">
+          <div className="grid grid-cols-7 gap-2 mb-4">
             {DAY_NAMES.map((d, i) => (
               <div
                 key={d}
                 className={cn(
-                  'text-center text-[10px] font-[500] uppercase tracking-wide py-[2px] select-none',
+                  'text-center text-[1.1rem] font-[450] uppercase tracking-[0.04em] py-4 select-none',
                   i === 0 ? 'text-red/80' : 'text-dim',
                 )}
               >
@@ -386,7 +386,7 @@ export default function DatePicker({
           </div>
 
           {/* Days Grid */}
-          <div className="grid grid-cols-7 gap-[2px]">
+          <div className="grid grid-cols-7 gap-2">
             {calendarDays.map((cell) => {
               const dayNum = cell.date.getDate()
 
@@ -397,12 +397,13 @@ export default function DatePicker({
                   disabled={cell.isDisabled}
                   onClick={() => handleSelectDate(cell.date)}
                   className={cn(
-                    'h-[28px] rounded-[6px] text-[12px] font-[400] flex items-center justify-center select-none transition-all duration-150',
+                    // as the dropdown options: soft grey when pointed at, blue with white text when chosen, today ringed in ink
+                    'h-36 rounded-[0.8rem] text-[1.4rem] flex items-center justify-center select-none transition-colors duration-150',
                     cell.isDisabled && 'opacity-25 cursor-not-allowed hover:bg-transparent',
-                    !cell.isDisabled && !cell.isSelected && cell.isCurrentMonth && 'text-ink hover:bg-[#f4f6fc] hover:text-blue cursor-pointer',
-                    !cell.isDisabled && !cell.isSelected && !cell.isCurrentMonth && 'text-dim/50 hover:bg-[#f4f6fc] cursor-pointer',
-                    cell.isToday && !cell.isSelected && 'border border-blue/40 text-blue font-[500]',
-                    cell.isSelected && 'bg-blue text-white font-[500] shadow-[0_0.2rem_0.8rem_rgba(10,60,206,0.35)]',
+                    !cell.isDisabled && !cell.isSelected && cell.isCurrentMonth && 'text-ink hover:bg-soft cursor-pointer',
+                    !cell.isDisabled && !cell.isSelected && !cell.isCurrentMonth && 'text-dim/50 hover:bg-soft cursor-pointer',
+                    cell.isToday && !cell.isSelected && '[box-shadow:inset_0_0_0_0.15rem_var(--color-ink)] font-[450]',
+                    cell.isSelected && 'bg-blue text-white font-[450]',
                   )}
                 >
                   {dayNum}
@@ -412,13 +413,13 @@ export default function DatePicker({
           </div>
 
           {/* Quick Actions Footer */}
-          <div className="flex items-center justify-between border-t border-[#ececea] pt-[6px] mt-[6px] text-[11px]">
+          <div className="flex items-center justify-between gap-8 border-t-[0.1rem] border-line pt-10 mt-10 text-[1.3rem]">
             <button
               type="button"
               disabled={isTodayDisabled}
               onClick={handleSelectToday}
               className={cn(
-                'text-blue hover:text-deep font-[450] transition-colors py-[2px] px-[6px] rounded-[4px] hover:bg-[#f4f6fc]',
+                'border-[0.15rem] border-ink rounded-[3rem] min-h-32 px-14 text-ink transition-colors hover:bg-ink hover:text-white cursor-pointer',
                 isTodayDisabled && 'opacity-40 cursor-not-allowed',
               )}
             >
@@ -428,7 +429,7 @@ export default function DatePicker({
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-dim hover:text-red transition-colors py-[2px] px-[6px] rounded-[4px] hover:bg-red/5"
+                className="min-h-32 px-10 text-dim underline underline-offset-4 transition-colors hover:text-red cursor-pointer"
               >
                 Hapus
               </button>

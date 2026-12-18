@@ -51,6 +51,8 @@ export function useLaporan() {
     setFilter,
     query,
     setQuery,
+    // every report in scope, unfiltered (the inspektorat home counts and ranks with them)
+    all: reports,
     list: reports.filter((x) => reportMatches(x, filter, query, needsMe)),
     counts: { perlu: reports.filter(needsMe).length, semua: reports.length, proses: reports.filter(reportInProgress).length, selesai: reports.filter(isClosed).length },
     refresh: () => setReload((n) => n + 1),

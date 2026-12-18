@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addItem, boldRuns, clauseParts, plainText, wrapBold } from './clause-parts.ts'
+import { addItem, boldRuns, clauseParts, markBold, plainText, tidyMarks, toHtml } from './clause-parts.ts'
 
 test('numbered items in one line become a list, money and dates do not', () => {
   const p = clauseParts('Nilai kontrak: 1. Total Rp 29.999.999 termasuk pajak. 2. Sumber dana APBDes.')
@@ -21,8 +21,11 @@ test('bold marks', () => {
 })
 
 test('editing tools', () => {
-  assert.deepEqual(wrapBold('abc', 1, 2), { text: 'a**b**c', cursor: 6 })
-  assert.deepEqual(wrapBold('ab', 1, 1), { text: 'a****b', cursor: 3 })
+  assert.equal(toHtml('a **b<c>** d\n2. e'), 'a <b>b&lt;c&gt;</b> d<br>2. e')
+  assert.equal(toHtml('a\n'), 'a<br><br>')
+  assert.equal(markBold(' Rp 2 juta \nlagi'), ' **Rp 2 juta** \n**lagi**')
+  assert.equal(markBold('  '), '  ')
+  assert.equal(tidyMarks('**a****b**\u00a0c'), '**ab** c')
   assert.deepEqual(addItem('Isi', 3), { text: 'Isi\n1. ', cursor: 7 })
   assert.deepEqual(addItem('1. a', 4), { text: '1. a\n2. ', cursor: 8 })
 })

@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
+import { useParams, useRouter } from 'next/navigation'
 import { allTabs } from '@/data/dash-tabs'
-import { locate } from '@/lib/dash/contract-href'
+import { contractHref, fromSegments } from '@/lib/dash/contract-href'
 import { sectionsFor } from '@/data/dash'
-import { useQueryTab } from '@/hooks/use-query-tab'
 import type { Session } from '@/interfaces/auth'
 import type { DContract } from '@/interfaces/db'
 import { tabItems } from '@/lib/dash/tab-items'
@@ -12,7 +12,7 @@ import { isPublic } from '@/lib/db/is-public'
 import { signedOrLater } from '@/lib/dash/signed-or-later'
 import { isClosed } from '@/lib/db/is-closed'
 
-/* The tabs a role sees on a contract, the one picked in the address (?tab=), and a way to switch.
+/* The tabs a role sees on a contract, the one picked in the address (/<bagian>), and a way to switch.
    A tab appears only once its stage is reached: work and payments after signing, citizen reports once the contract is public (or already has reports). */
 export function useContractTabs(c: DContract, session: Session) {
   const d = db.use()
@@ -22,9 +22,15 @@ export function useContractTabs(c: DContract, session: Session) {
   const openReports = reports.filter((r) => !isClosed(r)).length
   const reached: Record<string, boolean> = { pekerjaan: signedOrLater(c.status), laporan: isPublic(c) || reports.length > 0 }
   const tabs = allTabs.filter((t) => t.sections.some(can) && reached[t.key] !== false)
-  const { tab, section, go } = useQueryTab(tabs.map((t) => t.key), locate)
+  const router = useRouter()
+  const { bagian } = useParams<{ bagian?: string[] }>()
+  // the part in the address (/dashboard/kontrak/<number>/<bagian>); an unknown one is sent back to the base by useContractLookup
+  const at = fromSegments(bagian)
+  const tab = at && tabs.some((t) => t.key === at.tab) ? at.tab : tabs[0].key
+  const section = at?.section ?? null
+  const go = (name: string) => router.replace(contractHref(c, name), { scroll: false })
 
-  // #<section> scrolls to that part of the tab
+  // the part's own section scrolls into view
   useEffect(() => {
     if (section) document.getElementById(`sec-${section}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [tab, section])

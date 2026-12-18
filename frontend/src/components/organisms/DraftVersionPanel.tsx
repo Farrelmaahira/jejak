@@ -1,5 +1,4 @@
 ﻿import Btn from "@/components/atoms/Btn";
-import SourceBadge from "@/components/atoms/SourceBadge";
 import VersionSelect from "@/components/molecules/VersionSelect";
 import DraftEditBody from "@/components/organisms/DraftEditBody";
 import ClauseVersionList from "@/components/molecules/ClauseVersionList";
@@ -27,7 +26,7 @@ export default function DraftVersionPanel({
     ? revising
       ? "Setelah dikirim ulang, pihak kedua meninjau lagi isi yang baru."
       : "Perubahan langsung diperiksa ulang oleh AI."
-    : `Dibuat ${fmtDateTime(ver.at)}${ver.note ? `, ${ver.note}` : ""}`;
+    : `Dibuat ${fmtDateTime(ver.at)}${ver.source ? (ver.source === "ai" ? ", disusun oleh AI" : ", ditulis manual") : ""}${ver.note ? `, ${ver.note}` : ""}`;
 
   return (
     <Panel
@@ -46,7 +45,6 @@ export default function DraftVersionPanel({
           </div>
         ) : (
           <div className="items-center flex flex-wrap gap-10">
-            <SourceBadge source={ver.source} />
             {c.versions.length > 1 && (
               <VersionSelect
                 versions={c.versions}

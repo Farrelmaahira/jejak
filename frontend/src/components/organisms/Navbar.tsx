@@ -20,9 +20,6 @@ export default function Navbar({ cta, onOpenMenu }: NavbarProps) {
         <Logo tone="white" />
         <span>JEJAK</span>
       </Link>
-      <p className="hidden text-[1.6rem] font-[350] opacity-[0.8] lg:inline-flex">
-        Platform Elektronik Rekam Integritas Kontrak Sistem Akuntabel
-      </p>
       <div className="items-center flex gap-20 navbar-right">
         <PillButton to={cta.href}>{cta.label}</PillButton>
         <NavSession />

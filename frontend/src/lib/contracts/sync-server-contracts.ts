@@ -11,7 +11,7 @@ import { upsertContract } from '@/lib/db/upsert-contract'
 import { withStatus } from '@/lib/db/with-status'
 
 /* Brings the contracts the server lists for this user into the local store: stale or duplicate server copies go (pruneServerContracts),
-   unknown ones are loaded in full, known ones take the server's status. A failed or offline fetch changes nothing. */
+   unknown ones are loaded in full, known ones take the server's status, number and progress. A failed or offline fetch changes nothing. */
 export async function syncServerContracts(role: UserRole): Promise<void> {
   const r = await apiRequest<ContractListItem[]>('/contracts')
   if (!r.ok || !Array.isArray(r.data)) return
@@ -26,7 +26,8 @@ export async function syncServerContracts(role: UserRole): Promise<void> {
     if (!s) return c
     const status = toContractStatus(s.status)
     const next = status !== c.status ? withStatus(c, status, 'Server') : c
-    return s.contractNumber && next.number !== s.contractNumber ? { ...next, number: s.contractNumber } : next
+    const numbered = s.contractNumber && next.number !== s.contractNumber ? { ...next, number: s.contractNumber } : next
+    return typeof s.progress === 'number' && numbered.serverProgress !== s.progress ? { ...numbered, serverProgress: s.progress } : numbered
   }
   db.set((d) => ({ ...d, contracts: d.contracts.map(withServer) }))
 }

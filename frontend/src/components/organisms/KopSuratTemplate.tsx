@@ -30,7 +30,7 @@ export default function KopSuratTemplate() {
     <>
       <PageHead label="Pengaturan" title="Kop surat" desc="Kepala surat yang tercetak di atas setiap surat perjanjian desa Anda." />
       <Panel title="Isi kop surat" desc="Kop dipakai untuk kontrak baru dan kontrak yang direvisi. Kontrak yang sudah ditandatangani tidak berubah, karena tanda tangan berlaku untuk surat apa adanya.">
-        <div className="grid gap-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] [&>*]:min-w-0">
+        <div className="items-start grid gap-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] [&>*]:min-w-0">
           <form
             onSubmit={(e) => {
               e.preventDefault()

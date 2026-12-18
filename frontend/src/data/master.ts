@@ -64,4 +64,3 @@ export const counterpartyTypes: CounterpartyType[] = [
   "Penerima hibah",
   "Penyewa",
 ];
-

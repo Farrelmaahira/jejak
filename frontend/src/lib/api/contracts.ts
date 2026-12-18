@@ -116,6 +116,8 @@ export interface ContractListItem {
   fiscalYear: number;
   clausesCount: number;
   mandatoryFulfilled: number;
+  /* percent of the latest progress report, 0-100 (newer servers only) */
+  progress?: number;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -172,6 +174,17 @@ export interface ContractLifecycleResponse {
   reviews: ContractReviewItem[];
   signatures: SignatureItem[];
   seal?: DocumentSealItem;
+  /* every status change, oldest first */
+  statusHistory?: StatusChangeItem[] | null;
+}
+
+export interface StatusChangeItem {
+  id: number;
+  statusDari: string | null;
+  statusKe: string;
+  aktorUserId?: number | null;
+  aktorNama: string;
+  waktu: string;
 }
 
 export interface SignContractResponse {

@@ -3,7 +3,7 @@ import Icon from '@/components/atoms/Icon'
 import { cn } from '@/lib/utils'
 
 interface NextStepBannerProps {
-  tone: 'mine' | 'waiting' | 'done'
+  tone: 'mine' | 'waiting' | 'done' | 'cancelled'
   icon: string
   title: string
   children: ReactNode
@@ -20,6 +20,7 @@ export default function NextStepBanner({ tone, icon, title, children, action }: 
         tone === 'mine' && 'bg-blue [box-shadow:0.6rem_0.6rem_0_var(--color-ink)] text-white is-mine',
         tone === 'done' && 'bg-green text-white',
         tone === 'waiting' && 'bg-white',
+        tone === 'cancelled' && 'bg-white [box-shadow:inset_0_0_0_0.2rem_var(--color-red)] [&>svg]:text-red',
       )}
     >
       <Icon name={icon} />

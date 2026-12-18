@@ -25,11 +25,11 @@ export default function ProgresSection({ c, session, server, reload }: ProgresSe
   const canReport = running && (role === "perangkat_desa" || (role === "pihak_kedua" && (server || c.selfReport)));
 
   return (
-    <div className="items-stretch grid gap-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">
+    <div className="items-start grid gap-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">
       <Panel title="Riwayat progres" desc="Riwayat ini juga menjadi tonggak pekerjaan di portal warga.">
         <ProgressHistory last={progressOf(c)} entries={c.progress} />
       </Panel>
-      <div className="grid gap-20 [&>*]:min-w-0">
+      <div className="grid content-start gap-20 [&>*]:min-w-0">
         {canReport ? <ProgressFormPanel c={c} form={form} /> : <Locked text={progressLockText(c.status, role)} />}
         {role === "perangkat_desa" && running && !server && (
           <Panel title="Laporan dari pihak kedua">

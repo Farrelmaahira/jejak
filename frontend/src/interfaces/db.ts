@@ -37,6 +37,8 @@ export interface DContract {
   apiId?: number
   /* the server's contract number (contracts.nomor), shown on screen; code stays the key of the URL and the local store */
   number?: string
+  /* the latest progress percent the server lists for it (GET /contracts), for lists that never load the reports themselves */
+  serverProgress?: number
   villageId: string
   template: TemplateKey
   title: string
@@ -53,7 +55,8 @@ export interface DContract {
   terms: Term[]
   progress: ProgressEntry[]
   publication?: { at: string; fields: PubField[] }
-  history: { status: ContractStatus; at: string; by: string }[]
+  /* status changes, oldest first; from: the status before (the server's statusDari) */
+  history: { status: ContractStatus; at: string; by: string; from?: ContractStatus }[]
   selfReport: boolean
 }
 
