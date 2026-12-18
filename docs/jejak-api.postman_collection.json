@@ -797,7 +797,7 @@
                 "reports"
               ]
             },
-            "description": "Daftar laporan pengaduan, deny-by-default: warga = laporan sendiri; kades/perangkat_desa/BPD = desanya (tanpa desa = kosong); inspektorat = desa di wilayahnya (user_roles.region_id) atau kontrak yang ditugaskan; admin_daerah = wilayahnya; penyedia dan role lain = []. Query villageId hanya mempersempit (di-AND dengan cakupan), tidak pernah membuka desa lain. Privasi pelapor: pelaporNama dan pelaporUserId (serta aktorNama/aktorUserId pada aksi milik pelapor) hanya untuk pelapor sendiri; pihak lain, termasuk BPD dan inspektorat, mendapat pelaporNama \"Warga terverifikasi\", aktorUserId 0, dan pelaporUserId tidak dikirim."
+            "description": "Daftar laporan pengaduan, deny-by-default: warga = laporan sendiri; kades/perangkat_desa/BPD = desanya (tanpa desa = kosong); inspektorat = desa di wilayahnya (user_roles.region_id) atau kontrak yang ditugaskan; admin_daerah = wilayahnya; penyedia dan role lain = []. Query villageId hanya mempersempit (di-AND dengan cakupan), tidak pernah membuka desa lain. Privasi pelapor: pelaporNama dan pelaporUserId hanya untuk pelapor sendiri; pihak lain, termasuk BPD dan inspektorat, mendapat pelaporNama \"Warga terverifikasi\" dan pelaporUserId tidak dikirim. Aksi laporan (actions[] di daftar/detail dan GET /reports/{id}/actions): {id, reportId, aktorUserId, aktorNama, aktorPeran: perangkat_desa | bpd | inspektorat | sistem, tindakan, catatan, diteruskanKeRole, waktu}. aktorPeran diturunkan dari peran petugas yang paling cocok dengan desa/wilayah laporan (kades dipetakan ke perangkat_desa). Tanda terima otomatis saat laporan dibuat tampil sebagai aktorPeran 'sistem', aktorNama 'Sistem JEJAK', aktorUserId 0 bagi semua pembaca (termasuk pelapor)."
           },
           "response": []
         },
@@ -827,7 +827,7 @@
                 "reports"
               ]
             },
-            "description": "Laporan warga pada satu kontrak (kades/perangkat_desa/BPD/inspektorat) dalam cakupan pemanggil yang sama dengan detail kontrak; di luar cakupan = 403, kontrak tidak ada = 404. Privasi pelapor: pelaporNama dan pelaporUserId (serta aktorNama/aktorUserId pada aksi milik pelapor) hanya untuk pelapor sendiri; pihak lain, termasuk BPD dan inspektorat, mendapat pelaporNama \"Warga terverifikasi\", aktorUserId 0, dan pelaporUserId tidak dikirim."
+            "description": "Laporan warga pada satu kontrak (kades/perangkat_desa/BPD/inspektorat) dalam cakupan pemanggil yang sama dengan detail kontrak; di luar cakupan = 403, kontrak tidak ada = 404. Privasi pelapor: pelaporNama dan pelaporUserId hanya untuk pelapor sendiri; pihak lain, termasuk BPD dan inspektorat, mendapat pelaporNama \"Warga terverifikasi\" dan pelaporUserId tidak dikirim."
           },
           "response": []
         },
@@ -856,7 +856,7 @@
                 "1"
               ]
             },
-            "description": "Detail laporan. Warga: laporan sendiri; kades/perangkat_desa/BPD: desanya; inspektorat: wilayahnya. Di luar cakupan = 404 NOT_FOUND. Privasi pelapor: pelaporNama dan pelaporUserId (serta aktorNama/aktorUserId pada aksi milik pelapor) hanya untuk pelapor sendiri; pihak lain, termasuk BPD dan inspektorat, mendapat pelaporNama \"Warga terverifikasi\", aktorUserId 0, dan pelaporUserId tidak dikirim."
+            "description": "Detail laporan. Warga: laporan sendiri; kades/perangkat_desa/BPD: desanya; inspektorat: wilayahnya. Di luar cakupan = 404 NOT_FOUND. Privasi pelapor: pelaporNama dan pelaporUserId hanya untuk pelapor sendiri; pihak lain, termasuk BPD dan inspektorat, mendapat pelaporNama \"Warga terverifikasi\" dan pelaporUserId tidak dikirim. Aksi laporan (actions[] di daftar/detail dan GET /reports/{id}/actions): {id, reportId, aktorUserId, aktorNama, aktorPeran: perangkat_desa | bpd | inspektorat | sistem, tindakan, catatan, diteruskanKeRole, waktu}. aktorPeran diturunkan dari peran petugas yang paling cocok dengan desa/wilayah laporan (kades dipetakan ke perangkat_desa). Tanda terima otomatis saat laporan dibuat tampil sebagai aktorPeran 'sistem', aktorNama 'Sistem JEJAK', aktorUserId 0 bagi semua pembaca (termasuk pelapor)."
           },
           "response": []
         }
@@ -929,7 +929,7 @@
                 "lifecycle"
               ]
             },
-            "description": "Mengambil seluruh jejak audit siklus hidup kontrak: riwayat versi N, review rekanan, tanda tangan para pihak, dan segel integritas dokumen (SHA-256)."
+            "description": "Mengambil seluruh jejak audit siklus hidup kontrak: riwayat versi N, review rekanan, tanda tangan para pihak, dan segel integritas dokumen (SHA-256). signatures[]: {id, versionId, partyId, peranPihak, signerUserId, metode, referensi, waktu, fileId?, gambarUrl? (\"/api/v1/files/<id>\", gambar ttd/), meterai?: {serial, mode, waktu} (hanya pihak pertama)}. versions[].clauses[] dan currentVersion.clauses[] membawa id (contract_clauses.id; tidak ada untuk pasal hasil parsing naskah lama). reviews[]: {id, versionId, partyId, clauseId?, kodePasal?, urutanPasal?, komentar, status: setuju | minta_revisi | komentar, penulis (nama usaha pihak kedua, fallback 'Penyedia'), waktu, resolved, replies: [{id, reviewId, authorRole: desa | penyedia, authorName, isi, waktu}]}; keputusan berlaku untuk versi dengan versionId = currentVersion.id."
           },
           "response": []
         },
@@ -985,7 +985,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"komentar\": \"Klausul spesifikasi teknis dan termin pembayaran telah kami pelajari dan disetujui tanpa catatan.\",\n  \"status\": \"setuju\"\n}"
+              "raw": "{\n  \"status\": \"komentar\",\n  \"kodePasal\": \"P-02\",\n  \"komentar\": \"Besaran denda keterlambatan mohon disesuaikan menjadi 0,5 per mil per hari.\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/contracts/1/reviews",
@@ -998,7 +998,149 @@
                 "reviews"
               ]
             },
-            "description": "Penyedia pemilik usaha pihak kedua mengirim tinjauan ('setuju' atau 'minta_revisi'). Hanya saat status kontrak 'ditinjau' (setelah POST /contracts/{id}/send); selain itu 409 INVALID_STATE. Bukan pihak kedua kontrak ini: 404."
+            "description": "Penyedia pemilik usaha pihak kedua mengirim tinjauan pada versi terbaru. Body: status 'setuju' | 'minta_revisi' | 'komentar', komentar (string; wajib untuk 'komentar', minimal 5 karakter untuk 'minta_revisi', maks. 5000), kodePasal (opsional, kode pasal versi terbaru seperti yang disimpan PUT /contracts/{id}) atau clauseId (opsional, id contract_clauses versi terbaru). Pasal yang tidak ada pada versi terbaru = 400 INVALID_INPUT; versi lama tanpa baris pasal: kodePasal dicocokkan ke pasal hasil parsing naskah dan clauseId kosong. Hanya saat status kontrak 'ditinjau' (setelah POST /contracts/{id}/send); selain itu 409 INVALID_STATE. Bukan pihak kedua kontrak ini: 404. Status kontrak tetap 'ditinjau'; notifikasi kontrak_ditinjau (\"Penyedia menyetujui kontrak ...\" / \"Penyedia meminta revisi kontrak ...\" / \"Penyedia memberi komentar pada Pasal N kontrak ...\") dikirim ke pembuat kontrak dan semua kades/perangkat_desa desa kontrak. Putaran revisi: desa menyimpan versi baru lewat PUT /contracts/{id} (boleh saat 'ditinjau', status kembali 'draf'), lalu POST /contracts/{id}/send (status 'ditinjau' lagi); tanda tangan pada versi lama tidak dihitung. Respons 201: {id, versionId, partyId, clauseId?, kodePasal?, urutanPasal?, komentar, status, penulis, waktu, resolved: false, replies: []}."
+          },
+          "response": []
+        },
+        {
+          "name": "Reply to Review Comment (Penyedia / Desa)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isi\": \"Baik, denda akan kami sesuaikan pada versi berikutnya.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/contracts/1/reviews/1/replies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contracts",
+                "1",
+                "reviews",
+                "1",
+                "replies"
+              ]
+            },
+            "description": "Balasan dua arah pada satu tinjauan. Boleh: penyedia pihak kedua kontrak, atau kades/perangkat_desa desa kontrak; role lain 403. Body {isi} (dirapikan, 1..2000 karakter; field lain ditolak) -> 400 INVALID_INPUT. Kontrak/tinjauan di luar cakupan atau tinjauan bukan milik kontrak ini: 404. Respons 201 {id, reviewId, authorRole: 'desa'|'penyedia', authorName (nama petugas desa atau nama usaha penyedia), isi, waktu}. Notifikasi 'komentar_dibalas': balasan penyedia ke pembuat kontrak + semua kades/perangkat_desa desa; balasan desa ke akun penyedia. Audit log 'contract.review_reply'. Butuh scripts/migrate_review_replies_kop.sql pada DB lama."
+          },
+          "response": []
+        },
+        {
+          "name": "Resolve Review Comment (Desa)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/1/reviews/1/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contracts",
+                "1",
+                "reviews",
+                "1",
+                "resolve"
+              ]
+            },
+            "description": "Kades/perangkat_desa desa kontrak menandai komentar selesai (contract_reviews.selesai_pada/selesai_oleh). Idempoten, 204 tanpa body. Role lain 403; di luar cakupan 404. Audit log 'contract.review_resolve' (hanya saat pertama kali). Lifecycle reviews[].resolved menjadi true."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Village Letterhead (Kop)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/villages/1/kop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "villages",
+                "1",
+                "kop"
+              ]
+            },
+            "description": "Kop surat desa yang tersimpan di server (villages.kop). Boleh: kades/perangkat_desa desa itu, atau siapa pun yang boleh melihat salah satu kontrak desa itu (cakupan sama dengan GET /contracts). Di luar cakupan / desa tidak ada: 404. Respons 200 {villageId, kop: {kabupaten, kecamatan, desa, alamat, kontak, logo, logoProvinsi} | null}; logo/logoProvinsi berupa URL https atau /api/v1/files/<id> (file logo/), selain itu \"\"."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Village Letterhead (Kop)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kabupaten\": \"Banyumas\",\n  \"kecamatan\": \"Cibeber\",\n  \"desa\": \"Sukamaju\",\n  \"alamat\": \"Jl. Raya Sukamaju No. 1\",\n  \"kontak\": \"0281-123456\",\n  \"logo\": \"/api/v1/files/12\",\n  \"logoProvinsi\": \"https://example.id/logo-jateng.png\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/villages/1/kop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "villages",
+                "1",
+                "kop"
+              ]
+            },
+            "description": "Hanya kades/perangkat_desa desa itu (role lain 403, desa lain 404). Body {kabupaten, kecamatan, desa, alamat, kontak, logo, logoProvinsi, logoFileId?, logoProvinsiFileId?}; field lain diabaikan. Panjang maks.: kabupaten/kecamatan/desa 100, alamat 300, kontak 200; nilai harus teks. Logo/logoProvinsi: URL https atau /api/v1/files/<id> berkunci logo/ (atau logoFileId/logoProvinsiFileId); logo yang diisi tetapi tidak lolos aturan = 400 INVALID_INPUT. Menimpa seluruh kop. Respons 200 sama dengan GET. Audit log 'village.kop_update' (jenis_objek 'village', sebelum/sesudah)."
           },
           "response": []
         },
@@ -1041,7 +1183,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"metode\": \"simulasi\",\n  \"referensi\": \"simulasi-ttd-digital-2026\"\n}"
+              "raw": "{\n  \"referensi\": \"simulasi-ttd-digital-2026\",\n  \"meteraiSerial\": \"SIM-10000-4821\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/contracts/1/sign",
@@ -1054,7 +1196,7 @@
                 "sign"
               ]
             },
-            "description": "Pembubuhan tanda tangan bilateral oleh Kades atau Penyedia (mendukung JSON simulasi atau upload multipart/form-data gambar TTD max 2MB). Jika kedua pihak telah menandatangani versi terakhir yang sama, sistem otomatis menyegel (auto-seal) dokumen kontrak. Hanya pada status ditinjau: draf/diaudit -> 409 INVALID_STATE; sudah disegel/dibatalkan -> kontrak terkunci; pihak yang sama dua kali -> 409; error server -> 500 tanpa detail internal. Respons signature dan lifecycle signatures[] membawa peranPihak (pertama/kedua)."
+            "description": "Pembubuhan tanda tangan bilateral oleh Kades atau Penyedia. JSON: {referensi? (maks. 100, tidak boleh diawali ttd/), meteraiSerial?}. multipart/form-data: signature_image (atau file) satu gambar PNG/JPG/WEBP maks. 1 MB, jenis ditentukan dari isi file (magic byte) + cek dimensi; disimpan dengan kunci acak ttd/YYYY/MM/<hex>.<ext> dan dapat dibuka lewat GET /files/{fileId} oleh pengunggah atau siapa pun yang boleh melihat kontrak (selain itu 404; nosniff + CSP sandbox), plus field meteraiSerial opsional. meteraiSerial: 6-40 karakter A-Z/0-9/'-' (dinormalisasi ke huruf besar), hanya pihak pertama (desa), satu per versi, unik global -> 409 bila sudah dipakai; disimpan di emeterai_records (mode simulasi). metode selalu 'simulasi' (field metode diabaikan). Gambar/serial/referensi tidak valid -> 400 INVALID_INPUT. Respons signature: {id, versionId, partyId, peranPihak, signerUserId, metode, referensi, waktu, fileId?, gambarUrl?, meterai?: {serial, mode, waktu}}. Jika kedua pihak telah menandatangani versi terakhir yang sama, sistem otomatis menyegel (auto-seal) dokumen kontrak. Hanya pada status ditinjau: draf/diaudit -> 409 INVALID_STATE; sudah disegel/dibatalkan -> kontrak terkunci; pihak yang sama dua kali -> 409; error server -> 500 tanpa detail internal. Respons signature dan lifecycle signatures[] membawa peranPihak (pertama/kedua)."
           },
           "response": []
         },
@@ -1784,7 +1926,7 @@
                 "actions"
               ]
             },
-            "description": "Riwayat tindak lanjut laporan. Warga: hanya laporan sendiri. Petugas: dalam cakupan desa/wilayah. Aksi milik pelapor tampil dengan aktorNama \"Warga terverifikasi\" dan aktorUserId 0 bagi semua pihak selain pelapor; nama petugas tetap tampil."
+            "description": "Riwayat tindak lanjut laporan. Warga: hanya laporan sendiri. Petugas: dalam cakupan desa/wilayah. Nama petugas tetap tampil. Aksi laporan (actions[] di daftar/detail dan GET /reports/{id}/actions): {id, reportId, aktorUserId, aktorNama, aktorPeran: perangkat_desa | bpd | inspektorat | sistem, tindakan, catatan, diteruskanKeRole, waktu}. aktorPeran diturunkan dari peran petugas yang paling cocok dengan desa/wilayah laporan (kades dipetakan ke perangkat_desa). Tanda terima otomatis saat laporan dibuat tampil sebagai aktorPeran 'sistem', aktorNama 'Sistem JEJAK', aktorUserId 0 bagi semua pembaca (termasuk pelapor)."
           },
           "response": []
         },
@@ -1823,7 +1965,7 @@
                 "actions"
               ]
             },
-            "description": "tindakan: klarifikasi | eskalasi | selesai. eskalasi memakai diteruskanKeRole (bpd/inspektorat, default inspektorat). Notifikasi dikirim ke pelapor."
+            "description": "tindakan: klarifikasi | eskalasi | selesai. eskalasi memakai diteruskanKeRole (bpd/inspektorat, default inspektorat). Notifikasi dikirim ke pelapor. Respons action membawa aktorPeran sesuai peran pemanggil (kades -> perangkat_desa)."
           },
           "response": []
         }
@@ -2084,7 +2226,7 @@
                 "me"
               ]
             },
-            "description": "Perbarui nama akun dan profil usaha (counterparties)."
+            "description": "Perbarui nama akun dan profil usaha (counterparties) milik akun penyedia. usaha menggantikan seluruh profil: nama 3-255 karakter (wajib), alamat 5-500 karakter (wajib), npwp opsional format 01.234.567.8-405.000 (kosong = dihapus). nama akun 3-255 karakter. Role selain penyedia mengirim usaha -> 400; akun tanpa profil usaha -> 400. Field tidak dikenal -> 400. Audit log user.profile_update (hanya nama field). Respons = GET /auth/me (usaha: {id, nama, jenis, npwp, alamat})."
           },
           "response": []
         },

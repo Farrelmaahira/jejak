@@ -195,6 +195,10 @@ func main() {
 	mux.Handle("GET /api/v1/contracts/{id}/lifecycle", authMiddleware(handlers.HandleGetContractLifecycle(deps)))
 	mux.Handle("POST /api/v1/contracts/{id}/send", authMiddleware(handlers.HandleSendContract(deps)))
 	mux.Handle("POST /api/v1/contracts/{id}/reviews", authMiddleware(handlers.HandleSubmitContractReview(deps)))
+	mux.Handle("POST /api/v1/contracts/{id}/reviews/{reviewId}/replies", authMiddleware(handlers.HandleAddReviewReply(deps)))
+	mux.Handle("POST /api/v1/contracts/{id}/reviews/{reviewId}/resolve", authMiddleware(handlers.HandleResolveReview(deps)))
+	mux.Handle("GET /api/v1/villages/{id}/kop", authMiddleware(handlers.HandleGetVillageKop(deps)))
+	mux.Handle("PUT /api/v1/villages/{id}/kop", authMiddleware(handlers.HandlePutVillageKop(deps)))
 	mux.Handle("POST /api/v1/contracts/{id}/sign", authMiddleware(handlers.HandleSignContract(deps)))
 
 	// Public contracts for citizens & tracking
@@ -240,7 +244,6 @@ func main() {
 	mux.Handle("GET /api/v1/admin/pengawas", authMiddleware(handlers.HandleListPengawas(deps)))
 	mux.Handle("GET /api/v1/admin/oversight-assignments", authMiddleware(handlers.HandleListOversightAssignments(deps)))
 	mux.Handle("POST /api/v1/admin/oversight-assignments", authMiddleware(handlers.HandleCreateOversightAssignment(deps)))
-
 
 	// WEB_ORIGIN: daftar dipisah koma; entri "*.domain" cocok dengan semua subdomain https-nya.
 	webOrigins := strings.Split(env("WEB_ORIGIN", "http://localhost:3000"), ",")
@@ -299,5 +302,3 @@ func main() {
 	}
 	<-shutdownDone // tunggu request yang sedang berjalan selesai sebelum pool DB/Redis ditutup oleh defer
 }
-
-

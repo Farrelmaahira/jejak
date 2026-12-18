@@ -9,8 +9,10 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"jejak-backend/internal/domain"
 )
@@ -399,6 +401,66 @@ func CanSend(status domain.ContractStatus) error {
 	return domain.ErrContractNotEditable
 }
 
+// NormalizeReview memvalidasi tinjauan penyedia dan mengembalikan status enum + komentar yang sudah dirapikan.
+// setuju; minta_revisi (komentar >= 5 karakter); komentar (komentar wajib, biasanya pada satu pasal lewat clauseId).
+func NormalizeReview(status, komentar string, clauseID *int64) (string, string, error) {
+	komentar = strings.TrimSpace(komentar)
+	switch strings.ToLower(strings.TrimSpace(status)) {
+	case "setuju", "disetujui", "approve", "approved":
+		status = "setuju"
+	case "minta_revisi", "perlu_revisi", "revisi", "minta-revisi":
+		status = "minta_revisi"
+	case "komentar", "comment":
+		status = "komentar"
+	default:
+		return "", "", fmt.Errorf("%w: status ulasan harus 'setuju', 'minta_revisi', atau 'komentar'", domain.ErrInvalidInput)
+	}
+	n := utf8.RuneCountInString(komentar)
+	switch {
+	case clauseID != nil && *clauseID <= 0:
+		return "", "", fmt.Errorf("%w: clauseId tidak valid", domain.ErrInvalidInput)
+	case n > 5000:
+		return "", "", fmt.Errorf("%w: komentar maksimal 5000 karakter", domain.ErrInvalidInput)
+	case status == "komentar" && n == 0:
+		return "", "", fmt.Errorf("%w: komentar wajib diisi", domain.ErrInvalidInput)
+	case status == "minta_revisi" && n < 5:
+		return "", "", fmt.Errorf("%w: alasan revisi minimal 5 karakter", domain.ErrInvalidInput)
+	}
+	return status, komentar, nil
+}
+
+const komentarTagPrefix = "[pasal:"
+
+// TagKomentar: versi lama tanpa baris contract_clauses tidak punya clause_id, jadi kode pasal komentar disimpan
+// di depan teks komentar dan dipulihkan oleh SplitKomentarTag saat dibaca (tanpa kolom baru).
+func TagKomentar(kode, komentar string) string { return komentarTagPrefix + kode + "] " + komentar }
+
+// SplitKomentarTag kebalikan TagKomentar; komentar tanpa tag dikembalikan apa adanya dengan kode "".
+func SplitKomentarTag(s string) (kode, komentar string) {
+	end := strings.Index(s, "] ")
+	if !strings.HasPrefix(s, komentarTagPrefix) || end < 0 {
+		return "", s
+	}
+	return s[len(komentarTagPrefix):end], s[end+2:]
+}
+
+// ReviewNotice: pesan notifikasi untuk desa saat penyedia meninjau kontrak. urutanPasal 0 = tanpa pasal.
+func ReviewNotice(status string, urutanPasal int, judul string) string {
+	switch status {
+	case "setuju":
+		return fmt.Sprintf("Penyedia menyetujui kontrak \"%s\".", judul)
+	case "minta_revisi":
+		if urutanPasal > 0 {
+			return fmt.Sprintf("Penyedia meminta revisi Pasal %d kontrak \"%s\".", urutanPasal, judul)
+		}
+		return fmt.Sprintf("Penyedia meminta revisi kontrak \"%s\".", judul)
+	}
+	if urutanPasal > 0 {
+		return fmt.Sprintf("Penyedia memberi komentar pada Pasal %d kontrak \"%s\".", urutanPasal, judul)
+	}
+	return fmt.Sprintf("Penyedia memberi komentar pada kontrak \"%s\".", judul)
+}
+
 // CanCancel: kontrak hanya bisa dibatalkan sebelum masuk penandatanganan (draf, diaudit, ditinjau).
 // already=true bila kontrak sudah dibatalkan: pembatalan ulang idempoten (204, tanpa riwayat/notifikasi baru).
 func CanCancel(status domain.ContractStatus) (already bool, err error) {
@@ -417,4 +479,25 @@ func InvalidateMetrics(ctx context.Context, c Cache) {
 	if err := cacheOrNop(c).DelPrefix(ctx, "jejak:metrics:"); err != nil {
 		slog.Warn("cache del prefix gagal", "err", err)
 	}
+}
+
+// NormalizeReplyIsi: isi balasan dirapikan, 1..2000 karakter.
+func NormalizeReplyIsi(isi string) (string, error) {
+	isi = strings.TrimSpace(isi)
+	if n := utf8.RuneCountInString(isi); n == 0 || n > 2000 {
+		return "", fmt.Errorf("%w: isi balasan wajib diisi, maksimal 2000 karakter", domain.ErrInvalidInput)
+	}
+	return isi, nil
+}
+
+var reMeterai = regexp.MustCompile(`^[A-Z0-9][A-Z0-9-]{4,38}[A-Z0-9]$`)
+
+// NormalizeMeteraiSerial: nomor seri e-meterai dirapikan ke huruf besar; 6-40 karakter A-Z, 0-9, dan "-" (tidak di ujung).
+// "" berarti tidak ada e-meterai.
+func NormalizeMeteraiSerial(s string) (string, error) {
+	s = strings.ToUpper(strings.TrimSpace(s))
+	if s != "" && !reMeterai.MatchString(s) {
+		return "", fmt.Errorf("%w: nomor seri e-meterai harus 6-40 karakter huruf, angka, atau tanda hubung", domain.ErrInvalidInput)
+	}
+	return s, nil
 }

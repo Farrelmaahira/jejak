@@ -166,8 +166,14 @@ func (s *Store) ReviseContract(ctx context.Context, p usecase.ReviseContractPara
 	}, nil
 }
 
-// SubmitContractReview menyimpan review/tanggapan dari rekanan/penyedia terhadap draf kontrak.
+// SubmitContractReview menyimpan tinjauan pihak kedua (setuju / minta_revisi / komentar per pasal) pada versi terbaru.
+// Status kontrak tetap ditinjau: revisi dilakukan desa lewat PUT /contracts/{id} (versi baru, status kembali ke draf).
 func (s *Store) SubmitContractReview(ctx context.Context, p usecase.SubmitReviewParams) (domain.ContractReview, error) {
+	reviewStatus, komentar, err := usecase.NormalizeReview(p.Status, p.Komentar, p.ClauseID)
+	if err != nil {
+		return domain.ContractReview{}, err
+	}
+
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return domain.ContractReview{}, err
@@ -176,7 +182,7 @@ func (s *Store) SubmitContractReview(ctx context.Context, p usecase.SubmitReview
 
 	// 1. Verifikasi kepemilikan dan dapatkan party_id pihak rekanan
 	queryParty := `
-		SELECT cp.id, c.status
+		SELECT cp.id, c.status, c.judul, COALESCE(NULLIF(cparty.nama, ''), 'Penyedia')
 		FROM contract_parties cp
 		JOIN contracts c ON cp.contract_id = c.id
 		LEFT JOIN counterparties cparty ON cp.counterparty_id = cparty.id
@@ -186,8 +192,8 @@ func (s *Store) SubmitContractReview(ctx context.Context, p usecase.SubmitReview
 		FOR UPDATE OF c
 	`
 	var partyID int64
-	var contractStatus string
-	err = tx.QueryRow(ctx, queryParty, p.ContractID, p.VendorUserID).Scan(&partyID, &contractStatus)
+	var contractStatus, judul, penulis string
+	err = tx.QueryRow(ctx, queryParty, p.ContractID, p.VendorUserID).Scan(&partyID, &contractStatus, &judul, &penulis)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.ContractReview{}, domain.ErrNotFound // bukan pihak kedua kontrak ini: 404, id tidak bisa ditebak
@@ -202,8 +208,9 @@ func (s *Store) SubmitContractReview(ctx context.Context, p usecase.SubmitReview
 
 	// 2. Ambil versi terbaru kontrak
 	var versionID int64
-	queryVersion := `SELECT id FROM contract_versions WHERE contract_id = $1 ORDER BY nomor_versi DESC LIMIT 1`
-	err = tx.QueryRow(ctx, queryVersion, p.ContractID).Scan(&versionID)
+	var naskah string
+	queryVersion := `SELECT id, COALESCE(isi, '') FROM contract_versions WHERE contract_id = $1 ORDER BY nomor_versi DESC LIMIT 1`
+	err = tx.QueryRow(ctx, queryVersion, p.ContractID).Scan(&versionID, &naskah)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.ContractReview{}, domain.ErrNotFound
@@ -211,15 +218,44 @@ func (s *Store) SubmitContractReview(ctx context.Context, p usecase.SubmitReview
 		return domain.ContractReview{}, err
 	}
 
-	// Normalisasi status review enum ("setuju" atau "minta_revisi")
-	reviewStatus := strings.ToLower(strings.TrimSpace(p.Status))
-	if reviewStatus == "disetujui" || reviewStatus == "approve" || reviewStatus == "approved" {
-		reviewStatus = "setuju"
-	} else if reviewStatus == "perlu_revisi" || reviewStatus == "revisi" || reviewStatus == "minta-revisi" {
-		reviewStatus = "minta_revisi"
-	}
-	if reviewStatus != "setuju" && reviewStatus != "minta_revisi" {
-		return domain.ContractReview{}, fmt.Errorf("invalid review status: must be 'setuju' or 'minta_revisi'")
+	// Pasal yang dikomentari harus milik versi terbaru kontrak ini (lewat clauseId atau kodePasal).
+	clauseID, kodePasal, urutan, simpanKomentar := p.ClauseID, "", 0, komentar
+	switch {
+	case p.ClauseID != nil:
+		err := tx.QueryRow(ctx, `SELECT kode_pasal, urutan FROM contract_clauses WHERE id = $1 AND version_id = $2`, *p.ClauseID, versionID).Scan(&kodePasal, &urutan)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return domain.ContractReview{}, fmt.Errorf("%w: pasal tidak ada pada versi terbaru kontrak ini", domain.ErrInvalidInput)
+		}
+		if err != nil {
+			return domain.ContractReview{}, err
+		}
+	case p.KodePasal != "":
+		kodePasal = p.KodePasal
+		var id int64
+		var hasRows bool
+		err := tx.QueryRow(ctx, `SELECT COALESCE((SELECT id FROM contract_clauses WHERE version_id = $1 AND kode_pasal = $2 ORDER BY urutan LIMIT 1), 0),
+			COALESCE((SELECT urutan FROM contract_clauses WHERE version_id = $1 AND kode_pasal = $2 ORDER BY urutan LIMIT 1), 0),
+			EXISTS (SELECT 1 FROM contract_clauses WHERE version_id = $1)`, versionID, kodePasal).Scan(&id, &urutan, &hasRows)
+		if err != nil {
+			return domain.ContractReview{}, err
+		}
+		switch {
+		case id > 0:
+			clauseID = &id
+		case !hasRows:
+			// Versi lama tanpa baris pasal: kode dicocokkan ke pasal hasil parsing naskah, clause_id NULL, kode disimpan di komentar.
+			for _, c := range usecase.ClausesFromText(naskah) {
+				if c.KodePasal == kodePasal {
+					urutan = c.Urutan
+				}
+			}
+			if urutan == 0 {
+				return domain.ContractReview{}, fmt.Errorf("%w: pasal %s tidak ada pada versi terbaru kontrak ini", domain.ErrInvalidInput, kodePasal)
+			}
+			simpanKomentar = usecase.TagKomentar(kodePasal, komentar)
+		default:
+			return domain.ContractReview{}, fmt.Errorf("%w: pasal %s tidak ada pada versi terbaru kontrak ini", domain.ErrInvalidInput, kodePasal)
+		}
 	}
 
 	// 3. Simpan ke contract_reviews
@@ -230,22 +266,17 @@ func (s *Store) SubmitContractReview(ctx context.Context, p usecase.SubmitReview
 		VALUES ($1, $2, $3, $4, $5, NOW())
 		RETURNING id, waktu
 	`
-	err = tx.QueryRow(ctx, insertReviewQuery, versionID, partyID, p.ClauseID, p.Komentar, reviewStatus).Scan(&reviewID, &waktu)
+	err = tx.QueryRow(ctx, insertReviewQuery, versionID, partyID, clauseID, simpanKomentar, reviewStatus).Scan(&reviewID, &waktu)
 	if err != nil {
 		return domain.ContractReview{}, err
 	}
 
 	if err := insertAuditLog(ctx, tx, p.VendorUserID, "contract.review", p.ContractID, nil,
-		map[string]any{"reviewId": reviewID, "versionId": versionID, "status": reviewStatus}, p.ActorIP); err != nil {
+		map[string]any{"reviewId": reviewID, "versionId": versionID, "status": reviewStatus, "clauseId": clauseID, "kodePasal": kodePasal}, p.ActorIP); err != nil {
 		return domain.ContractReview{}, err
 	}
-	var creatorID int64
-	var judul string
-	if err := tx.QueryRow(ctx, `SELECT dibuat_oleh, judul FROM contracts WHERE id = $1`, p.ContractID).Scan(&creatorID, &judul); err != nil {
-		return domain.ContractReview{}, err
-	}
-	if err := notify(ctx, tx, creatorID, "kontrak_ditinjau",
-		fmt.Sprintf("Penyedia mengirim tinjauan (%s) untuk kontrak \"%s\".", reviewStatus, judul), contractLink(p.ContractID)); err != nil {
+	if err := notifyVillageOfficials(ctx, tx, p.ContractID, []string{"kades", "perangkat_desa"}, "kontrak_ditinjau",
+		usecase.ReviewNotice(reviewStatus, urutan, judul), contractLink(p.ContractID)); err != nil {
 		return domain.ContractReview{}, err
 	}
 
@@ -257,10 +288,14 @@ func (s *Store) SubmitContractReview(ctx context.Context, p usecase.SubmitReview
 		ID:        reviewID,
 		VersionID: versionID,
 		PartyID:   partyID,
-		ClauseID:  p.ClauseID,
-		Komentar:  p.Komentar,
+		ClauseID:  clauseID,
+		KodePasal: kodePasal,
+		Urutan:    urutan,
+		Komentar:  komentar,
 		Status:    reviewStatus,
+		Penulis:   penulis,
 		Waktu:     waktu,
+		Replies:   []domain.ReviewReply{},
 	}, nil
 }
 
@@ -347,11 +382,8 @@ func (s *Store) SignContract(ctx context.Context, p usecase.SignContractParams) 
 		return domain.Signature{}, nil, err
 	}
 
-	// 5. Simpan data tanda tangan
-	metode := p.Metode
-	if metode != "psre" {
-		metode = "simulasi"
-	}
+	// 5. Simpan data tanda tangan. Belum ada integrasi PSrE, jadi klien tidak boleh mengklaim "psre".
+	metode := "simulasi"
 
 	var sigID int64
 	var waktuSig time.Time
@@ -383,6 +415,25 @@ func (s *Store) SignContract(ctx context.Context, p usecase.SignContractParams) 
 		Metode:       metode,
 		Referensi:    p.StorageKey,
 		Waktu:        waktuSig,
+		FileID:       p.FileID,
+	}
+	if p.FileID != nil {
+		sigResult.GambarURL = domain.SignatureImageURL(*p.FileID)
+	}
+	// e-meterai: hanya pihak pertama (desa), satu per versi; waktu = waktu tanda tangan.
+	if p.MeteraiSerial != "" {
+		if peran != "pertama" {
+			return domain.Signature{}, nil, fmt.Errorf("%w: e-meterai dibubuhkan oleh pihak pertama (desa)", domain.ErrInvalidInput)
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO emeterai_records (version_id, nomor_seri, status, mode) VALUES ($1, $2, 'terbubuh', 'simulasi')`,
+			versionID, p.MeteraiSerial); err != nil {
+			var pgErr *pgconn.PgError
+			if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+				return domain.Signature{}, nil, fmt.Errorf("%w: nomor seri e-meterai sudah dipakai", domain.ErrConflict)
+			}
+			return domain.Signature{}, nil, err
+		}
+		sigResult.Meterai = &domain.Meterai{Serial: p.MeteraiSerial, Mode: "simulasi", Waktu: waktuSig}
 	}
 
 	// 6. Periksa apakah SEMUA pihak pada kontrak ini telah menandatangani versi ini
@@ -566,9 +617,13 @@ func (s *Store) GetContractLifecycleDetail(ctx context.Context, contractID int64
 
 	// 4. Ambil seluruh review
 	queryReviews := `
-		SELECT cr.id, cr.version_id, cr.party_id, cr.clause_id, COALESCE(cr.komentar, ''), cr.status, cr.waktu
+		SELECT cr.id, cr.version_id, cr.party_id, cr.clause_id, COALESCE(cc.kode_pasal, ''), COALESCE(cc.urutan, 0),
+			COALESCE(cr.komentar, ''), cr.status, COALESCE(NULLIF(k.nama, ''), 'Penyedia'), cr.waktu
 		FROM contract_reviews cr
 		JOIN contract_versions cv ON cr.version_id = cv.id
+		LEFT JOIN contract_clauses cc ON cc.id = cr.clause_id
+		LEFT JOIN contract_parties cp ON cp.id = cr.party_id
+		LEFT JOIN counterparties k ON k.id = cp.counterparty_id
 		WHERE cv.contract_id = $1
 		ORDER BY cr.waktu ASC
 	`
@@ -582,22 +637,31 @@ func (s *Store) GetContractLifecycleDetail(ctx context.Context, contractID int64
 	for rowsR.Next() {
 		var r domain.ContractReview
 		var statusStr string
-		if err := rowsR.Scan(&r.ID, &r.VersionID, &r.PartyID, &r.ClauseID, &r.Komentar, &statusStr, &r.Waktu); err != nil {
+		if err := rowsR.Scan(&r.ID, &r.VersionID, &r.PartyID, &r.ClauseID, &r.KodePasal, &r.Urutan, &r.Komentar, &statusStr, &r.Penulis, &r.Waktu); err != nil {
 			return domain.ContractLifecycleDetail{}, err
 		}
 		r.Status = statusStr
+		if r.ClauseID == nil {
+			r.KodePasal, r.Komentar = usecase.SplitKomentarTag(r.Komentar)
+		}
 		reviews = append(reviews, r)
 	}
 	if reviews == nil {
 		reviews = []domain.ContractReview{}
 	}
+	rowsR.Close()
+	s.attachReviewThreads(ctx, contractID, reviews)
 
 	// 5. Ambil seluruh tanda tangan
 	querySignatures := `
-		SELECT s.id, s.version_id, s.party_id, cp.peran_pihak::text, s.signer_user_id, s.waktu, s.metode, COALESCE(s.referensi, '')
+		SELECT s.id, s.version_id, s.party_id, cp.peran_pihak::text, s.signer_user_id, s.waktu, s.metode, COALESCE(s.referensi, ''),
+			f.id, COALESCE(er.nomor_seri, ''), COALESCE(er.mode::text, '')
 		FROM signatures s
 		JOIN contract_versions cv ON s.version_id = cv.id
 		JOIN contract_parties cp ON cp.id = s.party_id
+		LEFT JOIN files f ON f.kunci_penyimpanan = s.referensi AND f.kunci_penyimpanan LIKE 'ttd/%'
+		LEFT JOIN LATERAL (SELECT x.nomor_seri, x.mode FROM emeterai_records x WHERE x.version_id = s.version_id ORDER BY x.id LIMIT 1) er
+			ON cp.peran_pihak = 'pertama'
 		WHERE cv.contract_id = $1
 		ORDER BY s.waktu ASC
 	`
@@ -610,11 +674,18 @@ func (s *Store) GetContractLifecycleDetail(ctx context.Context, contractID int64
 	var signatures []domain.Signature
 	for rowsS.Next() {
 		var sig domain.Signature
-		var metodeStr string
-		if err := rowsS.Scan(&sig.ID, &sig.VersionID, &sig.PartyID, &sig.PeranPihak, &sig.SignerUserID, &sig.Waktu, &metodeStr, &sig.Referensi); err != nil {
+		var metodeStr, serial, mode string
+		if err := rowsS.Scan(&sig.ID, &sig.VersionID, &sig.PartyID, &sig.PeranPihak, &sig.SignerUserID, &sig.Waktu, &metodeStr, &sig.Referensi,
+			&sig.FileID, &serial, &mode); err != nil {
 			return domain.ContractLifecycleDetail{}, err
 		}
 		sig.Metode = metodeStr
+		if sig.FileID != nil {
+			sig.GambarURL = domain.SignatureImageURL(*sig.FileID)
+		}
+		if serial != "" {
+			sig.Meterai = &domain.Meterai{Serial: serial, Mode: mode, Waktu: sig.Waktu}
+		}
 		signatures = append(signatures, sig)
 	}
 	if signatures == nil {
@@ -691,4 +762,3 @@ func uniqueIDs(ids ...int64) []int64 {
 	}
 	return out
 }
-

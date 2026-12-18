@@ -134,6 +134,20 @@ func notify(ctx context.Context, tx pgx.Tx, userID int64, jenis, pesan, tautan s
 	return err
 }
 
+// notifyVillageOfficials memberi notifikasi ke pembuat kontrak + semua pengguna desa kontrak dengan salah satu roles
+// (user_roles.village_id = desa kontrak). UNION menghapus duplikat; role::text karena enum DB belum punya 'perangkat_desa'.
+func notifyVillageOfficials(ctx context.Context, tx pgx.Tx, contractID int64, roles []string, jenis, pesan, tautan string) error {
+	_, err := tx.Exec(ctx, `
+		INSERT INTO notifications (user_id, jenis, pesan, tautan, dibuat_pada)
+		SELECT x.uid, $3::text, $4::text, $5::text, NOW() FROM (
+			SELECT c.dibuat_oleh AS uid FROM contracts c WHERE c.id = $1
+			UNION
+			SELECT ur.user_id FROM user_roles ur JOIN contracts c ON c.village_id = ur.village_id
+			WHERE c.id = $1 AND ur.role::text = ANY($2::text[])
+		) x WHERE x.uid IS NOT NULL`, contractID, roles, jenis, pesan, tautan)
+	return err
+}
+
 // notifyVendor memberi tahu pihak kedua (bila punya akun dan bukan pelaku aksi) tentang perubahan pada kontrak.
 // Kontrak yang belum dikirim (draf/diaudit) atau sudah dibatalkan tidak terlihat penyedia (lihat scopeCond),
 // jadi tidak boleh ada notifikasi yang membocorkan judulnya.
@@ -794,8 +808,8 @@ func (s *Store) ListReportActions(ctx context.Context, reportID int64, sc usecas
 		return nil, err
 	}
 	acts := s.loadActions(ctx, reportID)
-	// Identitas pelapor disamarkan untuk semua pihak selain pelapor sendiri (termasuk BPD dan inspektorat).
-	domain.RedactReporterActions(acts, rep.PelaporID, sc.UserID)
+	// Aksi atas nama pelapor = tanda terima sistem; identitas pelapor tidak pernah tampil di riwayat aksi.
+	domain.RedactReporterActions(acts, rep.PelaporID)
 	return acts, nil
 }
 
@@ -828,6 +842,7 @@ func (s *Store) AddReportAction(ctx context.Context, p usecase.ReportActionParam
 		return domain.ReportAction{}, "", err
 	}
 	_ = tx.QueryRow(ctx, `SELECT nama FROM users WHERE id = $1`, p.Scope.UserID).Scan(&act.AktorNama)
+	act.AktorPeran = domain.AksiPeran(string(p.Scope.Role))
 	if next != rep.Status {
 		if _, err := tx.Exec(ctx, `UPDATE citizen_reports SET status = $1 WHERE id = $2`, string(next), p.ReportID); err != nil {
 			return domain.ReportAction{}, "", err

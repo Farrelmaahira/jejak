@@ -84,3 +84,39 @@ func PublicPerataan(v string) string {
 	}
 	return ""
 }
+
+// kopMax: panjang maksimal tiap field teks kop surat desa.
+var kopMax = map[string]int{"kabupaten": 100, "kecamatan": 100, "desa": 100, "alamat": 300, "kontak": 200}
+
+// ValidateKop memvalidasi body PUT /villages/{id}/kop lalu menyaringnya lewat PublicKop (allowlist + aturan logo yang sama).
+// Logo yang diisi tetapi tidak lolos aturan (bukan https atau bukan file logo/) ditolak, bukan dibuang diam-diam.
+func ValidateKop(raw map[string]any, isLogoFile func(id int64) bool) (*domain.PublicKop, error) {
+	if raw == nil {
+		return nil, fmt.Errorf("%w: body kop wajib berupa objek", domain.ErrInvalidInput)
+	}
+	for k, max := range kopMax {
+		v, ok := raw[k]
+		if !ok || v == nil {
+			continue
+		}
+		s, isStr := v.(string)
+		if !isStr {
+			return nil, fmt.Errorf("%w: %s harus berupa teks", domain.ErrInvalidInput, k)
+		}
+		if len([]rune(strings.TrimSpace(s))) > max {
+			return nil, fmt.Errorf("%w: %s maksimal %d karakter", domain.ErrInvalidInput, k, max)
+		}
+	}
+	kop := PublicKop(raw, isLogoFile)
+	given := func(urlKey, idKey string) bool {
+		s, _ := raw[urlKey].(string)
+		return strings.TrimSpace(s) != "" || (raw[idKey] != nil && raw[idKey] != "")
+	}
+	if given("logo", "logoFileId") && kop.Logo == "" {
+		return nil, fmt.Errorf("%w: logo harus URL https atau file logo yang diunggah", domain.ErrInvalidInput)
+	}
+	if given("logoProvinsi", "logoProvinsiFileId") && kop.LogoProvinsi == "" {
+		return nil, fmt.Errorf("%w: logoProvinsi harus URL https atau file logo yang diunggah", domain.ErrInvalidInput)
+	}
+	return kop, nil
+}

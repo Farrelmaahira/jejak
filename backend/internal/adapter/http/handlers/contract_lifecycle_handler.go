@@ -1,15 +1,19 @@
 package handlers
 
 import (
+	"bytes"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"jejak-backend/internal/domain"
 	"jejak-backend/internal/usecase"
@@ -25,15 +29,23 @@ type ReviseContractPayload struct {
 }
 
 type SubmitContractReviewPayload struct {
-	ClauseID *int64 `json:"clauseId,omitempty"`
-	Komentar string `json:"komentar"`
-	Status   string `json:"status"` // "setuju" / "minta_revisi"
+	ClauseID  *int64 `json:"clauseId,omitempty"`
+	KodePasal string `json:"kodePasal,omitempty"` // dipakai FE; diselesaikan ke clause_id versi terbaru
+	Komentar  string `json:"komentar"`
+	Status    string `json:"status"` // "setuju" | "minta_revisi" | "komentar"
 }
 
 type SignContractJSONPayload struct {
-	Metode    string `json:"metode,omitempty"`    // "simulasi" | "psre"
-	Referensi string `json:"referensi,omitempty"` // file key / referensi tanda tangan
+	Metode        string `json:"metode,omitempty"`        // diabaikan: selalu "simulasi" (belum ada integrasi PSrE)
+	Referensi     string `json:"referensi,omitempty"`     // referensi bebas (maks. 100), bukan kunci file ttd/
+	MeteraiSerial string `json:"meteraiSerial,omitempty"` // nomor seri e-meterai, hanya pihak pertama (desa)
 }
+
+// Gambar tanda tangan: PNG/JPG/WEBP hasil sniff, maks. 1 MB, disimpan di ttd/ dan dilayani GET /files/{id} sesuai cakupan kontrak.
+const maxSignatureBytes = 1 << 20
+
+var signatureRule = uploadRule{max: maxSignatureBytes, tooBig: "Ukuran gambar tanda tangan maksimal 1 MB.",
+	badType: "Tanda tangan harus berupa PNG, JPG, atau WEBP."}
 
 type SignContractResponse struct {
 	Signature domain.Signature     `json:"signature"`
@@ -182,9 +194,9 @@ func HandleSubmitContractReview(d *Deps) http.HandlerFunc {
 			return
 		}
 
-		status := strings.ToLower(strings.TrimSpace(req.Status))
-		if status == "" {
-			WriteError(w, http.StatusBadRequest, "status ulasan wajib diisi ('setuju' atau 'minta_revisi')")
+		status, komentar, err := usecase.NormalizeReview(req.Status, req.Komentar, req.ClauseID)
+		if err != nil {
+			writeDomainErr(w, err, "kontrak tidak ditemukan")
 			return
 		}
 
@@ -192,22 +204,16 @@ func HandleSubmitContractReview(d *Deps) http.HandlerFunc {
 			ContractID:   contractID,
 			VendorUserID: userID,
 			ClauseID:     req.ClauseID,
-			Komentar:     req.Komentar,
+			KodePasal:    strings.TrimSpace(req.KodePasal),
+			Komentar:     komentar,
 			Status:       status,
 			ActorIP:      ClientIP(r, d.TrustedProxies),
 		}
 
 		review, err := d.Store.SubmitContractReview(r.Context(), params)
 		if err != nil {
-			if errors.Is(err, domain.ErrNotFound) {
-				WriteError(w, http.StatusNotFound, "kontrak tidak ditemukan")
-				return
-			}
-			if errors.Is(err, domain.ErrInvalidState) {
-				writeDomainErr(w, err, "kontrak tidak ditemukan")
-				return
-			}
-			WriteError(w, http.StatusBadRequest, err.Error())
+			// ErrInvalidInput (mis. clauseId bukan pasal versi terbaru) = 400, ErrNotFound = 404, ErrInvalidState = 409.
+			writeDomainErr(w, err, "kontrak tidak ditemukan")
 			return
 		}
 
@@ -232,68 +238,97 @@ func HandleSignContract(d *Deps) http.HandlerFunc {
 			return
 		}
 
-		metode := "simulasi"
-		var storageKey string
-
-		contentType := r.Header.Get("Content-Type")
-		if strings.HasPrefix(contentType, "multipart/form-data") {
-			// Batasi upload sketch/gambar tanda tangan maksimal 2MB
-			if err := r.ParseMultipartForm(2 * 1024 * 1024); err != nil {
-				WriteError(w, http.StatusBadRequest, "ukuran gambar tanda tangan melebihi batas 2MB atau format tidak valid")
+		var storageKey, meteraiRaw string
+		var img *reportPhoto
+		if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
+			r.Body = http.MaxBytesReader(w, r.Body, maxSignatureBytes+64<<10)
+			err := r.ParseMultipartForm(2 << 20)
+			if r.MultipartForm != nil {
+				defer r.MultipartForm.RemoveAll()
+			}
+			if err != nil {
+				badInput(w, signatureRule.tooBig)
 				return
 			}
-
-			if m := r.FormValue("metode"); m != "" {
-				metode = m
+			meteraiRaw = r.FormValue("meteraiSerial")
+			files := r.MultipartForm.File["signature_image"]
+			if len(files) == 0 {
+				files = r.MultipartForm.File["file"]
 			}
-
-			file, header, err := r.FormFile("signature_image")
-			if err != nil {
-				// Cek alias "file" jika signature_image tidak disertakan
-				file, header, err = r.FormFile("file")
+			if len(files) > 1 {
+				badInput(w, "kirim satu gambar tanda tangan")
+				return
 			}
-
-			if err == nil && file != nil {
-				defer file.Close()
-				ext := strings.ToLower(filepath.Ext(header.Filename))
-				if ext != ".png" && ext != ".jpg" && ext != ".jpeg" {
-					WriteError(w, http.StatusBadRequest, "tanda tangan hanya boleh berupa file gambar PNG atau JPEG")
+			if len(files) == 1 {
+				p, msg := readImage(files[0], signatureRule)
+				if msg != "" {
+					badInput(w, msg)
 					return
 				}
-
-				key := fmt.Sprintf("signatures/contracts_%d_user_%d_%d%s", contractID, userID, time.Now().UnixNano(), ext)
-				savedKey, err := d.Storage.Save(r.Context(), key, file, header.Size, header.Header.Get("Content-Type"))
-				if err != nil {
-					WriteError(w, http.StatusInternalServerError, "gagal menyimpan gambar tanda tangan: "+err.Error())
-					return
-				}
-				storageKey = savedKey
-			} else {
-				// Tanpa file upload, gunakan referensi simulasi
-				storageKey = fmt.Sprintf("simulated_sig_user_%d_contract_%d", userID, contractID)
+				img = &p
 			}
 		} else {
-			// Mendukung pembubuhan via JSON body untuk mode simulasi
-			var jsonReq SignContractJSONPayload
-			_ = json.NewDecoder(r.Body).Decode(&jsonReq)
-			if jsonReq.Metode != "" {
-				metode = jsonReq.Metode
+			var req SignContractJSONPayload
+			r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
+				badInput(w, "payload JSON tanda tangan tidak valid")
+				return
 			}
-			if jsonReq.Referensi != "" {
-				storageKey = jsonReq.Referensi
-			} else {
-				storageKey = fmt.Sprintf("simulated_sig_user_%d_contract_%d", userID, contractID)
+			storageKey = strings.TrimSpace(req.Referensi)
+			// ttd/ dicadangkan untuk unggahan server: referensi klien tidak boleh menunjuk file tanda tangan orang lain.
+			if strings.HasPrefix(storageKey, "ttd/") || utf8.RuneCountInString(storageKey) > 100 {
+				badInput(w, "referensi tanda tangan tidak valid (maks. 100 karakter)")
+				return
 			}
+			meteraiRaw = req.MeteraiSerial
+		}
+		meteraiSerial, err := usecase.NormalizeMeteraiSerial(meteraiRaw)
+		if err != nil {
+			writeDomainErr(w, err, "")
+			return
+		}
+		if meteraiSerial != "" && role != domain.RoleKades {
+			badInput(w, "e-meterai dibubuhkan oleh pihak pertama (desa)")
+			return
+		}
+		if storageKey == "" {
+			storageKey = fmt.Sprintf("simulated_sig_user_%d_contract_%d", userID, contractID)
+		}
+
+		// Gambar disimpan setelah semua validasi lolos. shortcut: bila tanda tangan lalu ditolak (mis. 409), file ttd/ tertinggal tanpa tautan (hanya pengunggah yang bisa membukanya); bersihkan berkala bila menumpuk.
+		var fileID *int64
+		if img != nil {
+			rnd := make([]byte, 16)
+			if _, err := rand.Read(rnd); err != nil {
+				WriteError(w, http.StatusInternalServerError, "gagal menyimpan gambar tanda tangan")
+				return
+			}
+			key := fmt.Sprintf("ttd/%s/%s%s", time.Now().UTC().Format("2006/01"), hex.EncodeToString(rnd), reportPhotoExt[img.mime])
+			saved, err := d.Storage.Save(r.Context(), key, bytes.NewReader(img.data), int64(len(img.data)), img.mime)
+			if err != nil {
+				slog.Error("tanda tangan: simpan gambar gagal", "key", key, "err", err)
+				WriteError(w, http.StatusInternalServerError, "gagal menyimpan gambar tanda tangan")
+				return
+			}
+			id, err := d.Store.SaveUploadedFile(r.Context(), saved, img.mime, int64(len(img.data)), userID)
+			if err != nil {
+				slog.Error("tanda tangan: catat gambar gagal", "key", saved, "err", err)
+				WriteError(w, http.StatusInternalServerError, "gagal menyimpan gambar tanda tangan")
+				return
+			}
+			storageKey, fileID = saved, &id
 		}
 
 		params := usecase.SignContractParams{
-			ContractID: contractID,
-			UserID:     userID,
-			CallerRole: role,
-			StorageKey: storageKey,
-			Metode:     metode,
-			VillageID:  userVillageID,
-			ActorIP:    ClientIP(r, d.TrustedProxies),
+			ContractID:    contractID,
+			UserID:        userID,
+			CallerRole:    role,
+			StorageKey:    storageKey,
+			FileID:        fileID,
+			MeteraiSerial: meteraiSerial,
+			Metode:        "simulasi",
+			VillageID:     userVillageID,
+			ActorIP:       ClientIP(r, d.TrustedProxies),
 		}
 
 		sig, seal, err := d.Store.SignContract(r.Context(), params)
@@ -307,7 +342,7 @@ func HandleSignContract(d *Deps) http.HandlerFunc {
 				return
 			}
 			if errors.Is(err, domain.ErrConflict) {
-				WriteError(w, http.StatusConflict, "pihak Anda telah menandatangani versi kontrak ini sebelumnya")
+				WriteError(w, http.StatusConflict, errMsg(err, domain.ErrConflict, "pihak Anda telah menandatangani versi kontrak ini sebelumnya"))
 				return
 			}
 			if errors.Is(err, domain.ErrContractNotEditable) {
@@ -342,3 +377,65 @@ func HandleSignContract(d *Deps) http.HandlerFunc {
 	}
 }
 
+// HandleAddReviewReply: POST /contracts/{id}/reviews/{reviewId}/replies {isi} — penyedia pihak kedua atau
+// kades/perangkat desa kontrak. Di luar cakupan = 404.
+func HandleAddReviewReply(d *Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		sc := scopeOf(r)
+		if !usecase.IsDesa(sc.Role) && sc.Role != domain.RolePenyedia {
+			forbid(w, "hanya penyedia atau perangkat desa yang dapat membalas komentar")
+			return
+		}
+		contractID, ok := pathID(w, r, "id")
+		if !ok {
+			return
+		}
+		reviewID, ok := pathID(w, r, "reviewId")
+		if !ok {
+			return
+		}
+		var req struct {
+			Isi string `json:"isi"`
+		}
+		if !decodeBody(w, r, &req) {
+			return
+		}
+		isi, err := usecase.NormalizeReplyIsi(req.Isi)
+		if err != nil {
+			writeDomainErr(w, err, "")
+			return
+		}
+		reply, err := d.Store.AddReviewReply(r.Context(), usecase.ReviewReplyParams{Scope: sc, ContractID: contractID, ReviewID: reviewID,
+			Isi: isi, ActorIP: ClientIP(r, d.TrustedProxies)})
+		if err != nil {
+			writeDomainErr(w, err, "kontrak atau komentar tidak ditemukan")
+			return
+		}
+		WriteJSON(w, http.StatusCreated, reply)
+	}
+}
+
+// HandleResolveReview: POST /contracts/{id}/reviews/{reviewId}/resolve — kades/perangkat desa menandai komentar selesai (204, idempoten).
+func HandleResolveReview(d *Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		sc := scopeOf(r)
+		if !usecase.IsDesa(sc.Role) {
+			forbid(w, "hanya perangkat desa yang dapat menandai komentar selesai")
+			return
+		}
+		contractID, ok := pathID(w, r, "id")
+		if !ok {
+			return
+		}
+		reviewID, ok := pathID(w, r, "reviewId")
+		if !ok {
+			return
+		}
+		if err := d.Store.ResolveReview(r.Context(), usecase.ResolveReviewParams{Scope: sc, ContractID: contractID, ReviewID: reviewID,
+			ActorIP: ClientIP(r, d.TrustedProxies)}); err != nil {
+			writeDomainErr(w, err, "kontrak atau komentar tidak ditemukan")
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
