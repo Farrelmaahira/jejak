@@ -8,7 +8,8 @@ import { valueOf } from '@/lib/db/value-of'
 import { progressOf } from '@/lib/db/progress-of'
 
 /* Simple, explainable risk score used by the Inspektorat dashboard */
-export function riskOf(c: DContract, reports: DReport[]) {
+/* paid: what the server knows (GET /termin), since a contract loaded from the server carries no local payments */
+export function riskOf(c: DContract, reports: DReport[], paid?: { amount: number; progress: number }) {
   const reasons: string[] = []
   let score = 0
   if (isLate(c)) {
@@ -20,11 +21,12 @@ export function riskOf(c: DContract, reports: DReport[]) {
     score += open
     reasons.push(`${open} laporan terbuka`)
   }
-  const paidPct = Math.round((paidOf(c) / Math.max(1, valueOf(c))) * 100)
-  const gap = paidPct - progressOf(c)
+  const progress = Math.max(progressOf(c), paid?.progress ?? 0)
+  const paidPct = Math.round((Math.max(paidOf(c), paid?.amount ?? 0) / Math.max(1, valueOf(c))) * 100)
+  const gap = paidPct - progress
   if (gap > 10) {
     score += 2
-    reasons.push(`Dibayar ${paidPct}%, progres ${progressOf(c)}%`)
+    reasons.push(`Dibayar ${paidPct}%, progres ${progress}%`)
   }
   if (c.versions.length > 1) {
     score += 1

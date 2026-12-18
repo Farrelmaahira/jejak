@@ -77,7 +77,7 @@ export default function BuatKontrakDraf({
             </Hint>
             {model !== null && (
               // the model id is technical: kept as a tooltip, the line itself stays plain
-              <p title={model ? `Model: ${model}` : undefined} className="items-center flex flex-wrap gap-8 text-[1.3rem] text-dim mt-6">
+              <p title={model ? `Model: ${model}` : undefined} className="items-center flex flex-wrap gap-8 text-[1.3rem] text-dim mt-10 mb-20">
                 <Badge tone="blue">AI</Badge>
                 Disusun oleh AI
               </p>

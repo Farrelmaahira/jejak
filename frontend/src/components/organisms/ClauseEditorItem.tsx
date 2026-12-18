@@ -20,30 +20,26 @@ const LABEL = 'text-[1.25rem] tracking-[0.04em] text-dim uppercase'
 /* One clause: title, text, legal basis, and the buttons to move or delete it */
 export default function ClauseEditorItem({ c, i, count, editor }: ClauseEditorItemProps) {
   const known = editor.refs?.ok && editor.refs.data.some((r) => r.id === c.legalReferenceId)
-  const { ref: textRef, bold, item } = useTextTools(c.text, (text) => editor.set(c.key, { text }))
+  const { ref: textRef, field, bold, item } = useTextTools(c.text, (text) => editor.set(c.key, { text }))
   return (
     <li>
           <label>
             <span className={LABEL}>Judul pasal {i + 1}</span>
             <input id={`judul-${c.key}`} className={FIELD} value={c.title} onChange={(e) => editor.set(c.key, { title: e.target.value })} placeholder="Contoh: Sanksi Keterlambatan" />
           </label>
-          {/* the visible title of the text field; the field itself is labelled below, after the writing tools */}
+          {/* the visible title of the text field; the field itself carries its name (aria-label), after the writing tools */}
           <span className={LABEL} aria-hidden="true">Isi pasal {i + 1}</span>
           <div className="flex flex-wrap gap-6 items-center" role="toolbar" aria-label={`Alat tulis pasal ${i + 1}`}>
-            <Btn small variant="ghost" label="Tebalkan teks yang dipilih" onClick={bold}>Tebal</Btn>
-            <Btn small variant="ghost" label="Tambah butir bernomor" onClick={item}>Daftar bernomor</Btn>
+            <Btn small variant="ghost" icon="bold" label="Tebalkan teks yang dipilih" onClick={bold} />
+            <Btn small variant="ghost" icon="list-ordered" label="Tambah butir bernomor" onClick={item} />
           </div>
-          <label>
-            <span className="sr-only">Isi pasal {i + 1}</span>
-            <textarea
-              ref={textRef}
-              rows={3}
-              className={`${FIELD} leading-[1.5] resize-y`}
-              value={c.text}
-              onChange={(e) => editor.set(c.key, { text: e.target.value })}
-              aria-describedby={c.plain ? `hint-${c.key}` : undefined}
-            />
-          </label>
+          <div
+            ref={textRef}
+            {...field}
+            aria-label={`Isi pasal ${i + 1}`}
+            className={`${FIELD} leading-[1.5] min-h-[8.4rem] whitespace-pre-wrap break-words [&_b]:font-[600]`}
+            aria-describedby={c.plain ? `hint-${c.key}` : undefined}
+          />
           {c.plain && (
             <small id={`hint-${c.key}`} className="text-[1.3rem] leading-[1.5] text-dim">
               {c.plain}

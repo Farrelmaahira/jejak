@@ -227,8 +227,9 @@ export default function Select({
           role="listbox"
           className={cn(
             'absolute left-0 right-0 z-50 mt-6 max-h-240 overflow-y-auto',
-            'bg-white border-[0.15rem] border-[#e2e2de] rounded-[1.2rem]',
-            'shadow-[0_1.2rem_3.2rem_rgba(15,15,23,0.12)] p-4',
+            // the house popover: ink outline with a flat offset shadow, as the calendar
+            'bg-white border-[0.15rem] border-ink rounded-[1.2rem]',
+            'shadow-[0.4rem_0.4rem_0_var(--color-ink)] p-6 grid gap-2',
             'animate-in fade-in-0 duration-150',
             popoverClassName,
           )}
@@ -251,11 +252,12 @@ export default function Select({
                   className={cn(
                     'py-9 px-12 rounded-[0.8rem] text-[1.45rem] flex items-center justify-between gap-8 select-none transition-colors duration-150',
                     opt.disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
+                    // chosen: blue with white text (as a picked date); pointed at: the soft grey of the page
                     isSelected
-                      ? 'bg-[#edf2fd] text-blue font-medium'
+                      ? 'bg-blue text-white font-[450]'
                       : isHighlighted
-                        ? 'bg-[#f4f6fc] text-ink'
-                        : 'text-ink hover:bg-[#f4f6fc]',
+                        ? 'bg-soft text-ink'
+                        : 'text-ink hover:bg-soft',
                   )}
                 >
                   <span className="truncate">{opt.label}</span>
@@ -263,7 +265,7 @@ export default function Select({
                   {/* Refined Blue Checkmark for selected item */}
                   {isSelected && (
                     <svg
-                      className="w-16 h-16 text-blue shrink-0"
+                      className="w-16 h-16 text-white shrink-0"
                       viewBox="0 0 20 20"
                       fill="none"
                       stroke="currentColor"

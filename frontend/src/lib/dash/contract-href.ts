@@ -1,37 +1,60 @@
-/* The four tabs of a contract page, keyed as they are named, and the sections inside each.
-   Only these keys go in ?tab=; a section is the #hash (?tab=isi#draf). Kept here (no imports), so the node tests can load it; data/dash-tabs takes the sections from it. */
+/* The parts of a contract page, each with its own clean address: /dashboard/kontrak/<number>/<bagian>.
+   Inside, a part is a tab (the component on screen) and a section (where it scrolls to). Kept here (no imports), so the node tests can load it;
+   data/dash-tabs takes the sections from it. */
 export const tabSections: Record<string, string[]> = {
-  ringkasan: ['ringkasan', 'publikasi', 'segel', 'riwayat'],
+  ringkasan: ['ringkasan'],
   isi: ['draf', 'audit', 'peninjauan', 'tanda-tangan', 'spk'],
   pekerjaan: ['progres', 'termin'],
   laporan: ['laporan'],
+  riwayat: ['publikasi', 'segel', 'riwayat'],
 }
 
 export const DEFAULT_TAB = 'ringkasan'
 
-// tab keys of older links (bookmarks, notifications already sent)
-const oldTabKeys: Record<string, string> = { dokumen: 'isi' }
+/* The address segment (bagian) of each section; the overview has none */
+const slugOf: Record<string, string> = {
+  draf: 'draf',
+  audit: 'audit',
+  peninjauan: 'tinjauan',
+  'tanda-tangan': 'tanda-tangan',
+  spk: 'spk',
+  progres: 'progres',
+  termin: 'termin',
+  publikasi: 'publikasi',
+  segel: 'segel',
+  riwayat: 'riwayat',
+  laporan: 'laporan',
+}
+const sectionOfSlug = Object.fromEntries(Object.entries(slugOf).map(([section, slug]) => [slug, section]))
 
-/* Where a name points: a tab key, a section (with its tab), or an old key; null when unknown */
+// a tab opens at its first part; old tab keys (links and notifications already sent) as well
+const firstOf: Record<string, string> = { ringkasan: '', isi: 'draf', pekerjaan: 'progres', laporan: 'laporan', riwayat: 'riwayat', dokumen: 'draf' }
+
+/* Where a name points: a tab key, a section, an address segment or an old key; null when unknown */
 export function locate(name: string): { tab: string; section?: string } | null {
-  if (name in tabSections) return { tab: name }
-  const tab = Object.keys(tabSections).find((t) => tabSections[t].includes(name))
-  if (tab) return { tab, section: name }
-  return name in oldTabKeys ? { tab: oldTabKeys[name] } : null
+  const section = sectionOfSlug[name] ?? (name in slugOf ? name : null) ?? (name in firstOf ? sectionOfSlug[firstOf[name]] : null)
+  if (name === DEFAULT_TAB || (name in firstOf && !firstOf[name])) return { tab: DEFAULT_TAB }
+  if (!section) return null
+  const tab = Object.keys(tabSections).find((t) => tabSections[t].includes(section))
+  return tab ? { tab, section } : null
+}
+
+/* The part named by the address segments: none is the overview; an unknown segment, or more than one, is null (the page goes back to its base) */
+export function fromSegments(bagian?: string[]) {
+  if (!bagian?.length) return { tab: DEFAULT_TAB } as { tab: string; section?: string }
+  return bagian.length === 1 && bagian[0] in sectionOfSlug ? locate(bagian[0]) : null
+}
+
+/* path + /<bagian> for a tab key, a section, a segment or an old key; the overview and an unknown name give the bare path */
+export function partHref(path: string, name?: string) {
+  const at = name ? locate(name) : null
+  const slug = at?.section ? slugOf[at.section] : ''
+  return slug ? `${path}/${slug}` : path
 }
 
 /* One address per contract: /dashboard/kontrak/<server number>, the number people see (PRK-1-0005), which stays the same
-   through revisions; the local code until the server has numbered it. Always encoded.
-   A tab or section name becomes ?tab=<tab> (left out for Ringkasan) plus #<section>, so callers can pass nextStep().tab as is. */
-
-/* path + ?tab= + #section for a tab key, a section or an old key; an unknown name gives the bare path */
-export function tabHref(path: string, name?: string) {
-  const at = name ? locate(name) : null
-  if (!at) return path
-  return `${path}${at.tab === DEFAULT_TAB ? '' : `?tab=${at.tab}`}${at.section && at.section !== at.tab ? `#${at.section}` : ''}`
-}
-
-const href = (segment: string, name?: string) => tabHref(`/dashboard/kontrak/${encodeURIComponent(segment)}`, name)
+   through revisions; the local code until the server has numbered it. Always encoded, so callers can pass nextStep().tab as is. */
+const href = (segment: string, name?: string) => partHref(`/dashboard/kontrak/${encodeURIComponent(segment)}`, name)
 
 export const contractSegment = (c: { number?: string; code: string }) => c.number || c.code
 

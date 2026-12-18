@@ -23,7 +23,7 @@ export default function PublikasiSection({ c, session }: PublikasiSectionProps) 
   const sealed = c.seals.length > 0;
 
   return (
-    <div className="items-stretch grid gap-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">
+    <div className="items-start grid gap-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">
       <Panel title="Publikasi ke portal warga" desc="Warga bisa mencari kontrak dengan kode atau hash, memeriksa keaslian, dan mengirim laporan.">
         {c.publication && <PublicationNotice code={c.code} at={c.publication.at} />}
         {pub.published && <RedactionReport published={pub.published} />}

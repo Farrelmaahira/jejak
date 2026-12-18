@@ -7,12 +7,12 @@ import { listPublicContracts } from '@/lib/api/list-public-contracts'
 import { publicToContract } from '@/lib/contracts/public-to-contract'
 import { db } from '@/lib/db/db'
 import { scopeContracts } from '@/lib/db/scope-contracts'
-import { contractHref, contractSegment, decodeSegment, idFromNumber } from '@/lib/dash/contract-href'
+import { contractHref, contractSegment, decodeSegment, fromSegments, idFromNumber } from '@/lib/dash/contract-href'
 
-/* The contract of the /kontrak/[code] page: found locally, loaded from the server, or (for citizens) taken from the public list.
-   Old addresses (local code, server id) still open it, then the address moves to the canonical one (contractHref) without a new history entry. */
+/* The contract of the /kontrak/[code]/[[...bagian]] page: found locally, loaded from the server, or (for citizens) taken from the public list.
+   Old addresses (local code, server id, ?tab=…#…) still open it, then the address moves to the canonical one (contractHref) without a new history entry. */
 export function useContractLookup() {
-  const { code: raw = '' } = useParams<{ code: string }>()
+  const { code: raw = '', bagian } = useParams<{ code: string; bagian?: string[] }>()
   const code = decodeSegment(raw)
   const router = useRouter()
   const params = useSearchParams()
@@ -40,10 +40,14 @@ export function useContractLookup() {
 
   const c = local || published
   const canonical = c ? contractSegment(c) : null
+  const legacy = params.get('tab')
+  const part = fromSegments(bagian) ? bagian?.[0] : undefined
   useEffect(() => {
-    // keep where the link pointed: the #section if any, else the tab
-    if (canonical && canonical !== code) router.replace(contractHref({ code: canonical }, window.location.hash.slice(1) || params.get('tab') || undefined), { scroll: false })
-  }, [canonical, code, params, router])
+    if (!canonical) return
+    // keep where the link pointed: an old #section or ?tab= first, else the part in the path; an unknown part goes to the base
+    const target = contractHref({ code: canonical }, window.location.hash.slice(1) || legacy || part)
+    if (target !== window.location.pathname + window.location.search + window.location.hash) router.replace(target, { scroll: false })
+  }, [canonical, legacy, part, router])
   // A contract known here is still refreshed once: the other party may have signed it, or the server sealed it, on another device.
   const loading = useServerContract(code, local?.apiId, role, role.role !== 'warga' && (!c || Boolean(local?.apiId)))
   return { code, c, loading: loading && !c, session }

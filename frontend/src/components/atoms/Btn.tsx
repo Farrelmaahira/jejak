@@ -6,7 +6,8 @@ import Link from "next/link";
 import { ReactNode } from "react";
 
 interface Props {
-  children: ReactNode;
+  /* left out for an icon-only button, which then needs a label */
+  children?: ReactNode;
   variant?: "primary" | "dark" | "ghost" | "danger" | "light";
   icon?: string;
   to?: string;
@@ -31,6 +32,8 @@ const VARIANTS: Record<NonNullable<Props["variant"]>, string> = {
     "bg-white text-blue [.d-next.is-mine_&:hover:not(:disabled)]:[box-shadow:0.3rem_0.3rem_0_var(--color-ink)]",
 };
 const SMALL = "text-[1.3rem] min-h-36 py-4 px-15";
+// icon only: a round button
+const ROUND = "px-0! aspect-square";
 
 export default function Btn({
   children,
@@ -44,11 +47,11 @@ export default function Btn({
   id,
   label,
 }: Props) {
-  const cls = cn(BASE, VARIANTS[variant], small && SMALL);
+  const cls = cn(BASE, VARIANTS[variant], small && SMALL, children == null && ROUND);
   const inner = (
     <>
       {icon && <Icon name={icon} />}
-      <span>{children}</span>
+      {children != null && <span>{children}</span>}
     </>
   );
   if (to)
@@ -61,6 +64,7 @@ export default function Btn({
     <button
       id={id}
       aria-label={label}
+      title={label}
       className={cls}
       type={type}
       onClick={onClick}

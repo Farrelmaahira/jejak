@@ -18,14 +18,14 @@ interface ClauseListProps {
 }
 
 const FIELD =
-  '[&_textarea]:bg-white [&_textarea]:border-[0.15rem] [&_textarea]:border-[#d6d6d2] [&_textarea]:border-solid [&_textarea]:rounded-[1.2rem] [&_textarea]:text-ink [&_textarea]:text-[1.5rem] [&_textarea]:min-h-48 [&_textarea]:[outline:none] [&_textarea]:py-10 [&_textarea]:px-14 [&_textarea]:w-full [&_textarea]:leading-[1.5] [&_textarea]:resize-y [&_textarea:focus]:border-blue [&_textarea:focus]:[box-shadow:0.3rem_0.3rem_0_var(--color-blue)]'
+  '[&_[role=textbox]]:bg-white [&_[role=textbox]]:border-[0.15rem] [&_[role=textbox]]:border-[#d6d6d2] [&_[role=textbox]]:border-solid [&_[role=textbox]]:rounded-[1.2rem] [&_[role=textbox]]:text-ink [&_[role=textbox]]:text-[1.5rem] [&_[role=textbox]]:min-h-48 [&_[role=textbox]]:[outline:none] [&_[role=textbox]]:py-10 [&_[role=textbox]]:px-14 [&_[role=textbox]]:w-full [&_[role=textbox]]:leading-[1.5] [&_[role=textbox]]:min-h-[12rem] [&_[role=textbox]]:whitespace-pre-wrap [&_[role=textbox]]:break-words [&_[role=textbox]_b]:font-[600] [&_[role=textbox]:focus]:border-blue [&_[role=textbox]:focus]:[box-shadow:0.3rem_0.3rem_0_var(--color-blue)]'
 
 /* The clauses of an AI draft, each with an "Ubah" button and, right below it, the AI's suggestions for that clause:
    "Terapkan" puts the proposed text in (when the AI wrote one), "Ubah pasal ini" opens the text, "Abaikan" hides the suggestion. */
 export default function ClauseList({ clauses, audit, onEdit, onApply, onDismiss }: ClauseListProps) {
   const [open, setOpen] = useState<string | null>(null)
   // one clause is open at a time, so one set of writing tools
-  const { ref: textRef, bold, item } = useTextTools(clauses.find((c) => c.key === open)?.text ?? '', (t) => open && onEdit(open, t))
+  const { ref: textRef, field, bold, item } = useTextTools(clauses.find((c) => c.key === open)?.text ?? '', (t) => open && onEdit(open, t))
   return (
     <ol className={`${FIELD} d-findings grid gap-8 list-none list-outside [&>li]:border-[0.15rem] [&>li]:border-solid [&>li]:rounded-[1.4rem] [&>li]:grid [&>li]:gap-10 [&>li]:py-14 [&>li]:px-16 [&>li>p]:text-[1.5rem] [&>li>p]:leading-[1.6]`}>
       {clauses.map((c, i) => {
@@ -46,10 +46,10 @@ export default function ClauseList({ clauses, audit, onEdit, onApply, onDismiss 
             {editing ? (
               <div className="grid gap-6">
                 <div className="flex flex-wrap gap-6 items-center" role="toolbar" aria-label="Alat tulis pasal">
-                  <Btn small variant="ghost" label="Tebalkan teks yang dipilih" onClick={bold}>Tebal</Btn>
-                  <Btn small variant="ghost" label="Tambah butir bernomor" onClick={item}>Daftar bernomor</Btn>
+                  <Btn small variant="ghost" icon="bold" label="Tebalkan teks yang dipilih" onClick={bold} />
+                  <Btn small variant="ghost" icon="list-ordered" label="Tambah butir bernomor" onClick={item} />
                 </div>
-                <textarea ref={textRef} rows={5} value={c.text} onChange={(e) => onEdit(c.key, e.target.value)} aria-label={`Isi pasal ${c.title}`} />
+                <div ref={textRef} {...field} aria-label={`Isi pasal ${c.title}`} />
                 <Hint>
                   {c.plain}
                   {c.legal && ` Dasar: ${c.legal}.`}

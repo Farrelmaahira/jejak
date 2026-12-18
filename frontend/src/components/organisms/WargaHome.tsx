@@ -37,7 +37,7 @@ export default function WargaHome() {
         <Stat label="Sedang diproses" value={inProgress} icon="clock" tone="ink" />
         <Stat label="Selesai" value={closed} icon="shield" />
       </StatGrid>
-      <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
+      <div className="items-start grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
         <Panel title="Notifikasi terbaru" action={<TextLink href="/dashboard/notifikasi">Semua notifikasi</TextLink>}>
           {notifs.length ? <NotifList items={notifs.slice(0, 4)} read={read} userId={session.userId} /> : server.status === 'error' || server.status === 'ok' ? <p className="text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">{server.status === 'error' ? server.error : 'Belum ada kabar. Notifikasi muncul saat laporan Anda ditanggapi.'}</p> : <SkeletonList label="Memuat notifikasi" rows={3} />}
         </Panel>

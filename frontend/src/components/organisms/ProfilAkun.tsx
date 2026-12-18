@@ -16,7 +16,7 @@ export default function ProfilAkun() {
   const pw = usePasswordChange(session);
 
   return (
-    <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
+    <div className="items-start grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
       <Panel title="Akun">
         <form
           onSubmit={(e) => {

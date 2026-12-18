@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { contractHref, contractHrefById, decodeSegment, idFromNumber, tabHref } from './contract-href.ts'
+import { contractHref, contractHrefById, decodeSegment, fromSegments, idFromNumber, partHref } from './contract-href.ts'
 
 const c = { number: 'PRK-1-0010', code: 'PRK-2026-053' }
 
@@ -9,21 +9,33 @@ test('server number first, local code as fallback', () => {
   assert.equal(contractHref({ code: 'PRK-2026-053' }), '/dashboard/kontrak/PRK-2026-053')
 })
 
-test('only tab keys in ?tab=, sections in the hash, Ringkasan without a query', () => {
-  assert.equal(contractHref(c, 'isi'), '/dashboard/kontrak/PRK-1-0010?tab=isi')
-  assert.equal(contractHref(c, 'draf'), '/dashboard/kontrak/PRK-1-0010?tab=isi#draf')
-  assert.equal(contractHref(c, 'termin'), '/dashboard/kontrak/PRK-1-0010?tab=pekerjaan#termin')
-  assert.equal(contractHref(c, 'segel'), '/dashboard/kontrak/PRK-1-0010#segel')
+test('each part is a clean path segment, the overview the bare path', () => {
+  assert.equal(contractHref(c, 'isi'), '/dashboard/kontrak/PRK-1-0010/draf')
+  assert.equal(contractHref(c, 'draf'), '/dashboard/kontrak/PRK-1-0010/draf')
+  assert.equal(contractHref(c, 'peninjauan'), '/dashboard/kontrak/PRK-1-0010/tinjauan')
+  assert.equal(contractHref(c, 'tinjauan'), '/dashboard/kontrak/PRK-1-0010/tinjauan')
+  assert.equal(contractHref(c, 'pekerjaan'), '/dashboard/kontrak/PRK-1-0010/progres')
+  assert.equal(contractHref(c, 'termin'), '/dashboard/kontrak/PRK-1-0010/termin')
+  assert.equal(contractHref(c, 'segel'), '/dashboard/kontrak/PRK-1-0010/segel')
+  assert.equal(contractHref(c, 'laporan'), '/dashboard/kontrak/PRK-1-0010/laporan')
   assert.equal(contractHref(c, 'ringkasan'), '/dashboard/kontrak/PRK-1-0010')
-  assert.equal(contractHref(c, 'laporan'), '/dashboard/kontrak/PRK-1-0010?tab=laporan')
-  assert.equal(contractHrefById(5, 'spk'), '/dashboard/kontrak/5?tab=isi#spk')
+  assert.equal(contractHrefById(5, 'spk'), '/dashboard/kontrak/5/spk')
+  assert.ok(!contractHref(c, 'spk').includes('?') && !contractHref(c, 'spk').includes('#'))
 })
 
-test('old keys become canonical, unknown ones are dropped', () => {
-  assert.equal(tabHref('/k', 'dokumen'), '/k?tab=isi')
-  assert.equal(tabHref('/k', 'progres'), '/k?tab=pekerjaan#progres')
-  assert.equal(tabHref('/k', 'tanda-tangan'), '/k?tab=isi#tanda-tangan')
-  assert.equal(tabHref('/k', 'apa-saja'), '/k')
+test('old names become canonical, unknown ones give the bare path', () => {
+  assert.equal(partHref('/k', 'dokumen'), '/k/draf')
+  assert.equal(partHref('/k', 'riwayat'), '/k/riwayat')
+  assert.equal(partHref('/k', 'apa-saja'), '/k')
+})
+
+test('address segments name the part; unknown or nested ones are null', () => {
+  assert.deepEqual(fromSegments(undefined), { tab: 'ringkasan' })
+  assert.deepEqual(fromSegments(['tinjauan']), { tab: 'isi', section: 'peninjauan' })
+  assert.deepEqual(fromSegments(['termin']), { tab: 'pekerjaan', section: 'termin' })
+  assert.equal(fromSegments(['peninjauan']), null)
+  assert.equal(fromSegments(['apa']), null)
+  assert.equal(fromSegments(['draf', 'lagi']), null)
 })
 
 test('codes with slashes stay one segment', () => {
