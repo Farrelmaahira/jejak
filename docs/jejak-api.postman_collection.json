@@ -163,7 +163,7 @@
                 "login"
               ]
             },
-            "description": "Login pengguna. Token otomatis disimpan ke variabel koleksi `authToken` untuk request terproteksi berikutnya. Rate limit 20 percobaan / 15 menit per IP → 429 {\"code\":\"RATE_LIMITED\"}."
+            "description": "Login pengguna. Token otomatis disimpan ke variabel koleksi `authToken` untuk request terproteksi berikutnya. Rate limit 20 percobaan / 15 menit per IP → 429 {\"code\":\"RATE_LIMITED\"}. Respons: token, userId, role, nama, email, villageId, villageName, status, regionId, regionName, regions. regions = [{id, nama}] wilayah kerja inspektorat/admin_daerah (dari user_roles.region_id), [] untuk role lain; regionId/regionName = wilayah desa untuk role berbasis desa. Akun multi-peran mendapat role deterministik: kades > perangkat_desa > bpd > inspektorat > admin_daerah > penyedia > warga."
           },
           "response": []
         },
@@ -192,7 +192,7 @@
                 "me"
               ]
             },
-            "description": "Mengambil profil pengguna yang sedang login berdasarkan klaim Bearer token."
+            "description": "Mengambil profil pengguna yang sedang login berdasarkan klaim Bearer token. Respons sama dengan login untuk field wilayah: regions [{id, nama}] (inspektorat/admin_daerah, dari user_roles.region_id; [] untuk role lain), regionId/regionName (wilayah desa untuk role berbasis desa). Akun multi-peran memakai role dengan prioritas kades > perangkat_desa > bpd > inspektorat > admin_daerah > penyedia > warga, sama dengan login."
           },
           "response": []
         }
@@ -273,7 +273,7 @@
                 "metrics"
               ]
             },
-            "description": "Mengambil ringkasan metrik dashboard (jumlah kontrak, skor rata-rata integritas, vendor aktif)."
+            "description": "Mengambil ringkasan metrik dashboard (jumlah kontrak, skor rata-rata integritas, vendor aktif). Dihitung dalam cakupan pemanggil (sama dengan GET /contracts): desa untuk kades, wilayah untuk inspektorat/admin_daerah, kontrak sendiri untuk penyedia; tanpa cakupan = nol."
           },
           "response": []
         }
@@ -696,7 +696,7 @@
                 "1"
               ]
             },
-            "description": "Mengambil ringkasan detail kontrak beserta daftar klausul pasal yang diekstraksi dari naskah SPK. Token opsional: tanpa token boleh (portal publik); warga login otomatis dibatasi ke desanya. Detail kini memuat sha256Hash segel terakhir, ringkasan progres (progres), dan tandaTangan versi terakhir ([{id, peranPihak: pertama|kedua, waktu}], tanpa identitas penanda tangan). Respons memakai ETag + Cache-Control private, max-age=60; kirim If-None-Match untuk 304."
+            "description": "Mengambil ringkasan detail kontrak beserta daftar klausul pasal yang diekstraksi dari naskah SPK. Token opsional: tanpa token boleh (portal publik); warga login otomatis dibatasi ke desanya. Detail kini memuat sha256Hash segel terakhir, ringkasan progres (progres), dan tandaTangan versi terakhir ([{id, peranPihak: pertama|kedua, waktu}], tanpa identitas penanda tangan). Opsional kop (kop surat dari jawaban_form versi yang dipublikasikan, hanya allowlist: {kabupaten, kecamatan, desa, alamat, kontak, logo, logoProvinsi}; logo/logoProvinsi berupa URL https:// atau \"/api/v1/files/<id>\" untuk file logo/ (publik), selain itu \"\") dan perataan (justify|left|center|right). Respons memakai ETag + Cache-Control private, max-age=60; kirim If-None-Match untuk 304."
           },
           "response": []
         },
@@ -769,7 +769,7 @@
                 "reports"
               ]
             },
-            "description": "Warga mengajukan laporan pengaduan kejanggalan pelaksanaan kontrak desa. Rate limit 5 laporan / jam per warga → 429 {\"code\":\"RATE_LIMITED\"}."
+            "description": "Warga mengajukan laporan pengaduan kejanggalan pelaksanaan kontrak desa. Rate limit 5 laporan / jam per warga → 429 {\"code\":\"RATE_LIMITED\"}. Varian multipart/form-data: field contractId, kategori, deskripsi, lokasiLat, lokasiLng, dan photos (berulang, maks. 5 file @ 5 MB, total body maks. 26 MB). Jenis foto ditentukan dari isi file (magic byte), bukan nama/header klien: hanya JPG, PNG, WEBP; selain itu 400 {\"code\":\"INVALID_INPUT\"}. Foto tersimpan di reports/ dan dapat dilihat lewat GET /files/{fileId} (attachments[].fileId pada detail laporan). Notifikasi laporan_baru (tanpa nama/email pelapor) dikirim ke pembuat kontrak dan semua kades/perangkat_desa/BPD desa kontrak; audit log contract.report_create tanpa aktor."
           },
           "response": []
         },
@@ -797,7 +797,7 @@
                 "reports"
               ]
             },
-            "description": "Mengambil daftar laporan pengaduan masyarakat secara adaptif. Warga melihat laporannya sendiri; Kades dan BPD melihat seluruh laporan di desanya (dengan penyamaran privasi 'Warga terverifikasi'); Inspektorat melihat laporan lintas desa."
+            "description": "Daftar laporan pengaduan, deny-by-default: warga = laporan sendiri; kades/perangkat_desa/BPD = desanya (tanpa desa = kosong); inspektorat = desa di wilayahnya (user_roles.region_id) atau kontrak yang ditugaskan; admin_daerah = wilayahnya; penyedia dan role lain = []. Query villageId hanya mempersempit (di-AND dengan cakupan), tidak pernah membuka desa lain. Privasi pelapor: pelaporNama dan pelaporUserId (serta aktorNama/aktorUserId pada aksi milik pelapor) hanya untuk pelapor sendiri; pihak lain, termasuk BPD dan inspektorat, mendapat pelaporNama \"Warga terverifikasi\", aktorUserId 0, dan pelaporUserId tidak dikirim."
           },
           "response": []
         },
@@ -827,7 +827,7 @@
                 "reports"
               ]
             },
-            "description": "Mengambil seluruh pengaduan warga pada kontrak tertentu milik desa kades bersangkutan (dilengkapi proteksi anti-IDOR dan privasi 'Warga terverifikasi')."
+            "description": "Laporan warga pada satu kontrak (kades/perangkat_desa/BPD/inspektorat) dalam cakupan pemanggil yang sama dengan detail kontrak; di luar cakupan = 403, kontrak tidak ada = 404. Privasi pelapor: pelaporNama dan pelaporUserId (serta aktorNama/aktorUserId pada aksi milik pelapor) hanya untuk pelapor sendiri; pihak lain, termasuk BPD dan inspektorat, mendapat pelaporNama \"Warga terverifikasi\", aktorUserId 0, dan pelaporUserId tidak dikirim."
           },
           "response": []
         },
@@ -856,7 +856,7 @@
                 "1"
               ]
             },
-            "description": "Detail laporan. Warga: laporan sendiri; kades/perangkat_desa/BPD: desanya; inspektorat: wilayahnya. Di luar cakupan = 404 NOT_FOUND."
+            "description": "Detail laporan. Warga: laporan sendiri; kades/perangkat_desa/BPD: desanya; inspektorat: wilayahnya. Di luar cakupan = 404 NOT_FOUND. Privasi pelapor: pelaporNama dan pelaporUserId (serta aktorNama/aktorUserId pada aksi milik pelapor) hanya untuk pelapor sendiri; pihak lain, termasuk BPD dan inspektorat, mendapat pelaporNama \"Warga terverifikasi\", aktorUserId 0, dan pelaporUserId tidak dikirim."
           },
           "response": []
         }
@@ -1784,7 +1784,7 @@
                 "actions"
               ]
             },
-            "description": "Riwayat tindak lanjut laporan. Warga: hanya laporan sendiri. Petugas: dalam cakupan desa/wilayah."
+            "description": "Riwayat tindak lanjut laporan. Warga: hanya laporan sendiri. Petugas: dalam cakupan desa/wilayah. Aksi milik pelapor tampil dengan aktorNama \"Warga terverifikasi\" dan aktorUserId 0 bagi semua pihak selain pelapor; nama petugas tetap tampil."
           },
           "response": []
         },
@@ -2309,7 +2309,7 @@
                 "1"
               ]
             },
-            "description": "Unduh file. logo/ publik (token opsional, Cache-Control public). progres/ hanya untuk pengunggah atau pihak yang dapat melihat kontrak yang menautkannya; selain itu 404. Header: nosniff, CSP sandbox; PDF dikirim sebagai attachment."
+            "description": "Unduh file. logo/ publik (token opsional, Cache-Control public). progres/ (bukti progres) dan reports/ (foto laporan warga) hanya untuk pengunggah (penyedia/desa, atau warga pelapor) atau pihak yang dapat melihat kontrak yang menautkannya (kades/perangkat desa, BPD, inspektorat dalam cakupan, penyedia pihak kontrak); selain itu, termasuk tanpa token, 404. Header: nosniff, CSP sandbox; PDF dikirim sebagai attachment."
           },
           "response": []
         }

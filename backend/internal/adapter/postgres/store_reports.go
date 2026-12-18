@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -86,7 +87,9 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 			COALESCE(v.nama, '') AS village_name,
 			COALESCE(cpy.nama, '') AS counterparty_nama,
 			COALESCE(pub.isi_tersaring, '') AS isi_teks,
-			COALESCE(aa.skor, 0) AS integrity_score
+			COALESCE(aa.skor, 0) AS integrity_score,
+			(pv.jawaban_form->'kop')::text AS kop,
+			COALESCE(pv.jawaban_form->'format'->>'perataan', '') AS perataan
 		FROM contracts c
 		LEFT JOIN villages v ON v.id = c.village_id
 		LEFT JOIN contract_parties cp ON cp.contract_id = c.id AND cp.peran_pihak = 'kedua'
@@ -105,16 +108,19 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 		) aa ON true
 		LEFT JOIN LATERAL (
 			-- hanya teks yang sudah diredaksi saat publikasi; naskah mentah tidak pernah tampil di publik
-			SELECT isi_tersaring FROM publications
+			SELECT isi_tersaring, version_id FROM publications
 			WHERE contract_id = c.id
 			ORDER BY waktu DESC, id DESC
 			LIMIT 1
 		) pub ON true
+		-- kop/perataan dari versi yang sama dengan teks publik; hanya dua kunci ini yang diambil dari jawaban_form
+		LEFT JOIN contract_versions pv ON pv.id = pub.version_id
 		WHERE c.id = $1
 		  AND c.status::text IN ('dipublikasikan', 'berjalan', 'selesai')
 		  AND ($2::bigint = 0 OR c.village_id = $2)
 	`
 	var res domain.PublicContractDetail
+	var kopJSON *string
 	err := s.db.QueryRow(ctx, query, contractID, villageID).Scan(
 		&res.ID,
 		&res.Judul,
@@ -127,12 +133,21 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 		&res.CounterpartyNama,
 		&res.IsiTeks,
 		&res.IntegrityScore,
+		&kopJSON,
+		&res.Perataan,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.PublicContractDetail{}, domain.ErrNotFound
 		}
 		return domain.PublicContractDetail{}, err
+	}
+	res.Perataan = usecase.PublicPerataan(res.Perataan)
+	if kopJSON != nil {
+		var raw any
+		if json.Unmarshal([]byte(*kopJSON), &raw) == nil {
+			res.Kop = usecase.PublicKop(raw, func(id int64) bool { return s.isLogoFile(ctx, id) })
+		}
 	}
 
 	res.Nomor = contractNomor(res.VillageID, res.ID)
@@ -172,12 +187,18 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 	return res, nil
 }
 
+// isLogoFile: file id ada dan berkunci logo/ (dilayani publik oleh GET /files/{id}).
+func (s *Store) isLogoFile(ctx context.Context, id int64) bool {
+	var ok bool
+	err := s.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM files WHERE id = $1 AND kunci_penyimpanan LIKE 'logo/%')`, id).Scan(&ok)
+	return err == nil && ok
+}
+
 // SetContractStatus mengupdate status kontrak (misal untuk transisi lifecycle publik).
 func (s *Store) SetContractStatus(ctx context.Context, id int64, status string) error {
 	_, err := s.db.Exec(ctx, `UPDATE contracts SET status = $1::contracts_status_enum WHERE id = $2`, status, id)
 	return err
 }
-
 
 // extractClauses mem-parsing judul-judul pasal dari naskah SPK
 func extractClauses(text string) []string {
@@ -220,8 +241,11 @@ func (s *Store) UploadedFileByID(ctx context.Context, id int64) (usecase.StoredF
 	f := usecase.StoredFile{ID: id}
 	err := s.db.QueryRow(ctx, `
 		SELECT f.kunci_penyimpanan, f.mime, f.ukuran, COALESCE(f.diunggah_oleh, 0),
-			ARRAY(SELECT DISTINCT wp.contract_id FROM progress_evidences pe
-				JOIN work_progress wp ON wp.id = pe.progress_id WHERE pe.file_id = f.id)
+			ARRAY(SELECT wp.contract_id FROM progress_evidences pe
+				JOIN work_progress wp ON wp.id = pe.progress_id WHERE pe.file_id = f.id
+			UNION
+			SELECT cr.contract_id FROM report_attachments ra
+				JOIN citizen_reports cr ON cr.id = ra.report_id WHERE ra.file_id = f.id)
 		FROM files f WHERE f.id = $1`, id).Scan(&f.Key, &f.Mime, &f.Ukuran, &f.UploadedBy, &f.ContractIDs)
 	return f, notFound(err)
 }
@@ -236,8 +260,7 @@ func (s *Store) CreateCitizenReport(ctx context.Context, r domain.CitizenReport,
 
 	// Pastikan kontrak ada dan valid
 	var contractTitle string
-	var creatorID int64
-	err = tx.QueryRow(ctx, `SELECT judul, dibuat_oleh FROM contracts WHERE id = $1`, r.ContractID).Scan(&contractTitle, &creatorID)
+	err = tx.QueryRow(ctx, `SELECT judul FROM contracts WHERE id = $1`, r.ContractID).Scan(&contractTitle)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.CitizenReport{}, fmt.Errorf("contract %d not found: %w", r.ContractID, domain.ErrNotFound)
@@ -297,9 +320,17 @@ func (s *Store) CreateCitizenReport(ctx context.Context, r domain.CitizenReport,
 	_ = tx.QueryRow(ctx, actionQuery, r.ID, r.PelaporUserID).Scan(&action.ID, &action.Waktu)
 	r.Actions = []domain.ReportAction{action}
 
-	// Pesan tanpa identitas pelapor (desa hanya melihat "Warga terverifikasi").
-	if err := notify(ctx, tx, creatorID, "laporan_baru",
-		fmt.Sprintf("Laporan warga baru (%s) untuk kontrak \"%s\".", r.KodePelacakan, contractTitle), "/dashboard/laporan"); err != nil {
+	// Pesan tanpa identitas pelapor. Penerima: pembuat kontrak + semua kades/perangkat desa/BPD desa kontrak
+	// (UNION menghapus duplikat). role::text karena enum DB belum punya 'perangkat_desa'.
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO notifications (user_id, jenis, pesan, tautan, dibuat_pada)
+		SELECT x.uid, 'laporan_baru', $2::text, '/dashboard/laporan', NOW() FROM (
+			SELECT c.dibuat_oleh AS uid FROM contracts c WHERE c.id = $1
+			UNION
+			SELECT ur.user_id FROM user_roles ur JOIN contracts c ON c.village_id = ur.village_id
+			WHERE c.id = $1 AND ur.role::text IN ('kades', 'perangkat_desa', 'bpd')
+		) x WHERE x.uid IS NOT NULL`,
+		r.ContractID, fmt.Sprintf("Laporan warga baru (%s) untuk kontrak \"%s\".", r.KodePelacakan, contractTitle)); err != nil {
 		return domain.CitizenReport{}, err
 	}
 
@@ -384,7 +415,7 @@ func (s *Store) GetCitizenReportByID(ctx context.Context, reportID int64, sc use
 			cr.contract_id, 
 			COALESCE(c.judul, '') AS contract_title,
 			cr.pelapor_user_id, 
-			COALESCE(u.nama, '') AS pelapor_nama,
+			CASE WHEN cr.pelapor_user_id = $2 THEN COALESCE(u.nama, '') ELSE '' END AS pelapor_nama,
 			cr.kode_pelacakan, 
 			cr.kategori, 
 			cr.deskripsi, 
@@ -399,7 +430,7 @@ func (s *Store) GetCitizenReportByID(ctx context.Context, reportID int64, sc use
 	`
 	var r domain.CitizenReport
 	var statusStr string
-	err := s.db.QueryRow(ctx, query, reportID).Scan(
+	err := s.db.QueryRow(ctx, query, reportID, sc.UserID).Scan(
 		&r.ID,
 		&r.ContractID,
 		&r.ContractTitle,
@@ -433,16 +464,7 @@ func (s *Store) GetCitizenReportByID(ctx context.Context, reportID int64, sc use
 	r.Attachments = s.loadAttachments(ctx, r.ID)
 	r.Actions = s.loadActions(ctx, r.ID)
 
-	// Enforce privasi: desa dan penyedia hanya melihat nama tersamar, termasuk di aksi awal pelapor.
-	if sc.Role == domain.RoleKades || sc.Role == domain.RolePerangkatDesa || sc.Role == domain.RolePenyedia {
-		r.PelaporNama = "Warga terverifikasi"
-		for i := range r.Actions {
-			if r.Actions[i].AktorUserID == r.PelaporUserID {
-				r.Actions[i].AktorNama = "Warga terverifikasi"
-			}
-		}
-	}
-
+	r.RedactFor(sc.UserID)
 	return r, nil
 }
 
@@ -507,204 +529,81 @@ func generateTrackingCode() string {
 	return fmt.Sprintf("LAP-%s-%s", time.Now().Format("20060102"), randSuffix)
 }
 
-// ListCitizenReportsByContract mengembalikan semua laporan warga untuk kontrak tertentu dengan validasi IDOR kepemilikan desa.
-func (s *Store) ListCitizenReportsByContract(ctx context.Context, contractID int64, villageID int64, requesterRole domain.UserRole) ([]domain.CitizenReport, error) {
-	// 1. Cek kepemilikan kontrak & IDOR desa
-	var contractVillageID int64
-	var contractTitle string
-	checkQuery := `SELECT COALESCE(village_id, 0), judul FROM contracts WHERE id = $1`
-	err := s.db.QueryRow(ctx, checkQuery, contractID).Scan(&contractVillageID, &contractTitle)
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, domain.ErrNotFound
-		}
+// ListCitizenReportsByContract mengembalikan laporan warga pada satu kontrak dalam cakupan pemanggil (scopeCond, sama dengan detail kontrak).
+func (s *Store) ListCitizenReportsByContract(ctx context.Context, contractID int64, sc usecase.Scope) ([]domain.CitizenReport, error) {
+	if err := contractInScope(ctx, s.db, contractID, sc); err != nil {
 		return nil, err
 	}
+	return s.ListCitizenReports(ctx, usecase.ListReportsFilter{Scope: sc, ContractID: &contractID})
+}
 
-	if requesterRole != domain.RoleInspektorat && contractVillageID != villageID {
-		return nil, domain.ErrForbidden
+// ListCitizenReports mengembalikan laporan dalam cakupan pemanggil, deny-by-default:
+// warga = laporan sendiri; kades/perangkat/BPD/inspektorat/admin daerah = scopeCond; role lain (termasuk penyedia) = kosong.
+func (s *Store) ListCitizenReports(ctx context.Context, f usecase.ListReportsFilter) ([]domain.CitizenReport, error) {
+	args := []any{f.Scope.UserID}
+	add := func(v any) string { args = append(args, v); return fmt.Sprintf("$%d", len(args)) }
+
+	var where []string
+	switch f.Scope.Role {
+	case domain.RoleWarga:
+		where = append(where, "cr.pelapor_user_id = $1")
+	case domain.RoleKades, domain.RolePerangkatDesa, domain.RoleBPD, domain.RoleInspektorat, domain.RoleAdminDaerah:
+		where = append(where, scopeCond(f.Scope, &args))
+	default:
+		// Penyedia sengaja tidak mendapat daftar (tab Laporan kontrak juga menolak penyedia); role tak dikenal juga kosong.
+		return []domain.CitizenReport{}, nil
+	}
+	if f.VillageID > 0 {
+		where = append(where, "c.village_id = "+add(f.VillageID))
+	}
+	if f.ContractID != nil && *f.ContractID > 0 {
+		where = append(where, "cr.contract_id = "+add(*f.ContractID))
+	}
+	if f.Status != nil && *f.Status != "" {
+		where = append(where, "cr.status::text = "+add(string(*f.Status)))
+	}
+	if f.Search != "" {
+		p := add("%" + f.Search + "%")
+		where = append(where, "(cr.kode_pelacakan ILIKE "+p+" OR cr.deskripsi ILIKE "+p+" OR c.judul ILIKE "+p+")")
 	}
 
-	// 2. Query daftar laporan warga pada kontrak ini
+	// Nama pelapor hanya dibaca untuk pelapor sendiri ($1); selain itu tidak pernah diambil dari users.
 	query := `
-		SELECT 
-			cr.id, 
-			cr.contract_id, 
-			COALESCE(c.judul, '') AS contract_title,
-			cr.pelapor_user_id, 
-			COALESCE(u.nama, '') AS pelapor_nama,
-			cr.kode_pelacakan, 
-			cr.kategori, 
-			cr.deskripsi, 
-			cr.lokasi_lat, 
-			cr.lokasi_lng, 
-			cr.status::text, 
-			cr.dibuat_pada
+		SELECT cr.id, cr.contract_id, COALESCE(c.judul, ''), cr.pelapor_user_id,
+			CASE WHEN cr.pelapor_user_id = $1 THEN COALESCE(u.nama, '') ELSE '' END,
+			cr.kode_pelacakan, cr.kategori, cr.deskripsi, cr.lokasi_lat, cr.lokasi_lng, cr.status::text, cr.dibuat_pada
 		FROM citizen_reports cr
 		JOIN contracts c ON c.id = cr.contract_id
 		LEFT JOIN users u ON u.id = cr.pelapor_user_id
-		WHERE cr.contract_id = $1
-		ORDER BY cr.dibuat_pada DESC
-	`
+		WHERE ` + strings.Join(where, " AND ") + `
+		ORDER BY cr.dibuat_pada DESC`
 
-	rows, err := s.db.Query(ctx, query, contractID)
+	rows, err := s.db.Query(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	var list []domain.CitizenReport
+	list := []domain.CitizenReport{}
 	for rows.Next() {
 		var r domain.CitizenReport
 		var statusStr string
-		if err := rows.Scan(
-			&r.ID,
-			&r.ContractID,
-			&r.ContractTitle,
-			&r.PelaporUserID,
-			&r.PelaporNama,
-			&r.KodePelacakan,
-			&r.Kategori,
-			&r.Deskripsi,
-			&r.LokasiLat,
-			&r.LokasiLng,
-			&statusStr,
-			&r.DibuatPada,
-		); err != nil {
+		if err := rows.Scan(&r.ID, &r.ContractID, &r.ContractTitle, &r.PelaporUserID, &r.PelaporNama,
+			&r.KodePelacakan, &r.Kategori, &r.Deskripsi, &r.LokasiLat, &r.LokasiLng, &statusStr, &r.DibuatPada); err != nil {
 			return nil, err
 		}
 		r.Status = domain.ReportStatus(statusStr)
-
-		// Enforce privasi: Perangkat desa / Kades hanya melihat nama tersamar "Warga terverifikasi"
-		if requesterRole == domain.RoleKades || requesterRole == domain.RolePerangkatDesa || requesterRole == domain.RolePenyedia {
-			r.PelaporNama = "Warga terverifikasi"
-		}
-
-		r.Attachments = s.loadAttachments(ctx, r.ID)
-		r.Actions = s.loadActions(ctx, r.ID)
-
 		list = append(list, r)
 	}
-
-	if list == nil {
-		list = []domain.CitizenReport{}
-	}
-	return list, nil
-}
-
-// ListCitizenReports mengembalikan daftar laporan terfilter secara cerdas berdasarkan peran pengguna (Warga, Kades, BPD, Inspektorat).
-func (s *Store) ListCitizenReports(ctx context.Context, f usecase.ListReportsFilter) ([]domain.CitizenReport, error) {
-	baseQuery := `
-		SELECT 
-			cr.id, 
-			cr.contract_id, 
-			COALESCE(c.judul, '') AS contract_title,
-			cr.pelapor_user_id, 
-			COALESCE(u.nama, '') AS pelapor_nama,
-			cr.kode_pelacakan, 
-			cr.kategori, 
-			cr.deskripsi, 
-			cr.lokasi_lat, 
-			cr.lokasi_lng, 
-			cr.status::text, 
-			cr.dibuat_pada
-		FROM citizen_reports cr
-		LEFT JOIN contracts c ON c.id = cr.contract_id
-		LEFT JOIN users u ON u.id = cr.pelapor_user_id
-	`
-
-	var whereClauses []string
-	var args []any
-	argIdx := 1
-
-	// Scoping berdasar peran:
-	switch f.RequesterRole {
-	case domain.RoleWarga:
-		// Warga hanya boleh melihat laporan buatannya sendiri
-		whereClauses = append(whereClauses, fmt.Sprintf("cr.pelapor_user_id = $%d", argIdx))
-		args = append(args, f.RequesterUserID)
-		argIdx++
-	case domain.RoleKades, domain.RolePerangkatDesa, domain.RoleBPD:
-		// Kades & BPD melihat seluruh laporan di desanya
-		if f.VillageID > 0 {
-			whereClauses = append(whereClauses, fmt.Sprintf("c.village_id = $%d", argIdx))
-			args = append(args, f.VillageID)
-			argIdx++
-		}
-	case domain.RoleInspektorat:
-		// Inspektorat dapat memfilter berdasar desa jika diberikan
-		if f.VillageID > 0 {
-			whereClauses = append(whereClauses, fmt.Sprintf("c.village_id = $%d", argIdx))
-			args = append(args, f.VillageID)
-			argIdx++
-		}
-	}
-
-	if f.ContractID != nil && *f.ContractID > 0 {
-		whereClauses = append(whereClauses, fmt.Sprintf("cr.contract_id = $%d", argIdx))
-		args = append(args, *f.ContractID)
-		argIdx++
-	}
-
-	if f.Status != nil && *f.Status != "" {
-		whereClauses = append(whereClauses, fmt.Sprintf("cr.status::text = $%d", argIdx))
-		args = append(args, string(*f.Status))
-		argIdx++
-	}
-
-	if f.Search != "" {
-		whereClauses = append(whereClauses, fmt.Sprintf("(cr.kode_pelacakan ILIKE $%d OR cr.deskripsi ILIKE $%d OR COALESCE(c.judul, '') ILIKE $%d)", argIdx, argIdx, argIdx))
-		args = append(args, "%"+f.Search+"%")
-		argIdx++
-	}
-
-	if len(whereClauses) > 0 {
-		baseQuery += " WHERE " + strings.Join(whereClauses, " AND ")
-	}
-	baseQuery += " ORDER BY cr.dibuat_pada DESC"
-
-	rows, err := s.db.Query(ctx, baseQuery, args...)
-	if err != nil {
+	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	rows.Close()
 
-	var list []domain.CitizenReport
-	for rows.Next() {
-		var r domain.CitizenReport
-		var statusStr string
-		if err := rows.Scan(
-			&r.ID,
-			&r.ContractID,
-			&r.ContractTitle,
-			&r.PelaporUserID,
-			&r.PelaporNama,
-			&r.KodePelacakan,
-			&r.Kategori,
-			&r.Deskripsi,
-			&r.LokasiLat,
-			&r.LokasiLng,
-			&statusStr,
-			&r.DibuatPada,
-		); err != nil {
-			return nil, err
-		}
-		r.Status = domain.ReportStatus(statusStr)
-
-		// Enforce privasi: Perangkat desa / Kades hanya melihat nama tersamar "Warga terverifikasi"
-		if f.RequesterRole == domain.RoleKades || f.RequesterRole == domain.RolePerangkatDesa || f.RequesterRole == domain.RolePenyedia {
-			r.PelaporNama = "Warga terverifikasi"
-		}
-
-		r.Attachments = s.loadAttachments(ctx, r.ID)
-		r.Actions = s.loadActions(ctx, r.ID)
-
-		list = append(list, r)
-	}
-
-	if list == nil {
-		list = []domain.CitizenReport{}
+	for i := range list {
+		list[i].Attachments = s.loadAttachments(ctx, list[i].ID)
+		list[i].Actions = s.loadActions(ctx, list[i].ID)
+		list[i].RedactFor(f.Scope.UserID)
 	}
 	return list, nil
 }
-

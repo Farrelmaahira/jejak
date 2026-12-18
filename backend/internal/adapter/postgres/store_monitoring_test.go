@@ -215,12 +215,12 @@ func TestStore_CancelContract(t *testing.T) {
 	kades := usecase.Scope{UserID: 4, Role: domain.RoleKades, VillageID: &v1}
 	otherVillage := usecase.Scope{UserID: 4, Role: domain.RoleKades, VillageID: &v2}
 
-	metricsBefore, err := store.GetDashboardMetrics(ctx, "1", domain.RoleKades)
+	metricsBefore, err := store.GetDashboardMetrics(ctx, kades)
 	if err != nil {
 		t.Fatal(err)
 	}
 	c := newDraftContract(t, store, "Uji pembatalan kontrak draf")
-	if m, _ := store.GetDashboardMetrics(ctx, "1", domain.RoleKades); m.ActiveContractsCount != metricsBefore.ActiveContractsCount+1 {
+	if m, _ := store.GetDashboardMetrics(ctx, kades); m.ActiveContractsCount != metricsBefore.ActiveContractsCount+1 {
 		t.Fatalf("kontrak draf harus dihitung di metrik: %d -> %d", metricsBefore.ActiveContractsCount, m.ActiveContractsCount)
 	}
 
@@ -251,7 +251,7 @@ func TestStore_CancelContract(t *testing.T) {
 	if n := count(`SELECT COUNT(*) FROM notifications WHERE user_id = 1 AND jenis = 'kontrak_dibatalkan' AND tautan = $1`, contractLinkFor(c.ID)); n != 1 {
 		t.Fatalf("notifikasi ke pihak kedua/pembuat harus 1, dapat %d", n)
 	}
-	if m, _ := store.GetDashboardMetrics(ctx, "1", domain.RoleKades); m.ActiveContractsCount != metricsBefore.ActiveContractsCount || m.TotalRealizationBudget != metricsBefore.TotalRealizationBudget {
+	if m, _ := store.GetDashboardMetrics(ctx, kades); m.ActiveContractsCount != metricsBefore.ActiveContractsCount || m.TotalRealizationBudget != metricsBefore.TotalRealizationBudget {
 		t.Fatalf("kontrak dibatalkan tidak boleh dihitung di metrik: sebelum %+v sesudah %+v", metricsBefore, m)
 	}
 	if list, err := store.ListContracts(ctx, kades, ""); err != nil {
@@ -382,4 +382,3 @@ func TestStore_ListContracts_NoDuplicateAfterReaudit(t *testing.T) {
 		t.Fatalf("kontrak harus muncul sekali setelah 2 audit, muncul %d kali", n)
 	}
 }
-

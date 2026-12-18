@@ -132,41 +132,70 @@ func (s *Store) UserByEmail(ctx context.Context, email string) (domain.User, err
 	// Akun demo (kades@jejak.id, dst.) kini akun nyata dari scripts/seed_demo.sql; tidak ada alias email lagi.
 	lookupEmail := strings.ToLower(strings.TrimSpace(email))
 	query := `SELECT u.id, u.nama, u.email, u.password_hash, u.status, u.dibuat_pada,
-		COALESCE(ur.role::text, ''), ur.village_id, COALESCE(v.nama, '')
+		COALESCE(ur.role::text, ''), ur.village_id, COALESCE(v.nama, ''), v.region_id, COALESCE(rg.nama, '')
 		FROM users u
 		LEFT JOIN user_roles ur ON u.id = ur.user_id
 		LEFT JOIN villages v ON ur.village_id = v.id
+		LEFT JOIN regions rg ON rg.id = v.region_id
 		WHERE LOWER(u.email) = LOWER($1)
+		ORDER BY ` + rolePriority + `
 		LIMIT 1`
 	err := s.db.QueryRow(ctx, query, lookupEmail).Scan(
 		&u.ID, &u.Name, &u.Email, &u.PasswordHash, &u.Status, &u.CreatedAt,
-		&roleStr, &u.VillageID, &u.VillageName,
+		&roleStr, &u.VillageID, &u.VillageName, &u.RegionID, &u.RegionName,
 	)
 	if err != nil {
 		return u, notFound(err)
 	}
 	u.Role = domain.UserRole(roleStr)
 	u.UpdatedAt = u.CreatedAt
-	return u, nil
+	return u, s.loadUserRegions(ctx, &u)
+}
+
+// rolePriority: urutan role yang dipakai sesi bila akun punya beberapa baris user_roles (tanpa ini LIMIT 1 acak).
+// Petugas desa dulu, lalu pengawas, penyedia, warga; seri diputus oleh baris yang lebih dulu dibuat.
+const rolePriority = `array_position(ARRAY['kades','perangkat_desa','bpd','inspektorat','admin_daerah','penyedia','warga'], ur.role::text) NULLS LAST, ur.id`
+
+// loadUserRegions mengisi wilayah kerja (user_roles.region_id) untuk inspektorat/admin daerah; role lain mendapat array kosong.
+func (s *Store) loadUserRegions(ctx context.Context, u *domain.User) error {
+	u.Regions = []domain.Region{}
+	if u.Role != domain.RoleInspektorat && u.Role != domain.RoleAdminDaerah {
+		return nil
+	}
+	rows, err := s.db.Query(ctx, `SELECT DISTINCT r.id, r.nama FROM user_roles ur JOIN regions r ON r.id = ur.region_id
+		WHERE ur.user_id = $1 AND ur.role::text = $2 ORDER BY r.id`, u.ID, string(u.Role))
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var r domain.Region
+		if err := rows.Scan(&r.ID, &r.Nama); err != nil {
+			return err
+		}
+		u.Regions = append(u.Regions, r)
+	}
+	return rows.Err()
 }
 
 func (s *Store) UserByID(ctx context.Context, id int64) (domain.User, error) {
 	var u domain.User
 	var roleStr string
 	query := `SELECT u.id, u.nama, u.email, u.password_hash, u.status, u.dibuat_pada,
-		COALESCE(ur.role::text, ''), ur.village_id, COALESCE(v.nama, ''),
+		COALESCE(ur.role::text, ''), ur.village_id, COALESCE(v.nama, ''), v.region_id, COALESCE(rg.nama, ''),
 		COALESCE(wp.no_hp, ''), k.id, COALESCE(k.nama, ''), COALESCE(k.jenis::text, ''), COALESCE(k.npwp, ''), COALESCE(k.alamat, '')
 		FROM users u
 		LEFT JOIN user_roles ur ON u.id = ur.user_id
 		LEFT JOIN villages v ON ur.village_id = v.id
+		LEFT JOIN regions rg ON rg.id = v.region_id
 		LEFT JOIN warga_profiles wp ON wp.user_id = u.id
 		LEFT JOIN counterparties k ON k.user_id = u.id
 		WHERE u.id = $1
-		ORDER BY ur.id, k.id
+		ORDER BY ` + rolePriority + `, k.id
 		LIMIT 1`
 	err := s.db.QueryRow(ctx, query, id).Scan(
 		&u.ID, &u.Name, &u.Email, &u.PasswordHash, &u.Status, &u.CreatedAt,
-		&roleStr, &u.VillageID, &u.VillageName,
+		&roleStr, &u.VillageID, &u.VillageName, &u.RegionID, &u.RegionName,
 		&u.NoHP, &u.CounterpartyID, &u.CounterpartyName, &u.CounterpartyJenis, &u.NPWP, &u.Alamat,
 	)
 	if err != nil {
@@ -174,7 +203,7 @@ func (s *Store) UserByID(ctx context.Context, id int64) (domain.User, error) {
 	}
 	u.Role = domain.UserRole(roleStr)
 	u.UpdatedAt = u.CreatedAt
-	return u, nil
+	return u, s.loadUserRegions(ctx, &u)
 }
 
 // ListContracts memakai aturan cakupan bersama (scopeCond): penyedia hanya kontrak usahanya yang sudah dikirim, dst.
@@ -414,32 +443,17 @@ func (s *Store) ListEvidenceByContract(ctx context.Context, contractID string) (
 	return list, nil
 }
 
-func (s *Store) GetDashboardMetrics(ctx context.Context, villageID string, role domain.UserRole) (domain.DashboardMetrics, error) {
+// GetDashboardMetrics menghitung dalam cakupan pemanggil (scopeCond); tanpa cakupan (mis. warga, kades tanpa desa) hasilnya nol.
+func (s *Store) GetDashboardMetrics(ctx context.Context, sc usecase.Scope) (domain.DashboardMetrics, error) {
 	var m domain.DashboardMetrics
-	var vIDInt int64
-	if villageID != "" {
-		vIDInt, _ = strconv.ParseInt(villageID, 10, 64)
-	}
-
-	var countQuery string
-	var args []any
-
-	if role == domain.RoleInspektorat || vIDInt == 0 {
-		countQuery = `SELECT 
+	args := []any{}
+	cond := scopeCond(sc, &args) + ` AND c.status <> 'dibatalkan'`
+	countQuery := `SELECT 
 			COUNT(*),
 			COALESCE(SUM(nilai), 0),
 			COUNT(*) FILTER (WHERE status = 'ditinjau' OR status = 'diaudit'),
 			COUNT(*) FILTER (WHERE status = 'berjalan' OR status = 'selesai')
-			FROM contracts WHERE status <> 'dibatalkan'`
-	} else {
-		countQuery = `SELECT 
-			COUNT(*),
-			COALESCE(SUM(nilai), 0),
-			COUNT(*) FILTER (WHERE status = 'ditinjau' OR status = 'diaudit'),
-			COUNT(*) FILTER (WHERE status = 'berjalan' OR status = 'selesai')
-			FROM contracts WHERE village_id = $1 AND status <> 'dibatalkan'`
-		args = append(args, vIDInt)
-	}
+			FROM contracts c WHERE ` + cond
 
 	err := s.db.QueryRow(ctx, countQuery, args...).Scan(
 		&m.ActiveContractsCount,
@@ -455,10 +469,7 @@ func (s *Store) GetDashboardMetrics(ctx context.Context, villageID string, role 
 	scoreQuery := `SELECT COALESCE(ROUND(AVG(a.skor)), 0) FROM contracts c
 		JOIN LATERAL (SELECT x.skor FROM ai_audits x JOIN contract_versions v ON v.id = x.version_id
 			WHERE v.contract_id = c.id ORDER BY x.id DESC LIMIT 1) a ON TRUE
-		WHERE c.status <> 'dibatalkan'`
-	if len(args) > 0 {
-		scoreQuery += ` AND c.village_id = $1`
-	}
+		WHERE ` + cond
 	var avg float64
 	if err := s.db.QueryRow(ctx, scoreQuery, args...).Scan(&avg); err != nil {
 		return m, err
@@ -467,5 +478,3 @@ func (s *Store) GetDashboardMetrics(ctx context.Context, villageID string, role 
 
 	return m, nil
 }
-
-

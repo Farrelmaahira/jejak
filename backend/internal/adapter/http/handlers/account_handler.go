@@ -23,7 +23,7 @@ type UsahaProfile struct {
 
 func meResponse(u domain.User) MeResponse {
 	m := MeResponse{UserID: u.ID, Role: string(u.Role), Nama: u.Name, Email: u.Email, VillageID: u.VillageID,
-		VillageName: u.VillageName, Status: u.Status, NoHP: u.NoHP}
+		VillageName: u.VillageName, Status: u.Status, NoHP: u.NoHP, RegionID: u.RegionID, RegionName: u.RegionName, Regions: userRegions(u)}
 	if u.CounterpartyID != nil {
 		m.Usaha = &UsahaProfile{ID: *u.CounterpartyID, Nama: u.CounterpartyName, Jenis: u.CounterpartyJenis, NPWP: u.NPWP, Alamat: u.Alamat}
 	}
@@ -236,4 +236,3 @@ func HandleResetPassword(d *Deps) http.HandlerFunc {
 		w.WriteHeader(http.StatusNoContent)
 	}
 }
-

@@ -44,12 +44,13 @@ type CreateContractParams struct {
 }
 
 type ListReportsFilter struct {
-	RequesterRole   domain.UserRole
-	RequesterUserID int64
-	VillageID       int64
-	ContractID      *int64
-	Status          *domain.ReportStatus
-	Search          string
+	// Scope pemanggil dari token; menentukan cakupan (deny-by-default).
+	Scope Scope
+	// VillageID: filter tambahan opsional; hanya mempersempit cakupan, tidak pernah memperluas.
+	VillageID  int64
+	ContractID *int64
+	Status     *domain.ReportStatus
+	Search     string
 }
 
 type ReviseContractParams struct {
@@ -128,7 +129,7 @@ type Store interface {
 	CreateEvidence(ctx context.Context, e domain.EvidenceFile) (domain.EvidenceFile, error)
 	ListEvidenceByContract(ctx context.Context, contractID string) ([]domain.EvidenceFile, error)
 
-	GetDashboardMetrics(ctx context.Context, villageID string, role domain.UserRole) (domain.DashboardMetrics, error)
+	GetDashboardMetrics(ctx context.Context, sc Scope) (domain.DashboardMetrics, error)
 
 	// Public Contracts & Citizen Reports
 	ListPublicContracts(ctx context.Context, villageID int64, search string) ([]domain.PublicContractSummary, error)
@@ -137,7 +138,8 @@ type Store interface {
 	ListCitizenReportsByReporter(ctx context.Context, reporterID int64) ([]domain.CitizenReport, error)
 	// GetCitizenReportByID: ErrNotFound juga untuk laporan di luar cakupan pemanggil (cegah menebak id).
 	GetCitizenReportByID(ctx context.Context, reportID int64, sc Scope) (domain.CitizenReport, error)
-	ListCitizenReportsByContract(ctx context.Context, contractID int64, villageID int64, requesterRole domain.UserRole) ([]domain.CitizenReport, error)
+	// ListCitizenReportsByContract: ErrNotFound bila kontrak tidak ada, ErrForbidden bila di luar cakupan.
+	ListCitizenReportsByContract(ctx context.Context, contractID int64, sc Scope) ([]domain.CitizenReport, error)
 	ListCitizenReports(ctx context.Context, filter ListReportsFilter) ([]domain.CitizenReport, error)
 	SaveUploadedFile(ctx context.Context, key string, mime string, size int64, uploadedBy int64) (int64, error)
 	// UploadedFileByID: ErrNotFound bila tidak ada; ContractIDs = kontrak yang menautkan file lewat bukti progres.

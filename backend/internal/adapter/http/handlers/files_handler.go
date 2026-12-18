@@ -106,25 +106,9 @@ func HandleUploadFile(d *Deps) http.HandlerFunc {
 			badInput(w, "File tidak dapat dibaca.")
 			return
 		}
-		if int64(len(data)) > rule.max {
-			badInput(w, rule.tooBig)
+		if msg := checkContent(data, mime, rule); msg != "" {
+			badInput(w, msg)
 			return
-		}
-		if len(data) == 0 {
-			badInput(w, "File kosong.")
-			return
-		}
-		if !strings.HasPrefix(http.DetectContentType(data), mime) {
-			badInput(w, "Isi file tidak sesuai dengan jenisnya. "+rule.badType)
-			return
-		}
-		// shortcut: webp hanya dicek magic byte (golang.org/x/image/webp belum ada di go.mod); tambahkan decoder bila dependensi itu masuk.
-		if mime == "image/jpeg" || mime == "image/png" {
-			cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
-			if err != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxImageSide || cfg.Height > maxImageSide {
-				badInput(w, "Gambar rusak atau ukurannya tidak valid (maks. 6000 x 6000 piksel).")
-				return
-			}
 		}
 
 		rnd := make([]byte, 16)
@@ -149,7 +133,28 @@ func HandleUploadFile(d *Deps) http.HandlerFunc {
 	}
 }
 
-// HandleGetFile: GET /files/{id}. logo/ publik; progres/ hanya pengunggah atau yang bisa melihat kontraknya.
+// checkContent memeriksa isi file (sudah dibaca, maks. rule.max+1 byte) terhadap mime yang diharapkan; "" berarti lolos.
+func checkContent(data []byte, mime string, rule uploadRule) string {
+	if int64(len(data)) > rule.max {
+		return rule.tooBig
+	}
+	if len(data) == 0 {
+		return "File kosong."
+	}
+	if !strings.HasPrefix(http.DetectContentType(data), mime) {
+		return "Isi file tidak sesuai dengan jenisnya. " + rule.badType
+	}
+	// shortcut: webp hanya dicek magic byte (golang.org/x/image/webp belum ada di go.mod); tambahkan decoder bila dependensi itu masuk.
+	if mime == "image/jpeg" || mime == "image/png" {
+		cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
+		if err != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxImageSide || cfg.Height > maxImageSide {
+			return "Gambar rusak atau ukurannya tidak valid (maks. 6000 x 6000 piksel)."
+		}
+	}
+	return ""
+}
+
+// HandleGetFile: GET /files/{id}. logo/ publik; progres/ dan reports/ hanya pengunggah atau yang bisa melihat kontraknya.
 // Semua penolakan dijawab 404 agar id tidak bisa ditebak.
 func HandleGetFile(d *Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -164,7 +169,8 @@ func HandleGetFile(d *Deps) http.HandlerFunc {
 			return
 		}
 		public := strings.HasPrefix(f.Key, "logo/")
-		if !public && !(strings.HasPrefix(f.Key, "progres/") && canSeeProgressFile(r, d, f)) {
+		linked := strings.HasPrefix(f.Key, "progres/") || strings.HasPrefix(f.Key, "reports/")
+		if !public && !(linked && canSeeLinkedFile(r, d, f)) {
 			notFound()
 			return
 		}
@@ -195,7 +201,9 @@ func HandleGetFile(d *Deps) http.HandlerFunc {
 	}
 }
 
-func canSeeProgressFile(r *http.Request, d *Deps, f usecase.StoredFile) bool {
+// canSeeLinkedFile: pengunggah (penyedia/desa untuk progres, warga pelapor untuk foto laporan)
+// atau siapa pun yang lolos scope kontrak yang menautkan file itu.
+func canSeeLinkedFile(r *http.Request, d *Deps, f usecase.StoredFile) bool {
 	sc := scopeOf(r)
 	if sc.UserID == 0 {
 		return false

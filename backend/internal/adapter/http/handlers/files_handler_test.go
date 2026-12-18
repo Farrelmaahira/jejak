@@ -9,6 +9,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"net/textproto"
 	"strings"
 	"testing"
 	"time"
@@ -40,6 +41,17 @@ func (m *fileStore) UploadedFileByID(_ context.Context, id int64) (usecase.Store
 	return f, nil
 }
 
+// CreateCitizenReport menautkan foto ke kontrak laporan, seperti report_attachments di Postgres.
+func (m *fileStore) CreateCitizenReport(_ context.Context, r domain.CitizenReport, fileIDs []int64) (domain.CitizenReport, error) {
+	for _, id := range fileIDs {
+		f := m.files[id]
+		f.ContractIDs = []int64{r.ContractID}
+		m.files[id] = f
+	}
+	r.ID = 1
+	return r, nil
+}
+
 func (m *fileStore) ContractByID(_ context.Context, _ string, sc usecase.Scope) (domain.Contract, error) {
 	if m.contractOK[sc.UserID] {
 		return domain.Contract{}, nil
@@ -57,6 +69,7 @@ func newFileTest(t *testing.T) (*fileStore, http.Handler, func(int64, domain.Use
 	d := &handlers.Deps{Store: fs, Storage: st, Secret: "secret-key-for-files-unit-testing-min32bytes"}
 	mux := http.NewServeMux()
 	mux.Handle("POST /api/v1/files", handlers.RequireAuth(d.Secret)(handlers.HandleUploadFile(d)))
+	mux.Handle("POST /api/v1/reports", handlers.RequireAuth(d.Secret)(handlers.HandleCreateCitizenReport(d)))
 	mux.Handle("GET /api/v1/files/{id}", handlers.OptionalAuth(d.Secret)(handlers.HandleGetFile(d)))
 	vid := int64(1)
 	tok := func(uid int64, role domain.UserRole) string {
@@ -188,5 +201,101 @@ func TestUploadFile_PNGRoundTripAndAccess(t *testing.T) {
 	res.URL = "/api/v1/files/3"
 	if c := get(tok(2, domain.RolePenyedia)).Code; c != 404 {
 		t.Fatalf("text/uri-list harus 404, dapat %d", c)
+	}
+}
+
+// reportUpload mengirim laporan multipart; Content-Type part sengaja "text/html" untuk membuktikan header klien diabaikan.
+func reportUpload(t *testing.T, h http.Handler, token string, names []string, contents [][]byte) *httptest.ResponseRecorder {
+	t.Helper()
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	_ = mw.WriteField("contractId", "10")
+	_ = mw.WriteField("kategori", "kualitas_rendah")
+	_ = mw.WriteField("deskripsi", "Material tidak sesuai spesifikasi kontrak.")
+	for i, name := range names {
+		hdr := textproto.MIMEHeader{}
+		hdr.Set("Content-Disposition", `form-data; name="photos"; filename="`+name+`"`)
+		hdr.Set("Content-Type", "text/html")
+		pw, _ := mw.CreatePart(hdr)
+		_, _ = pw.Write(contents[i])
+	}
+	_ = mw.Close()
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/reports", &body)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec
+}
+
+func TestReportPhotos_UploadValidationAndAccess(t *testing.T) {
+	fs, h, tok := newFileTest(t)
+	warga := tok(3, domain.RoleWarga)
+	img := tinyPNG(t)
+
+	bad := []struct {
+		name     string
+		names    []string
+		contents [][]byte
+		msg      string
+	}{
+		{"shell script berkedok jpg", []string{"foto.jpg"}, [][]byte{[]byte("#!/bin/sh\nrm -rf /\n")}, "tidak sesuai"},
+		{"html berkedok png", []string{"foto.png"}, [][]byte{[]byte("<html><script>alert(1)</script></html>")}, "JPG, PNG, atau WEBP"},
+		{"pdf bukan foto", []string{"foto.jpg"}, [][]byte{[]byte("%PDF-1.4\n%")}, "tidak sesuai"},
+		{"lebih dari 5 foto", []string{"1.png", "2.png", "3.png", "4.png", "5.png", "6.png"}, [][]byte{img, img, img, img, img, img}, "Maksimal 5 foto"},
+		{"foto 6 MB", []string{"besar.png"}, [][]byte{append(tinyPNG(t), make([]byte, 6<<20)...)}, "maksimal 5 MB"},
+	}
+	for _, c := range bad {
+		t.Run(c.name, func(t *testing.T) {
+			rec := reportUpload(t, h, warga, c.names, c.contents)
+			if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), c.msg) {
+				t.Fatalf("status %d, mau 400 (%q): %s", rec.Code, c.msg, rec.Body.String())
+			}
+		})
+	}
+	if len(fs.files) != 0 {
+		t.Fatalf("foto yang ditolak tidak boleh tersimpan: %d file", len(fs.files))
+	}
+
+	// PNG asli bernama .jpg dengan header text/html: mime dan ekstensi mengikuti isi file.
+	rec := reportUpload(t, h, warga, []string{"../bukti.jpg"}, [][]byte{img})
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("upload status %d: %s", rec.Code, rec.Body.String())
+	}
+	f := fs.files[1]
+	if f.Mime != "image/png" || !strings.HasPrefix(f.Key, "reports/") || !strings.HasSuffix(f.Key, ".png") ||
+		strings.Contains(f.Key, "bukti") || f.UploadedBy != 3 || len(f.ContractIDs) != 1 {
+		t.Fatalf("file tersimpan salah: %+v", f)
+	}
+
+	get := func(token string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/files/1", nil)
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	got := get(warga)
+	if got.Code != 200 || !bytes.Equal(got.Body.Bytes(), img) {
+		t.Fatalf("pelapor gagal melihat fotonya: %d", got.Code)
+	}
+	if got.Header().Get("Content-Type") != "image/png" || got.Header().Get("X-Content-Type-Options") != "nosniff" ||
+		!strings.Contains(got.Header().Get("Content-Security-Policy"), "sandbox") {
+		t.Fatalf("header salah: %v", got.Header())
+	}
+	fs.contractOK[7] = true // mis. kades desa kontrak atau penyedia pihak kontrak
+	if c := get(tok(7, domain.RoleKades)).Code; c != 200 {
+		t.Fatalf("pihak yang bisa melihat kontrak harus bisa lihat foto, dapat %d", c)
+	}
+	if c := get(tok(9, domain.RoleWarga)).Code; c != 404 {
+		t.Fatalf("warga lain harus 404, dapat %d", c)
+	}
+	if c := get(tok(8, domain.RolePenyedia)).Code; c != 404 {
+		t.Fatalf("penyedia tak terkait harus 404, dapat %d", c)
+	}
+	if c := get("").Code; c != 404 {
+		t.Fatalf("tanpa token harus 404, dapat %d", c)
 	}
 }
