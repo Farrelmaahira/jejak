@@ -348,14 +348,14 @@ type StatusChange struct {
 }
 
 type ContractLifecycleDetail struct {
-	Contract      ContractDetail    `json:"contract"`
-	Version       ContractVersion   `json:"currentVersion"`
-	Versions      []ContractVersion `json:"versions"`
-	Reviews       []ContractReview  `json:"reviews"`
-	Signatures    []Signature       `json:"signatures"`
-	Seal          *DocumentSeal     `json:"seal,omitempty"`
+	Contract   ContractDetail    `json:"contract"`
+	Version    ContractVersion   `json:"currentVersion"`
+	Versions   []ContractVersion `json:"versions"`
+	Reviews    []ContractReview  `json:"reviews"`
+	Signatures []Signature       `json:"signatures"`
+	Seal       *DocumentSeal     `json:"seal,omitempty"`
 	// StatusHistory: dari yang terlama; sumber Riwayat kontrak di dashboard.
-	StatusHistory []StatusChange    `json:"statusHistory"`
+	StatusHistory []StatusChange `json:"statusHistory"`
 }
 
 type Contract struct {
@@ -394,15 +394,12 @@ type EvidenceFile struct {
 }
 
 type DashboardMetrics struct {
-	ActiveContractsCount   int     `json:"activeContractsCount"`
-	ActiveContractsChange  float64 `json:"activeContractsChange"`
-	TotalRealizationBudget int64   `json:"totalRealizationBudget"`
-	RealizationChange      float64 `json:"realizationChange"`
-	PendingReviewCount     int     `json:"pendingReviewCount"`
-	PendingReviewChange    float64 `json:"pendingReviewChange"`
-	SealedContractsCount   int     `json:"sealedContractsCount"`
-	SealedContractsChange  float64 `json:"sealedContractsChange"`
-	IntegrityIndex         int     `json:"integrityIndex"`
+	ActiveContractsCount   int   `json:"activeContractsCount"`
+	TotalRealizationBudget int64 `json:"totalRealizationBudget"`
+	PendingReviewCount     int   `json:"pendingReviewCount"`
+	SealedContractsCount   int   `json:"sealedContractsCount"`
+	// IntegrityIndex: rata-rata skor audit AI terbaru per kontrak; 0 bila belum ada audit. (Angka "perubahan" palsu dihapus: belum ada data historis.)
+	IntegrityIndex int `json:"integrityIndex"`
 }
 
 // Model untuk Pengaduan Warga (Citizen Reports) & Kontrak Publik
@@ -500,4 +497,3 @@ type PublicTermProgress struct {
 	Status     PaymentTermStatus `json:"status"`
 	JatuhTempo time.Time         `json:"jatuhTempo"`
 }
-

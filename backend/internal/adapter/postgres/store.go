@@ -451,11 +451,19 @@ func (s *Store) GetDashboardMetrics(ctx context.Context, villageID string, role 
 		return m, err
 	}
 
-	m.ActiveContractsChange = 15.5
-	m.RealizationChange = 8.4
-	m.PendingReviewChange = -10.5
-	m.SealedContractsChange = 4.4
-	m.IntegrityIndex = 94
+	// IntegrityIndex: rata-rata skor audit AI terbaru tiap kontrak (yang tidak dibatalkan) dalam cakupan; 0 bila belum ada audit.
+	scoreQuery := `SELECT COALESCE(ROUND(AVG(a.skor)), 0) FROM contracts c
+		JOIN LATERAL (SELECT x.skor FROM ai_audits x JOIN contract_versions v ON v.id = x.version_id
+			WHERE v.contract_id = c.id ORDER BY x.id DESC LIMIT 1) a ON TRUE
+		WHERE c.status <> 'dibatalkan'`
+	if len(args) > 0 {
+		scoreQuery += ` AND c.village_id = $1`
+	}
+	var avg float64
+	if err := s.db.QueryRow(ctx, scoreQuery, args...).Scan(&avg); err != nil {
+		return m, err
+	}
+	m.IntegrityIndex = int(avg)
 
 	return m, nil
 }
