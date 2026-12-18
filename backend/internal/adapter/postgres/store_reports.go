@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -86,7 +87,9 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 			COALESCE(v.nama, '') AS village_name,
 			COALESCE(cpy.nama, '') AS counterparty_nama,
 			COALESCE(pub.isi_tersaring, '') AS isi_teks,
-			COALESCE(aa.skor, 0) AS integrity_score
+			COALESCE(aa.skor, 0) AS integrity_score,
+			(pv.jawaban_form->'kop')::text AS kop,
+			COALESCE(pv.jawaban_form->'format'->>'perataan', '') AS perataan
 		FROM contracts c
 		LEFT JOIN villages v ON v.id = c.village_id
 		LEFT JOIN contract_parties cp ON cp.contract_id = c.id AND cp.peran_pihak = 'kedua'
@@ -105,16 +108,19 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 		) aa ON true
 		LEFT JOIN LATERAL (
 			-- hanya teks yang sudah diredaksi saat publikasi; naskah mentah tidak pernah tampil di publik
-			SELECT isi_tersaring FROM publications
+			SELECT isi_tersaring, version_id FROM publications
 			WHERE contract_id = c.id
 			ORDER BY waktu DESC, id DESC
 			LIMIT 1
 		) pub ON true
+		-- kop/perataan dari versi yang sama dengan teks publik; hanya dua kunci ini yang diambil dari jawaban_form
+		LEFT JOIN contract_versions pv ON pv.id = pub.version_id
 		WHERE c.id = $1
 		  AND c.status::text IN ('dipublikasikan', 'berjalan', 'selesai')
 		  AND ($2::bigint = 0 OR c.village_id = $2)
 	`
 	var res domain.PublicContractDetail
+	var kopJSON *string
 	err := s.db.QueryRow(ctx, query, contractID, villageID).Scan(
 		&res.ID,
 		&res.Judul,
@@ -127,12 +133,21 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 		&res.CounterpartyNama,
 		&res.IsiTeks,
 		&res.IntegrityScore,
+		&kopJSON,
+		&res.Perataan,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.PublicContractDetail{}, domain.ErrNotFound
 		}
 		return domain.PublicContractDetail{}, err
+	}
+	res.Perataan = usecase.PublicPerataan(res.Perataan)
+	if kopJSON != nil {
+		var raw any
+		if json.Unmarshal([]byte(*kopJSON), &raw) == nil {
+			res.Kop = usecase.PublicKop(raw, func(id int64) bool { return s.isLogoFile(ctx, id) })
+		}
 	}
 
 	res.Nomor = contractNomor(res.VillageID, res.ID)
@@ -172,12 +187,18 @@ func (s *Store) GetPublicContractDetail(ctx context.Context, villageID int64, co
 	return res, nil
 }
 
+// isLogoFile: file id ada dan berkunci logo/ (dilayani publik oleh GET /files/{id}).
+func (s *Store) isLogoFile(ctx context.Context, id int64) bool {
+	var ok bool
+	err := s.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM files WHERE id = $1 AND kunci_penyimpanan LIKE 'logo/%')`, id).Scan(&ok)
+	return err == nil && ok
+}
+
 // SetContractStatus mengupdate status kontrak (misal untuk transisi lifecycle publik).
 func (s *Store) SetContractStatus(ctx context.Context, id int64, status string) error {
 	_, err := s.db.Exec(ctx, `UPDATE contracts SET status = $1::contracts_status_enum WHERE id = $2`, status, id)
 	return err
 }
-
 
 // extractClauses mem-parsing judul-judul pasal dari naskah SPK
 func extractClauses(text string) []string {
@@ -220,8 +241,11 @@ func (s *Store) UploadedFileByID(ctx context.Context, id int64) (usecase.StoredF
 	f := usecase.StoredFile{ID: id}
 	err := s.db.QueryRow(ctx, `
 		SELECT f.kunci_penyimpanan, f.mime, f.ukuran, COALESCE(f.diunggah_oleh, 0),
-			ARRAY(SELECT DISTINCT wp.contract_id FROM progress_evidences pe
-				JOIN work_progress wp ON wp.id = pe.progress_id WHERE pe.file_id = f.id)
+			ARRAY(SELECT wp.contract_id FROM progress_evidences pe
+				JOIN work_progress wp ON wp.id = pe.progress_id WHERE pe.file_id = f.id
+			UNION
+			SELECT cr.contract_id FROM report_attachments ra
+				JOIN citizen_reports cr ON cr.id = ra.report_id WHERE ra.file_id = f.id)
 		FROM files f WHERE f.id = $1`, id).Scan(&f.Key, &f.Mime, &f.Ukuran, &f.UploadedBy, &f.ContractIDs)
 	return f, notFound(err)
 }
@@ -707,4 +731,3 @@ func (s *Store) ListCitizenReports(ctx context.Context, f usecase.ListReportsFil
 	}
 	return list, nil
 }
-

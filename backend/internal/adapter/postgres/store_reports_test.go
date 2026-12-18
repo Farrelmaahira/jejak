@@ -2,6 +2,7 @@ package postgres_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -56,8 +57,10 @@ func TestStore_Reports_Workflow(t *testing.T) {
 	// 2. Test GetPublicContractDetail
 	detail, err := store.GetPublicContractDetail(ctx, 0, contractID)
 	if err != nil {
-		// Jika belum berstatus publik, skip bagian get detail atau verifikasi
-		t.Logf("GetPublicContractDetail returned: %v", err)
+		// belum dipublikasikan -> ErrNotFound boleh; error lain (mis. SQL salah) harus menggagalkan tes
+		if !errors.Is(err, domain.ErrNotFound) {
+			t.Fatalf("GetPublicContractDetail failed: %v", err)
+		}
 	} else {
 		if detail.ID != contractID {
 			t.Errorf("expected contract id %d, got %d", contractID, detail.ID)
@@ -121,6 +124,15 @@ func TestStore_Reports_Workflow(t *testing.T) {
 	}
 	if len(repWarga.Attachments) == 0 {
 		t.Errorf("expected attachment to be linked")
+	}
+
+	// 6a'. Foto laporan menautkan kontrak laporannya (dipakai GET /files/{id} untuk cek scope).
+	stored, err := store.UploadedFileByID(ctx, fileID)
+	if err != nil {
+		t.Fatalf("UploadedFileByID failed: %v", err)
+	}
+	if stored.UploadedBy != 3 || len(stored.ContractIDs) != 1 || stored.ContractIDs[0] != contractID {
+		t.Errorf("expected report photo linked to contract %d by uploader 3, got %+v", contractID, stored)
 	}
 
 	// 6b. IDOR check: warga lain tidak boleh melihat
@@ -188,4 +200,3 @@ func TestStore_Reports_Workflow(t *testing.T) {
 		t.Errorf("expected warga to see their reports")
 	}
 }
-

@@ -139,11 +139,11 @@ func TestReports_Handlers(t *testing.T) {
 		},
 		contractDetail: domain.PublicContractDetail{
 			PublicContractSummary: domain.PublicContractSummary{
-				ID:               10,
-				Nomor:            "SPK-1-0010",
-				Judul:            "Pembangunan Jembatan Desa",
-				Status:           "berjalan",
-				VillageID:        1,
+				ID:        10,
+				Nomor:     "SPK-1-0010",
+				Judul:     "Pembangunan Jembatan Desa",
+				Status:    "berjalan",
+				VillageID: 1,
 			},
 			IsiTeks:     "PASAL 1 - PEKERJAAN\nPASAL 2 - BIAYA",
 			KlausulList: []string{"Pasal 1 - Pekerjaan", "Pasal 2 - Biaya"},
@@ -405,3 +405,33 @@ func TestReports_Handlers(t *testing.T) {
 	})
 }
 
+func TestPublicContractDetail_KopAndETag(t *testing.T) {
+	ms := &reportsMockStore{contractDetail: domain.PublicContractDetail{
+		PublicContractSummary: domain.PublicContractSummary{ID: 10, VillageID: 1},
+		Kop:                   &domain.PublicKop{Desa: "Sukamaju", Logo: "/api/v1/files/7"},
+		Perataan:              "justify",
+	}}
+	deps := &handlers.Deps{Store: ms, Secret: "test-hmac-secret-min16chars"}
+	get := func() *httptest.ResponseRecorder {
+		req := httptest.NewRequest("GET", "/api/v1/public/contracts/10", nil)
+		req.SetPathValue("id", "10")
+		w := httptest.NewRecorder()
+		handlers.OptionalAuth(deps.Secret)(handlers.HandleGetPublicContractDetail(deps)).ServeHTTP(w, req)
+		return w
+	}
+	first := get()
+	var body struct {
+		Kop      map[string]string `json:"kop"`
+		Perataan string            `json:"perataan"`
+	}
+	if err := json.Unmarshal(first.Body.Bytes(), &body); err != nil || first.Code != 200 {
+		t.Fatalf("status %d: %s", first.Code, first.Body.String())
+	}
+	if body.Kop["desa"] != "Sukamaju" || body.Kop["logo"] != "/api/v1/files/7" || body.Perataan != "justify" {
+		t.Fatalf("kop/perataan tidak dikirim: %s", first.Body.String())
+	}
+	ms.contractDetail.Kop = &domain.PublicKop{Desa: "Sukamaju", Logo: "https://cdn.example.id/baru.png"}
+	if get().Header().Get("ETag") == first.Header().Get("ETag") {
+		t.Fatal("ETag harus berubah saat kop berubah")
+	}
+}

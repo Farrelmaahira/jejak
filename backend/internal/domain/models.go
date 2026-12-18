@@ -473,6 +473,20 @@ type PublicContractDetail struct {
 	Progres        *PublicProgress `json:"progres,omitempty"`
 	// TandaTangan versi terakhir, tanpa identitas penanda tangan; cukup untuk blok TTD dan e-meterai di dokumen publik.
 	TandaTangan []PublicSignature `json:"tandaTangan"`
+	// Kop dan Perataan dari jawaban_form versi yang dipublikasikan, hanya field yang aman untuk publik.
+	Kop      *PublicKop `json:"kop,omitempty"`
+	Perataan string     `json:"perataan,omitempty"`
+}
+
+// PublicKop kop surat desa untuk dokumen publik; Logo/LogoProvinsi berupa URL https atau "/api/v1/files/<id>" (file logo/), selain itu "".
+type PublicKop struct {
+	Kabupaten    string `json:"kabupaten"`
+	Kecamatan    string `json:"kecamatan"`
+	Desa         string `json:"desa"`
+	Alamat       string `json:"alamat"`
+	Kontak       string `json:"kontak"`
+	Logo         string `json:"logo"`
+	LogoProvinsi string `json:"logoProvinsi"`
 }
 
 type PublicSignature struct {

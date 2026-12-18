@@ -696,7 +696,7 @@
                 "1"
               ]
             },
-            "description": "Mengambil ringkasan detail kontrak beserta daftar klausul pasal yang diekstraksi dari naskah SPK. Token opsional: tanpa token boleh (portal publik); warga login otomatis dibatasi ke desanya. Detail kini memuat sha256Hash segel terakhir, ringkasan progres (progres), dan tandaTangan versi terakhir ([{id, peranPihak: pertama|kedua, waktu}], tanpa identitas penanda tangan). Respons memakai ETag + Cache-Control private, max-age=60; kirim If-None-Match untuk 304."
+            "description": "Mengambil ringkasan detail kontrak beserta daftar klausul pasal yang diekstraksi dari naskah SPK. Token opsional: tanpa token boleh (portal publik); warga login otomatis dibatasi ke desanya. Detail kini memuat sha256Hash segel terakhir, ringkasan progres (progres), dan tandaTangan versi terakhir ([{id, peranPihak: pertama|kedua, waktu}], tanpa identitas penanda tangan). Opsional kop (kop surat dari jawaban_form versi yang dipublikasikan, hanya allowlist: {kabupaten, kecamatan, desa, alamat, kontak, logo, logoProvinsi}; logo/logoProvinsi berupa URL https:// atau \"/api/v1/files/<id>\" untuk file logo/ (publik), selain itu \"\") dan perataan (justify|left|center|right). Respons memakai ETag + Cache-Control private, max-age=60; kirim If-None-Match untuk 304."
           },
           "response": []
         },
@@ -769,7 +769,7 @@
                 "reports"
               ]
             },
-            "description": "Warga mengajukan laporan pengaduan kejanggalan pelaksanaan kontrak desa. Rate limit 5 laporan / jam per warga → 429 {\"code\":\"RATE_LIMITED\"}."
+            "description": "Warga mengajukan laporan pengaduan kejanggalan pelaksanaan kontrak desa. Rate limit 5 laporan / jam per warga → 429 {\"code\":\"RATE_LIMITED\"}. Varian multipart/form-data: field contractId, kategori, deskripsi, lokasiLat, lokasiLng, dan photos (berulang, maks. 5 file @ 5 MB, total body maks. 26 MB). Jenis foto ditentukan dari isi file (magic byte), bukan nama/header klien: hanya JPG, PNG, WEBP; selain itu 400 {\"code\":\"INVALID_INPUT\"}. Foto tersimpan di reports/ dan dapat dilihat lewat GET /files/{fileId} (attachments[].fileId pada detail laporan)."
           },
           "response": []
         },
@@ -2309,7 +2309,7 @@
                 "1"
               ]
             },
-            "description": "Unduh file. logo/ publik (token opsional, Cache-Control public). progres/ hanya untuk pengunggah atau pihak yang dapat melihat kontrak yang menautkannya; selain itu 404. Header: nosniff, CSP sandbox; PDF dikirim sebagai attachment."
+            "description": "Unduh file. logo/ publik (token opsional, Cache-Control public). progres/ (bukti progres) dan reports/ (foto laporan warga) hanya untuk pengunggah (penyedia/desa, atau warga pelapor) atau pihak yang dapat melihat kontrak yang menautkannya (kades/perangkat desa, BPD, inspektorat dalam cakupan, penyedia pihak kontrak); selain itu, termasuk tanpa token, 404. Header: nosniff, CSP sandbox; PDF dikirim sebagai attachment."
           },
           "response": []
         }
