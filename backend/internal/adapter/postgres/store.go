@@ -192,7 +192,8 @@ func (s *Store) ListContracts(ctx context.Context, sc usecase.Scope, search stri
 			COALESCE(ds.sha256, '') as sha256_hash,
 			COALESCE(aa.skor, 0) as integrity_score,
 			c.dibuat_oleh,
-			c.dibuat_pada
+			c.dibuat_pada,
+			COALESCE(wp.persen_selesai, 0) as progres
 		FROM contracts c
 		LEFT JOIN villages v ON c.village_id = v.id
 		LEFT JOIN contract_parties p ON p.contract_id = c.id AND p.peran_pihak = 'kedua'
@@ -202,6 +203,8 @@ func (s *Store) ListContracts(ctx context.Context, sc usecase.Scope, search stri
 			WHERE v.contract_id = c.id ORDER BY a.id DESC LIMIT 1) aa ON TRUE
 		LEFT JOIN LATERAL (SELECT d.sha256 FROM document_seals d JOIN contract_versions v ON v.id = d.version_id
 			WHERE v.contract_id = c.id ORDER BY d.id DESC LIMIT 1) ds ON TRUE
+		LEFT JOIN LATERAL (SELECT w.persen_selesai FROM work_progress w
+			WHERE w.contract_id = c.id ORDER BY w.waktu DESC, w.id DESC LIMIT 1) wp ON TRUE
 	`
 
 	var args []any
@@ -233,12 +236,13 @@ func (s *Store) ListContracts(ctx context.Context, sc usecase.Scope, search stri
 			integrityScore float64
 			createdBy      int64
 			dibuatPada     time.Time
+			progres        float64
 		)
 
 		if err := rows.Scan(
 			&id, &vID, &vName, &title, &cat, &vendorName,
 			&amount, &statusStr, &sha256, &integrityScore,
-			&createdBy, &dibuatPada,
+			&createdBy, &dibuatPada, &progres,
 		); err != nil {
 			return nil, err
 		}
@@ -263,6 +267,7 @@ func (s *Store) ListContracts(ctx context.Context, sc usecase.Scope, search stri
 			CreatedBy:          strconv.FormatInt(createdBy, 10),
 			CreatedAt:          dibuatPada,
 			UpdatedAt:          dibuatPada,
+			Progress:           int(progres),
 		})
 	}
 

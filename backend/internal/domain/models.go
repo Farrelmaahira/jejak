@@ -378,6 +378,8 @@ type Contract struct {
 	CreatedBy          string         `json:"createdBy"`
 	CreatedAt          time.Time      `json:"createdAt"`
 	UpdatedAt          time.Time      `json:"updatedAt"`
+	// Progress: persen selesai dari laporan progres terakhir (0 bila belum ada), supaya daftar kontrak ikut server.
+	Progress int `json:"progress"`
 }
 
 type EvidenceFile struct {

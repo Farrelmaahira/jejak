@@ -551,7 +551,7 @@
                 }
               ]
             },
-            "description": "Mengambil daftar kontrak yang dibatasi oleh desa atau role pengguna."
+            "description": "Mengambil daftar kontrak yang dibatasi oleh desa atau role pengguna. Setiap item membawa `progress` (0-100): persen selesai dari laporan progres terakhir, 0 bila belum ada."
           },
           "response": []
         },
