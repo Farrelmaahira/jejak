@@ -1,59 +1,99 @@
 # JEJAK
 
-**JEJAK** adalah platform kontrak digital cerdas dan akuntabel yang dirancang untuk membantu pemerintah desa, UMKM, dan penyedia jasa menyusun, mengaudit, menandatangani, serta mengawasi perjanjian kontrak kerja sama secara transparan, sah menurut hukum, dan anti-pemalsuan.
+JEJAK membantu pemerintah desa dan penyedia menyusun serta meninjau kontrak, lalu memberi warga cara untuk melihat informasi dan perkembangan pekerjaan. Proyek ini dibuat oleh tim **Kami ikut lomba karena ingin service ac** untuk Techcomfest di Politeknik Negeri Jakarta.
 
----
+## Tentang proyek
 
-## 🚀 Alur Kerja Utama
+Proses kontrak sering melibatkan banyak dokumen dan pihak. JEJAK menyatukan alur penyusunan, peninjauan, pencatatan tanda tangan, dan pemantauan pekerjaan dalam satu aplikasi. Warga juga dapat melihat kontrak yang dipublikasikan dan mengirim laporan jika menemukan hal yang tidak sesuai.
 
-1. **Kuisioner Cerdas (Smart Q&A):** Pengguna menjawab pertanyaan terpandu untuk menentukan parameter kontrak.
-2. **Penyusunan & Audit Kontrak Berbasis AI:** AI menyusun draf perjanjian sesuai template hukum dan mengaudit kelengkapan klausul wajib serta potensi risiko klausul liar.
-3. **Peninjauan Kolaboratif & Persetujuan:** Kontrak ditinjau oleh kedua belah pihak (Desa & Penyedia) dengan fitur catatan dan revisi transparan.
-4. **Tanda Tangan Elektronik & e-Meterai:** Penandatanganan kontrak digital yang sah berkekuatan hukum.
-5. **Segel Integritas Kriptografis (Audit Trail):** Pencatatan hash dokumen (SHA-256) untuk menjamin deteksi instan terhadap setiap perubahan atau pemalsuan pasca-penandatanganan.
-6. **Penerbitan Kontrak Publik (Redaksi Data Pribadi/PII):** Kontrak dapat dipublikasikan untuk transparansi publik setelah informasi sensitif (PII) disaring dan disamarkan secara otomatis oleh modul AI.
-7. **Pengawasan Warga & Kanal Pelaporan:** Warga masyarakat dapat memantau progres pelaksanaan di lapangan dan mengirimkan laporan pengaduan jika terjadi ketidaksesuaian.
+Fitur pemeriksaan AI berfungsi sebagai pemeriksaan awal, bukan audit hukum resmi. Pada prototipe ini, tanda tangan elektronik dan meterai elektronik masih berupa simulasi.
 
----
+## Fitur utama
 
-## 📂 Struktur Repositori (Monorepo)
+1. Membantu menyusun draf kontrak dari informasi yang dimasukkan pengguna.
+2. Memeriksa draf untuk menemukan klausul yang belum lengkap.
+3. Mendukung peninjauan kontrak dan pencatatan revisi.
+4. Mencatat simulasi tanda tangan dan segel dokumen berbasis hash.
+5. Menampilkan kontrak yang dipublikasikan beserta informasi perkembangan pekerjaan.
+6. Menyediakan kanal laporan warga dan pemantauan tindak lanjut.
 
-```text
-jejak/
-├── frontend/    # Antarmuka web pengguna (Next.js 16, React 19, TypeScript, Tailwind CSS)
-├── backend/     # API Gateway & Core Business Logic (Golang 1.23, PostgreSQL, Redis, gRPC Client)
-├── ai-engine/   # Layanan Cerdas LLM & NLP (Python 3.10+, FastAPI, gRPC Server, Google Gemini)
-├── proto/       # Definisi Kontrak Komunikasi Antar-Layanan (Protocol Buffers / gRPC)
-└── docs/        # Dokumentasi arsitektur, PRD, Postman collection, dan Panduan Migrasi Tim
-```
+## Teknologi
 
----
+Antarmuka web menggunakan Next.js, React, dan Tailwind CSS.
 
-## 🌿 Strategi Branching Tim
+Backend menyediakan API dengan Go serta menyimpan data di PostgreSQL. Redis digunakan untuk cache.
 
-Repositori ini menggunakan strategi branch berbasis fitur untuk masing-masing domain tim:
+Layanan AI menggunakan Python, FastAPI, dan gRPC. Layanan ini mendukung pemrosesan teks dan pemeriksaan kontrak.
 
-| Branch | Deskripsi / PIC | Lokasi Kerja |
-| :--- | :--- | :--- |
-| `main` | Production-ready boilerplate, konfigurasi root, dan kontrak global | Root, `proto/`, `docs/` |
-| `feat/frontend` | Implementasi antarmuka pengguna web | `frontend/` |
-| `feat/backend` | Implementasi backend REST API, PostgreSQL, Redis, dan integrasi | `backend/` |
-| `feat/ai-engine` | Implementasi engine AI, chain LLM, PII redaction, dan gRPC server | `ai-engine/` |
+## Struktur proyek
 
----
+Kode proyek terdiri dari aplikasi web, backend API, layanan AI, definisi komunikasi gRPC, dan dokumentasi.
 
-## 🛠️ Memulai Cepat (Quickstart)
+## Persiapan
 
-### Menggunakan Docker Compose
+Cara paling ringkas untuk menjalankan seluruh layanan adalah dengan Docker Compose. Pasang Docker Desktop atau Docker Engine yang sudah menyediakan Docker Compose.
+
+Periksa instalasi dengan perintah berikut:
+
 ```bash
-# Jalankan seluruh stack (Database, Cache, Backend, AI Engine, Frontend)
-docker compose up --build
+docker compose version
 ```
 
-Layanan lokal akan berjalan pada:
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8080
-- **AI Engine (REST / Docs)**: http://localhost:8000/docs
-- **AI Engine (gRPC)**: localhost:50051
-- **PostgreSQL**: localhost:5432
-- **Redis**: localhost:6379
+## Instalasi dan menjalankan aplikasi
+
+1. Ambil proyek dan masuk ke direktorinya.
+
+   ```bash
+   git clone https://github.com/Farrelmaahira/jejak.git
+   cd jejak
+   ```
+
+2. Jika ingin menggunakan layanan model Gemini, buat berkas `.env` di direktori utama proyek dan isi dengan kunci API milik sendiri.
+
+   ```env
+   GEMINI_API_KEY=isi_dengan_kunci_api
+   ```
+
+   Kunci ini bersifat opsional. Tanpanya, layanan yang memerlukan model Gemini tidak dapat digunakan.
+
+3. Bangun layanan.
+
+   ```bash
+   docker compose build
+   ```
+
+4. Jalankan aplikasi.
+
+   ```bash
+   docker compose up
+   ```
+
+   Saat pertama kali dijalankan, Docker Compose menyiapkan basis data dan data awal. Tunggu sampai layanan selesai dimulai sebelum membuka aplikasi.
+
+5. Buka alamat berikut di peramban.
+
+   1. Aplikasi web: [http://localhost:3000](http://localhost:3000)
+   2. Pemeriksaan backend: [http://localhost:8080/healthz](http://localhost:8080/healthz)
+   3. Dokumentasi layanan AI: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+Backend API tersedia di `http://localhost:8080/api/v1`. Layanan gRPC AI menggunakan port `50051`. PostgreSQL menggunakan port `5432`, sedangkan Redis menggunakan port `6379`.
+
+## Akun demo
+
+Data awal menyediakan akun pengujian dengan akses ke beberapa peran.
+
+Email: `tester@jejak.id`
+
+Kata sandi: `jejak123`
+
+Akun ini hanya untuk demonstrasi lokal. Jangan gunakan kata sandi tersebut untuk layanan sungguhan.
+
+## Menghentikan aplikasi
+
+Tekan `Ctrl+C` pada terminal tempat Docker Compose berjalan, lalu jalankan:
+
+```bash
+docker compose down
+```
+
+Data basis data tetap tersimpan untuk penggunaan berikutnya.
