@@ -17,7 +17,7 @@ LOCATION=${LOCATION:-indonesiacentral}
 APP_LOCATION=${APP_LOCATION:-$LOCATION} # region ACA env + Postgres; pisah karena kapasitas ACA per region bisa penuh
 RG=${RG:-rg-jejak}
 GH_REPO=${GH_REPO:-Farrelmaahira/jejak}
-WEB_ORIGIN=${WEB_ORIGIN:-http://localhost:3000}
+WEB_ORIGIN=${WEB_ORIGIN:-https://jejak-idn.vercel.app,http://localhost:3000}
 SEED_DEMO=${SEED_DEMO:-1} # 1 = isi akun demo (password jejak123); set 0 untuk data bersih
 
 cd "$(dirname "$0")/../.."
@@ -183,6 +183,12 @@ GH_PRINCIPAL=$(az identity show -n jejak-github -g "$RG" --query principalId -o 
 exists az identity federated-credential show -n github-main --identity-name jejak-github -g "$RG" ||
   az identity federated-credential create -n github-main --identity-name jejak-github -g "$RG" \
     --issuer https://token.actions.githubusercontent.com --subject "repo:$GH_REPO:ref:refs/heads/main" \
+    --audiences api://AzureADTokenExchange -o none
+# GitHub kini mengirim subject berformat owner@ownerId/repo@repoId; tanpa ini azure/login gagal AADSTS700213.
+GH_IDS=$(gh api "repos/$GH_REPO" --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"')
+exists az identity federated-credential show -n github-main-ids --identity-name jejak-github -g "$RG" ||
+  az identity federated-credential create -n github-main-ids --identity-name jejak-github -g "$RG" \
+    --issuer https://token.actions.githubusercontent.com --subject "repo:$GH_IDS:ref:refs/heads/main" \
     --audiences api://AzureADTokenExchange -o none
 RG_ID=$(az group show -n "$RG" --query id -o tsv)
 [ -n "$(az role assignment list --assignee "$GH_PRINCIPAL" --scope "$RG_ID" --role Contributor -o tsv)" ] ||
