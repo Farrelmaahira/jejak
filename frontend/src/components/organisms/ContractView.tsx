@@ -2,6 +2,7 @@ import Btn from '@/components/atoms/Btn'
 import NextStepBanner from '@/components/molecules/NextStepBanner'
 import Panel from '@/components/molecules/Panel'
 import StageTimeline from '@/components/molecules/StageTimeline'
+import CancelContractButton from '@/components/organisms/CancelContractButton'
 import ContractHeader from '@/components/organisms/ContractHeader'
 import { whoLabel } from '@/data/dash'
 import { statusOrder } from '@/data/db'
@@ -58,6 +59,8 @@ export default function ContractView({ c, session }: ContractViewProps) {
           <div className="flex flex-wrap gap-8">
             <Btn small variant={tab === 'ringkasan' ? 'dark' : 'ghost'} onClick={() => go('ringkasan')}>Ringkasan</Btn>
             {reports && <Btn small variant={tab === 'laporan' ? 'dark' : 'ghost'} onClick={() => go('laporan')}>{`Laporan warga${reports.badge ? ` (${reports.badge})` : ''}`}</Btn>}
+            {/* shows itself only for the village, before signing */}
+            <CancelContractButton c={c} session={session} />
           </div>
         }
       >

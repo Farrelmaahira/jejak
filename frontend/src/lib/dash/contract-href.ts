@@ -71,6 +71,14 @@ export function idFromNumber(s: string): string | null {
   return m ? String(Number(m[2])) : null
 }
 
+/* The number the server gives a new contract, straight from the POST /contracts answer (which has no number field yet):
+   its own contractNumber when sent, else PRK-<village id>-<zero-padded id> as the server builds it (store_monitoring contractNomor). */
+// shortcut: rebuilds the server's number format; use the answer's contractNumber only once POST /contracts returns it
+export function serverNumber(r: { id: number; villageId?: number; contractNumber?: string }): string | undefined {
+  if (r.contractNumber) return r.contractNumber
+  return r.villageId ? `PRK-${r.villageId}-${String(r.id).padStart(4, '0')}` : undefined
+}
+
 /* The route segment as written, decoded; a malformed escape is taken as it is */
 export function decodeSegment(s: string) {
   try {

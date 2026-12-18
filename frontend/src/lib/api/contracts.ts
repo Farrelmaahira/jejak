@@ -79,6 +79,8 @@ export interface CreateContractPayload {
 
 export interface ContractDetailResponse {
   id: number;
+  /* not sent yet; see serverNumber */
+  contractNumber?: string;
   villageId?: number;
   villageName?: string;
   counterpartyId?: number;
@@ -196,13 +198,9 @@ export interface SignContractResponse {
 
 export interface DashboardMetricsResponse {
   activeContractsCount: number;
-  activeContractsChange: number;
   totalRealizationBudget: number;
-  realizationChange: number;
   pendingReviewCount: number;
-  pendingReviewChange: number;
   sealedContractsCount: number;
-  sealedContractsChange: number;
   integrityIndex: number;
 }
 

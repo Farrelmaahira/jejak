@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { contractHref, contractHrefById, decodeSegment, fromSegments, idFromNumber, partHref } from './contract-href.ts'
+import { contractHref, contractHrefById, decodeSegment, fromSegments, idFromNumber, partHref, serverNumber } from './contract-href.ts'
 
 const c = { number: 'PRK-1-0010', code: 'PRK-2026-053' }
 
@@ -49,4 +49,12 @@ test('links with the old prefix still find the contract by its id', () => {
   assert.equal(idFromNumber('PRK-12-0140'), '140')
   assert.equal(idFromNumber('PRK-2026-053'), null)
   assert.equal(idFromNumber('5'), null)
+})
+
+test('a new contract takes the server number at once', () => {
+  assert.equal(serverNumber({ id: 46, villageId: 1 }), 'PRK-1-0046')
+  assert.equal(serverNumber({ id: 12345, villageId: 3 }), 'PRK-3-12345')
+  assert.equal(serverNumber({ id: 46, villageId: 1, contractNumber: 'PRK-1-0046' }), 'PRK-1-0046')
+  assert.equal(serverNumber({ id: 46 }), undefined)
+  assert.equal(idFromNumber(serverNumber({ id: 46, villageId: 1 })), '46')
 })
