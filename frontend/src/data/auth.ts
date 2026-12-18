@@ -10,7 +10,6 @@ import type { CounterpartyType } from "@/interfaces/master";
 export const SESSION_KEY = "jejak:session-v2";
 export const AUTH_EVENT = "jejak:auth";
 export const USERS_KEY = "jejak:users-v2";
-export const TOKENS_KEY = "jejak:auth-tokens";
 export const REMEMBERED_EMAIL_KEY = "jejak:auth-email";
 
 export const DEMO_PASSWORD = "jejak123";
@@ -191,7 +190,6 @@ export const typeHints: Record<CounterpartyType, string> = {
 
 export const loginSteps = ["Email dan sandi", "Pilih peran"];
 export const registerSteps = ["Akun", "Usaha", "Kata sandi"];
-export const verifySteps = ["Akun", "Usaha", "Kata sandi", "Verifikasi"];
 export const resetSteps = ["Email", "Cek email", "Sandi baru"];
 
 // Which register step owns each field, so a late error sends the user back to the right place

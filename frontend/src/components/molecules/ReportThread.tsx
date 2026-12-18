@@ -20,7 +20,7 @@ export default function ReportThread({ actions }: ReportThreadProps) {
       {actions.map((a) => (
         <li key={a.id} className={KIND[a.kind]}>
           <p>
-            <strong>{actionLabels[a.kind]}</strong> oleh {a.by} ({roleLabels[a.role]}), {timeAgo(a.at)}
+            <strong>{actionLabels[a.kind]}</strong> oleh {a.by}{a.role && ` (${roleLabels[a.role]})`}, {timeAgo(a.at)}
           </p>
           {a.text && <p className="[.d-thread_&]:text-[1.45rem] [.d-thread_&]:leading-[1.5] [.d-thread_&]:mt-3 [.d-thread_&]:text-ink">{a.text}</p>}
         </li>

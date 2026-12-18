@@ -53,10 +53,8 @@ export default function MasukTemplate() {
             password={f.password}
             error={f.error}
             busy={f.busy}
-            resent={f.resent}
             onEmail={f.setEmail}
             onPassword={f.setPassword}
-            onResend={f.resend}
             onPickDemo={f.pickDemo}
           />
         )}

@@ -47,7 +47,7 @@ export function useWargaHome() {
     read,
     reports,
     contracts,
-    answered: reports.filter((r) => r.actions.length > 0).length,
+    answered: reports.filter((r) => r.actions.some((a) => a.kind !== 'diterima')).length,
     inProgress: reports.filter((r) => !isClosed(r)).length,
     closed: reports.filter(isClosed).length,
   }

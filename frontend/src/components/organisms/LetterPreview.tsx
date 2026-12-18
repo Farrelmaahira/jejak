@@ -129,8 +129,8 @@ export default function LetterPreview({ title, code, village, head, second, date
       <p className={body}>Demikian Surat Perjanjian ini dibuat dalam rangkap 2 (dua), masing-masing bermeterai cukup dan mempunyai kekuatan hukum yang sama.</p>
 
       <div className={`gap-24 grid pt-10 break-inside-avoid ${paper ? 'grid-cols-2' : 'md:grid-cols-2'}`}>
-        <SignBlock role="Pihak Kedua" name={p.contact || second} position={`${positionOf(p.type)} ${p.name}`} signature={signatures.pihak} emptyText={emptyText} fallback="b" />
-        <SignBlock role="Pihak Pertama" name={firstName} position={`Kepala Desa ${k.desa}`} signature={signatures.desa} emptyText={emptyText} fallback="a">
+        <SignBlock role="Pihak Kedua" name={p.contact || second} position={`${positionOf(p.type)} ${p.name}`} signature={signatures.pihak} emptyText={emptyText} />
+        <SignBlock role="Pihak Pertama" name={firstName} position={`Kepala Desa ${k.desa}`} signature={signatures.desa} emptyText={emptyText}>
           <div className="absolute bottom-8 left-0 [transform:scale(0.8)] origin-bottom-left">
             {signatures.meterai ? (
               <Meterai serial={signatures.meterai.serial} />

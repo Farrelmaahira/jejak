@@ -30,7 +30,6 @@ export function createContract(
     terms: mkTerms(input.answers, daysFromNow(0)),
     progress: [],
     history: [{ status: 'draf', at, by: s.name }],
-    selfReport: true,
   }
   c = withStatus(c, 'diaudit', s.name)
   if (input.send) c = withStatus(c, 'ditinjau', s.name)

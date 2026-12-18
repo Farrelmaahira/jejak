@@ -1,6 +1,5 @@
-import Skeleton from '@/components/atoms/Skeleton'
+import Skeleton from "@/components/atoms/Skeleton";
 
-/* A card (report, contract) still loading: badges, a title and two lines */
 export default function SkeletonCard() {
   return (
     <div className="bg-white border-[0.15rem] border-soft border-solid rounded-[2rem] grid gap-12 p-20">
@@ -12,5 +11,5 @@ export default function SkeletonCard() {
       <Skeleton className="h-14 w-full" />
       <Skeleton className="h-14 w-3/4" />
     </div>
-  )
+  );
 }

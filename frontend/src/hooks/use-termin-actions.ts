@@ -24,7 +24,9 @@ export function useTerminActions(c: DContract, reload: () => void) {
   }
 
   const pay = async (no: number, termApiId?: number) => {
-    if (!c.apiId || !termApiId) return markPaid(c.code, no)
+    if (!c.apiId) return markPaid(c.code, no)
+    // a server contract pays only a term the server lists: never mark it paid here alone
+    if (!termApiId) return setError('Termin ini belum ada di server. Muat ulang halaman lalu coba lagi.')
     setBusy(true)
     setError('')
     const r = await payTerm(c.apiId, termApiId)

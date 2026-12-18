@@ -18,9 +18,9 @@ export default function ReviewCommentPanel({ form }: ReviewCommentPanelProps) {
       </FormField>
       <p className="bg-soft border-l-[0.3rem] border-l-blue [border-left-style:solid] rounded-[0_1rem_1rem_0] text-[1.4rem] leading-[1.5] py-10 px-14">{plainText(form.ver.clauses.find((x) => x.key === form.clauseKey)?.text ?? '')}</p>
       <FormField label="Komentar">
-        <textarea rows={3} value={form.text} onChange={(e) => form.setText(e.target.value)} placeholder="Contoh: Mohon tenggat diperpanjang 7 hari karena musim hujan." />
+        <textarea rows={3} maxLength={2000} value={form.text} onChange={(e) => form.setText(e.target.value)} placeholder="Contoh: Mohon tenggat diperpanjang 7 hari karena musim hujan." />
       </FormField>
-      <Btn onClick={form.comment}>Kirim komentar</Btn>
+      <Btn onClick={form.comment} disabled={form.sending}>{form.sending ? 'Mengirim…' : 'Kirim komentar'}</Btn>
     </Panel>
   )
 }

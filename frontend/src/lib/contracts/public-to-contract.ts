@@ -29,5 +29,4 @@ export const publicToContract = (c: PublicContractSummary, withServerId = true):
   terms: [],
   progress: [],
   history: [],
-  selfReport: false,
 })

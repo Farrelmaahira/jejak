@@ -1,7 +1,7 @@
 ﻿import { villages } from '@/data/master'
 import type { Village } from '@/interfaces/master'
 
-const numericVillageMap: Record<string, string> = {
+export const numericVillageMap: Record<string, string> = {
   '1': 'sukamaju',
   '2': 'cibodas',
   '3': 'mekarsari',

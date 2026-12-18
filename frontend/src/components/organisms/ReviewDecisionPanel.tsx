@@ -27,11 +27,12 @@ export default function ReviewDecisionPanel({ c, form, open, deciding }: ReviewD
         <>
           <Hint>Baca setiap pasal, beri komentar bila perlu, lalu ambil keputusan.</Hint>
           <FormField label="Catatan (wajib untuk revisi)">
-            <textarea rows={2} value={form.decisionNote} onChange={(e) => form.setDecisionNote(e.target.value)} />
+            <textarea rows={2} maxLength={2000} value={form.decisionNote} onChange={(e) => form.setDecisionNote(e.target.value)} />
           </FormField>
           <div className="items-center flex flex-wrap gap-10">
-            <Btn icon="check" onClick={() => form.decide('setuju')}>Setujui draf</Btn>
-            <Btn variant="ghost" onClick={() => form.decide('revisi')}>Minta revisi</Btn>
+            <Btn icon="check" onClick={() => form.decide('setuju')} disabled={form.sending}>Setujui draf</Btn>
+            <Btn variant="ghost" onClick={() => form.decide('revisi')} disabled={form.sending}>Minta revisi</Btn>
+            {form.sending && <Hint>Mengirim keputusan…</Hint>}
           </div>
         </>
       )}

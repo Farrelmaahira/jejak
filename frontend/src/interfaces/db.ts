@@ -15,7 +15,8 @@ export interface ReviewReply { author: string; role: RoleKey; text: string; at: 
 export interface Review { id: string; versionNo: number; clauseKey: string; author: string; role: RoleKey; text: string; at: string; resolved?: boolean; replies: ReviewReply[] }
 
 /* image: the handwritten signature as a PNG data URL (absent on seeded contracts) */
-export interface Signature { by: string; at: string; image?: string }
+/* image: a drawing made on this device (data URL); fileId: the drawing the server keeps (GET /files/{id}) */
+export interface Signature { by: string; at: string; image?: string; fileId?: number }
 
 export interface Meterai { serial: string; at: string }
 
@@ -58,14 +59,13 @@ export interface DContract {
   publication?: { at: string; fields: PubField[] }
   /* status changes, oldest first; from: the status before (the server's statusDari) */
   history: { status: ContractStatus; at: string; by: string; from?: ContractStatus }[]
-  selfReport: boolean
 }
 
 export type ReportFlow = 'baru' | 'diverifikasi' | 'diteruskan' | 'ditindaklanjuti' | 'ditutup'
 
-export type ActionKind = 'tanggapan' | 'klarifikasi' | 'verifikasi' | 'eskalasi' | 'selesai' | 'tindak_lanjut' | 'tutup'
+export type ActionKind = 'diterima' | 'tanggapan' | 'klarifikasi' | 'verifikasi' | 'eskalasi' | 'selesai' | 'tindak_lanjut' | 'tutup'
 
-export interface ReportAction { id: string; at: string; by: string; role: RoleKey; kind: ActionKind; text: string }
+export interface ReportAction { id: string; at: string; by: string; role?: RoleKey; kind: ActionKind; text: string }
 
 export interface DReport {
   id: string

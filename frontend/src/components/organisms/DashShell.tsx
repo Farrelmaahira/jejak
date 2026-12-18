@@ -5,6 +5,9 @@ import { DashContext } from "@/contexts/dash-context";
 import { useDashShell } from "@/hooks/use-dash-shell";
 import type { Session } from "@/interfaces/auth";
 import NotAllowed from "@/components/molecules/NotAllowed";
+import FormAlert from "@/components/atoms/FormAlert";
+import SkeletonCards from "@/components/molecules/SkeletonCards";
+import { firstSync } from "@/lib/contracts/sync-server-contracts";
 import { isNavOn } from "@/lib/dash/is-nav-on";
 import DashSidebar from "./DashSidebar";
 import DashTopbar from "./DashTopbar";
@@ -19,6 +22,9 @@ interface DashShellProps {
 export default function DashShell({ session, children, onLeaving }: DashShellProps) {
   const { nav, actions, items, blocked } = useDashShell(session, onLeaving);
   const { path } = nav;
+  // the dashboard store lives in memory: pages wait for the first server sync instead of showing an empty list (citizens read the server directly)
+  const sync = firstSync.use();
+  const waiting = session.role.role !== "warga" && !sync.done;
   // pages outside the menu (profil, notifikasi) are named after their path
   const seg = path.split("/")[2]?.replace(/-/g, " ");
   const here = items.find((i) => isNavOn(i, path))?.label ?? (seg ? seg[0].toUpperCase() + seg.slice(1) : "Beranda");
@@ -49,8 +55,13 @@ export default function DashShell({ session, children, onLeaving }: DashShellPro
           <DashContext.Provider value={{ session }}>
             {blocked ? (
               <NotAllowed />
+            ) : waiting ? (
+              <SkeletonCards label="Memuat data dari server" />
             ) : (
-              children
+              <>
+                {sync.error && <FormAlert>{sync.error} Muat ulang halaman untuk mencoba lagi.</FormAlert>}
+                {children}
+              </>
             )}
           </DashContext.Provider>
         </main>

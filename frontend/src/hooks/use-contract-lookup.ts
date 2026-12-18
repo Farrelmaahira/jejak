@@ -49,6 +49,7 @@ export function useContractLookup() {
     if (target !== window.location.pathname + window.location.search + window.location.hash) router.replace(target, { scroll: false })
   }, [canonical, legacy, part, router])
   // A contract known here is still refreshed once: the other party may have signed it, or the server sealed it, on another device.
-  const loading = useServerContract(code, local?.apiId, role, role.role !== 'warga' && (!c || Boolean(local?.apiId)))
+  // while it waits on the other party (review, signatures) it is checked again every so often
+  const loading = useServerContract(code, local?.apiId, role, role.role !== 'warga' && (!c || Boolean(local?.apiId)), local?.status === 'ditinjau')
   return { code, c, loading: loading && !c, session }
 }

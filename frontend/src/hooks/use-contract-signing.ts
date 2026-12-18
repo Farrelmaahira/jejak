@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import type { Session } from '@/interfaces/auth'
 import type { DContract } from '@/interfaces/db'
-import { loadContract } from '@/lib/api/load-contract'
 import { signContract } from '@/lib/api/sign-contract'
-import { upsertContract } from '@/lib/db/upsert-contract'
+import { refreshContract } from '@/lib/contracts/refresh-contract'
+import { newMeteraiSerial } from '@/lib/db/new-meterai-serial'
 import type { SignKey } from '@/lib/dash/sign-steps'
-import { applyMeterai } from '@/lib/db/apply-meterai'
-import { db } from '@/lib/db/db'
 import { sign } from '@/lib/db/sign'
+
+const SIGN_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+const MAX_SIGN_BYTES = 1024 * 1024
 
 /* Signing a contract: the drawn signature, the server call, and the local copy that follows a confirmed save. */
 export function useContractSigning(c: DContract, session: Session) {
@@ -21,44 +22,48 @@ export function useContractSigning(c: DContract, session: Session) {
     setSigning(true)
     setSignError('')
     try {
-      let payload: FormData | { metode: string; referensi?: string }
+      let blob: Blob | null = null
       if (image) {
         const imageResponse = await fetch(image)
         if (!imageResponse.ok) throw new Error('signature image could not be read')
-        const imageBlob = await imageResponse.blob()
-        payload = new FormData()
-        payload.append('metode', 'simulasi')
-        payload.append('signature_image', imageBlob, 'signature.png')
-      } else {
-        payload = { metode: 'simulasi', referensi: `sig_${who === 'desa' ? 'desa' : 'vendor'}_${session.name}` }
+        blob = await imageResponse.blob()
+        if (!SIGN_TYPES.includes(blob.type)) return fail('Gambar tanda tangan harus PNG, JPEG, atau WebP.')
+        if (blob.size > MAX_SIGN_BYTES) return fail('Gambar tanda tangan paling besar 1 MB. Gambar ulang dengan goresan lebih sederhana.')
       }
-
-      const res = await signContract(c.apiId, payload)
+      // the village signature carries the e-meterai; a serial already used (409) gets one new serial and one more try
+      const send = (serial?: string) => {
+        if (blob) {
+          const form = new FormData()
+          form.append('signature_image', blob, 'signature.png')
+          if (serial) form.append('meteraiSerial', serial)
+          return signContract(c.apiId!, form)
+        }
+        return signContract(c.apiId!, { referensi: `sig_${who === 'desa' ? 'desa' : 'vendor'}_${session.name}`, ...(serial && { meteraiSerial: serial }) })
+      }
+      let res = await send(who === 'desa' ? newMeteraiSerial() : undefined)
+      if (!res.ok && res.status === 409 && who === 'desa' && /meterai/i.test(res.error)) res = await send(newMeteraiSerial())
       if (res.ok) sign(c.code, who, session, image ?? undefined)
-      // Either way the server's word wins: who signed, the seal it made, or a signature that was already there (409).
-      const fresh = await loadContract(c.apiId, session.role)
-      if (fresh) upsertContract(fresh)
-      if (!res.ok) {
-        setSignError(`Tanda tangan belum tersimpan. ${res.error}`)
-        return false
-      }
+      // Either way the server's word wins: who signed, the e-meterai and seal it made, or a signature that was already there (409).
+      await refreshContract(c.apiId, session.role)
+      if (!res.ok) return fail(`Tanda tangan belum tersimpan. ${res.error}`)
       setImage(null)
       return true
     } catch {
-      setSignError('Tanda tangan belum tersimpan. Gambar tanda tangan tidak dapat diproses.')
-      return false
+      return fail('Tanda tangan belum tersimpan. Gambar tanda tangan tidak dapat diproses.')
     } finally {
       setSigning(false)
     }
   }
 
-  // One click for the village. The refresh after signing brings the e-meterai paired with the server's signature (toDContract),
-  // so the stamp is only added here when that refresh did not land, or for an old copy that has the signature but no stamp.
+  const fail = (text: string) => {
+    setSignError(text)
+    return false
+  }
+
+  // one click for each party; the e-meterai comes with the village signature from the server
   const act = async (key: SignKey) => {
     if (key === 'pihak') return void (await signOnServer('pihak'))
-    if (!c.signatures.desa && !(await signOnServer('desa'))) return
-    const now = db.get().contracts.find((x) => x.code === c.code)
-    if (!now?.signatures.meterai) applyMeterai(c.code, session)
+    if (!c.signatures.desa) await signOnServer('desa')
   }
 
   return { image, setImage, signing, signError, act }

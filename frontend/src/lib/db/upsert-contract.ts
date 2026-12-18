@@ -11,10 +11,16 @@ const withServerRecord = (x: DContract, c: DContract): DContract => {
     ...x,
     versions: c.versions.length ? c.versions : x.versions,
     signatures: {
-      ...(s.desa ? { desa: { ...s.desa, image: x.signatures.desa?.image }, meterai: x.signatures.meterai ?? s.meterai } : {}),
+      // the drawing just made here shows until the server's copy (fileId) can be read; the e-meterai is the server's only
+      ...(s.desa ? { desa: { ...s.desa, image: x.signatures.desa?.image } } : {}),
+      ...(s.meterai ? { meterai: s.meterai } : {}),
       ...(s.pihak ? { pihak: { ...s.pihak, image: x.signatures.pihak?.image } } : {}),
     },
     seals: c.seals.length ? c.seals : x.seals,
+    // the second party's comments, their replies and the decision live on the server
+    reviews: c.reviews,
+    reviewDecision: c.reviewDecision,
+    reviewNote: c.reviewNote,
     // the server's status history (statusHistory) replaces the local one; its fallback row ('Server') does not
     history: c.history.some((h) => h.by !== 'Server') ? c.history : x.history,
   }

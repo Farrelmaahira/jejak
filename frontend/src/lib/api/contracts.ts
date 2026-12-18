@@ -141,9 +141,17 @@ export interface ContractReviewItem {
   versionId: number;
   partyId: number;
   clauseId?: number;
+  /* the clause's kode_pasal (same as the local clause key) */
+  kodePasal?: string;
   komentar: string;
+  /* setuju | minta_revisi decide the version; komentar is a remark on a clause */
   status: string;
   waktu: string;
+  /* the second party's business name */
+  penulis?: string;
+  /* the thread under a clause comment, oldest first */
+  replies?: { id: number; authorRole: 'desa' | 'penyedia'; authorName: string; isi: string; waktu: string }[];
+  resolved?: boolean;
 }
 
 export interface SignatureItem {
@@ -156,6 +164,11 @@ export interface SignatureItem {
   metode: string;
   referensi: string;
   waktu: string;
+  /* the drawing, a file only parties may read (GET /files/{id}); older signatures have none */
+  fileId?: number;
+  gambarUrl?: string;
+  /* the e-meterai, on the village (pihak pertama) signature only */
+  meterai?: { serial: string; mode: string; waktu: string };
 }
 
 export interface DocumentSealItem {
@@ -304,39 +317,6 @@ export async function fetchContractLifecycleAPI(
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn(`Failed to fetch lifecycle for contract ${id}:`, err);
-  }
-  return null;
-}
-
-export async function submitContractReviewAPI(
-  id: number | string,
-  payload: {
-    clauseId?: number;
-    komentar: string;
-    status: "setuju" | "minta_revisi";
-  },
-): Promise<ContractReviewItem | null> {
-  if (DUMMY)
-    return {
-      id: 1,
-      versionId: 1,
-      partyId: 1,
-      komentar: payload.komentar,
-      status: payload.status,
-      waktu: "2026-11-10T16:45:00Z",
-    };
-  try {
-    const res = await fetch(`${API_BASE_URL}/contracts/${id}/reviews`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...authHeaders(),
-      },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) return await res.json();
-  } catch (err) {
-    console.error(`Failed to submit review for contract ${id}:`, err);
   }
   return null;
 }

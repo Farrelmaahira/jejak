@@ -1,7 +1,10 @@
 ﻿import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useReportPhotos } from '@/hooks/use-report-photos'
 import type { Report, SealedContract } from '@/interfaces/contract'
 import { submitReport } from '@/lib/api/submit-report'
+import { getSession } from '@/lib/auth/get-session'
+import { loginToReport } from '@/lib/auth/login-to-report'
 
 const MIN_STORY = 15
 const BLANK = { category: '', clause: '', text: '', location: '' }
@@ -16,6 +19,7 @@ export function useReportForm(registry: SealedContract[], code: string) {
   const [error, setError] = useState('')
   const [ticket, setTicket] = useState<Report | null>(null)
   const photos = useReportPhotos()
+  const router = useRouter()
 
   const contract = registry.find((c) => c.code === code)
   const set = (patch: Partial<typeof BLANK>) => setFields((f) => ({ ...f, ...patch }))
@@ -28,6 +32,12 @@ export function useReportForm(registry: SealedContract[], code: string) {
   }
 
   const canNext = step === 0 ? Boolean(fields.category && contract) : step === 1 ? Boolean(fields.clause && fields.text.trim().length >= MIN_STORY) : true
+
+  // a guest signs in before writing the story, and comes back to this form with the contract picked
+  const next = () => {
+    if (step === 0 && !getSession()) return router.push(loginToReport(code))
+    setStep((s) => s + 1)
+  }
 
   const submit = async () => {
     if (!contract?.apiId) return
@@ -57,5 +67,5 @@ export function useReportForm(registry: SealedContract[], code: string) {
     setTicket(null)
   }
 
-  return { step, setStep, fields, set, reporter, contract, photos, canNext, sending, error, ticket, submit, restart, minStory: MIN_STORY }
+  return { step, setStep, next, fields, set, reporter, contract, photos, canNext, sending, error, ticket, submit, restart, minStory: MIN_STORY }
 }

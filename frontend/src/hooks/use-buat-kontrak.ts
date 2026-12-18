@@ -3,6 +3,7 @@ import { useAiStatus } from '@/hooks/use-ai-status'
 import { useDash } from '@/hooks/use-dash'
 import { useContractDraft } from '@/hooks/use-contract-draft'
 import { useFinishContract } from '@/hooks/use-finish-contract'
+import { useKop } from '@/hooks/use-kop'
 import { useSyncCounterparties } from '@/hooks/use-sync-counterparties'
 import type { Answers, TemplateKey } from '@/interfaces/drafting'
 import { templates } from '@/data/drafting'
@@ -42,7 +43,8 @@ export function useBuatKontrak() {
   const draft = useContractDraft({ template, answers, partyId, regionId, villageId: role.villageId, aiModel, onAnswers: setAnswers })
   // only the letter's date: signing waits until the second party approves, on the server (see SignStepsPanel)
   const [letterDate, setLetterDate] = useState('')
-  const fin = useFinishContract({ template, answers, partyId, clauses: draft.clauses, audit: draft.audit, source: draft.source, session })
+  const { kop } = useKop(role.villageId ?? '')
+  const fin = useFinishContract({ template, answers, partyId, clauses: draft.clauses, audit: draft.audit, source: draft.source, session, kop })
   // sending is always possible: with AI suggestions not followed, one question first (the server records the choice)
   const [asking, setAsking] = useState(false)
   const send = () => (draft.critical ? setAsking(true) : void fin.finish(true))

@@ -6,6 +6,7 @@ import { reportProgress } from '@/lib/api/report-progress'
 import { validateProgress } from '@/lib/dash/validate-progress'
 import { addProgress } from '@/lib/db/add-progress'
 import { progressOf } from '@/lib/db/progress-of'
+import { update } from '@/lib/db/update'
 import { useFileUpload } from '@/hooks/use-file-upload'
 
 /* The "Catat progres" form: server contracts send percent, note, evidence links and an optional term; local ones keep a simulated photo count. */
@@ -36,6 +37,8 @@ export function useProgressForm(c: DContract, session: Session, onSaved: () => v
       const res = await reportProgress(c.apiId, { persenSelesai: pct, catatan: note.trim(), termId: termId ? Number(termId) : undefined, buktiUrl: checked.buktiUrl, ...(files.ids.length && { fileIds: files.ids }) })
       setBusy(false)
       if (!res.ok) return setServerError(res.error)
+      // the server saved it: the figure lists and homes read follows now, not at the next sync
+      update(c.code, (x) => ({ ...x, serverProgress: pct }))
       setLinks('')
       files.reset()
       setTermId('')
