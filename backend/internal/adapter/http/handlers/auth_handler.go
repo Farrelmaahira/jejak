@@ -58,6 +58,10 @@ type SessionResponse struct {
 	VillageID   *int64 `json:"villageId,omitempty"`
 	VillageName string `json:"villageName,omitempty"`
 	Status      string `json:"status"`
+	// RegionID/RegionName: wilayah desa untuk role berbasis desa. Regions: wilayah kerja inspektorat/admin daerah, [] untuk role lain.
+	RegionID   *int64          `json:"regionId,omitempty"`
+	RegionName string          `json:"regionName,omitempty"`
+	Regions    []domain.Region `json:"regions"`
 }
 
 type MeResponse struct {
@@ -70,6 +74,18 @@ type MeResponse struct {
 	Status      string        `json:"status"`
 	NoHP        string        `json:"noHp,omitempty"`  // warga
 	Usaha       *UsahaProfile `json:"usaha,omitempty"` // penyedia
+	// Sama dengan SessionResponse.
+	RegionID   *int64          `json:"regionId,omitempty"`
+	RegionName string          `json:"regionName,omitempty"`
+	Regions    []domain.Region `json:"regions"`
+}
+
+// userRegions: selalu array (bukan null) agar FE tidak perlu cek null.
+func userRegions(u domain.User) []domain.Region {
+	if u.Regions == nil {
+		return []domain.Region{}
+	}
+	return u.Regions
 }
 
 // Handlers untuk modul autentikasi
@@ -173,6 +189,7 @@ func HandleRegister(d *Deps) http.HandlerFunc {
 			VillageID:   created.VillageID,
 			VillageName: created.VillageName,
 			Status:      created.Status,
+			Regions:     []domain.Region{},
 		})
 	}
 }
@@ -225,6 +242,9 @@ func HandleLogin(d *Deps) http.HandlerFunc {
 			VillageID:   user.VillageID,
 			VillageName: user.VillageName,
 			Status:      user.Status,
+			RegionID:    user.RegionID,
+			RegionName:  user.RegionName,
+			Regions:     userRegions(user),
 		})
 	}
 }

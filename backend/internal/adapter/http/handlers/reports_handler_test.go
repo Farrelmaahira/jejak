@@ -21,6 +21,7 @@ type reportsMockStore struct {
 	contractDetail  domain.PublicContractDetail
 	reports         map[int64]domain.CitizenReport
 	lastCreated     domain.CitizenReport
+	lastFilter      usecase.ListReportsFilter
 }
 
 func (m *reportsMockStore) ListPublicContracts(ctx context.Context, villageID int64, search string) ([]domain.PublicContractSummary, error) {
@@ -77,9 +78,7 @@ func (m *reportsMockStore) GetCitizenReportByID(ctx context.Context, reportID in
 	if !ok {
 		return domain.CitizenReport{}, domain.ErrNotFound
 	}
-	if sc.Role == domain.RoleKades {
-		r.PelaporNama = "Warga terverifikasi"
-	}
+	r.RedactFor(sc.UserID)
 	return r, nil
 }
 
@@ -87,35 +86,36 @@ func (m *reportsMockStore) SaveUploadedFile(ctx context.Context, key string, mim
 	return 555, nil
 }
 
-func (m *reportsMockStore) ListCitizenReportsByContract(ctx context.Context, contractID int64, villageID int64, requesterRole domain.UserRole) ([]domain.CitizenReport, error) {
-	if villageID != 1 && requesterRole != domain.RoleInspektorat {
+func (m *reportsMockStore) ListCitizenReportsByContract(ctx context.Context, contractID int64, sc usecase.Scope) ([]domain.CitizenReport, error) {
+	if sc.Role != domain.RoleInspektorat && (sc.VillageID == nil || *sc.VillageID != 1) {
 		return nil, domain.ErrForbidden
 	}
 	var list []domain.CitizenReport
 	for _, r := range m.reports {
 		if r.ContractID == contractID {
-			if requesterRole == domain.RoleKades || requesterRole == domain.RolePerangkatDesa {
-				r.PelaporNama = "Warga terverifikasi"
-			}
+			r.RedactFor(sc.UserID)
 			list = append(list, r)
 		}
 	}
 	return list, nil
 }
 
+// ListCitizenReports meniru scope store (kontrak 10 di desa 1) dan mencatat filter terakhir.
 func (m *reportsMockStore) ListCitizenReports(ctx context.Context, f usecase.ListReportsFilter) ([]domain.CitizenReport, error) {
-	var list []domain.CitizenReport
+	m.lastFilter = f
+	list := []domain.CitizenReport{}
 	for _, r := range m.reports {
-		if f.RequesterRole == domain.RoleWarga {
-			if r.PelaporUserID == f.RequesterUserID {
-				list = append(list, r)
-			}
-		} else if f.RequesterRole == domain.RoleKades || f.RequesterRole == domain.RolePerangkatDesa || f.RequesterRole == domain.RoleBPD {
-			if f.VillageID == 1 {
-				r.PelaporNama = "Warga terverifikasi"
-				list = append(list, r)
-			}
-		} else if f.RequesterRole == domain.RoleInspektorat {
+		var ok bool
+		switch f.Scope.Role {
+		case domain.RoleWarga:
+			ok = r.PelaporUserID == f.Scope.UserID
+		case domain.RoleKades, domain.RolePerangkatDesa, domain.RoleBPD:
+			ok = f.Scope.VillageID != nil && *f.Scope.VillageID == 1
+		case domain.RoleInspektorat:
+			ok = true
+		}
+		if ok {
+			r.RedactFor(f.Scope.UserID)
 			list = append(list, r)
 		}
 	}
@@ -433,5 +433,67 @@ func TestPublicContractDetail_KopAndETag(t *testing.T) {
 	ms.contractDetail.Kop = &domain.PublicKop{Desa: "Sukamaju", Logo: "https://cdn.example.id/baru.png"}
 	if get().Header().Get("ETag") == first.Header().Get("ETag") {
 		t.Fatal("ETag harus berubah saat kop berubah")
+	}
+}
+
+// TestListReports_PrivacyAndScope: kades desa 1 melihat laporan kontrak desa 1 tanpa nama/id pelapor
+// (juga di aksi pertama pelapor); scope selalu dari token, villageId hanya filter tambahan.
+func TestListReports_PrivacyAndScope(t *testing.T) {
+	ms := &reportsMockStore{reports: map[int64]domain.CitizenReport{
+		100: {ID: 100, ContractID: 10, PelaporUserID: 3, PelaporNama: "Budi Santoso", KodePelacakan: "LAP-1",
+			Actions: []domain.ReportAction{
+				{ID: 1, AktorUserID: 3, AktorNama: "Budi Santoso", Tindakan: "klarifikasi"},
+				{ID: 2, AktorUserID: 1, AktorNama: "Hendra Wijaya", Tindakan: "tanggapi"},
+			}},
+	}}
+	secret := "test-hmac-secret-min16chars"
+	deps := &handlers.Deps{Store: ms, Secret: secret}
+	one := int64(1)
+	get := func(token, url string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest("GET", url, nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		w := httptest.NewRecorder()
+		handlers.RequireAuth(secret)(handlers.HandleListReports(deps)).ServeHTTP(w, req)
+		return w
+	}
+	tok := func(uid int64, role domain.UserRole, v *int64) string {
+		s, _ := usecase.IssueToken(uid, role, v, secret, time.Hour)
+		return s
+	}
+
+	for name, token := range map[string]string{
+		"kades":       tok(1, domain.RoleKades, &one),
+		"bpd":         tok(4, domain.RoleBPD, &one),
+		"inspektorat": tok(5, domain.RoleInspektorat, nil),
+	} {
+		w := get(token, "/api/v1/reports")
+		if w.Code != http.StatusOK {
+			t.Fatalf("%s: %d", name, w.Code)
+		}
+		body := w.Body.String()
+		if strings.Contains(body, "Budi Santoso") || strings.Contains(body, `"pelaporUserId"`) || strings.Contains(body, `"aktorUserId":3`) {
+			t.Errorf("%s: identitas pelapor bocor: %s", name, body)
+		}
+		if !strings.Contains(body, `"LAP-1"`) || !strings.Contains(body, "Hendra Wijaya") {
+			t.Errorf("%s: laporan desa 1 atau nama petugas hilang: %s", name, body)
+		}
+	}
+
+	// Pelapor sendiri tetap melihat namanya.
+	if w := get(tok(3, domain.RoleWarga, &one), "/api/v1/reports"); !strings.Contains(w.Body.String(), "Budi Santoso") {
+		t.Errorf("pelapor harus melihat namanya sendiri: %s", w.Body.String())
+	}
+
+	// Kades tanpa desa + villageId=1: scope tetap tanpa desa (store menjawab kosong), villageId hanya filter.
+	get(tok(1, domain.RoleKades, nil), "/api/v1/reports?villageId=1")
+	if ms.lastFilter.Scope.VillageID != nil || ms.lastFilter.VillageID != 1 {
+		t.Errorf("villageId query tidak boleh menjadi scope: %+v", ms.lastFilter)
+	}
+	if w := get(tok(1, domain.RoleKades, nil), "/api/v1/reports?villageId=1"); w.Body.String() != "[]\n" && w.Body.String() != "[]" {
+		t.Errorf("kades tanpa desa harus kosong, got %s", w.Body.String())
+	}
+	// Penyedia tidak mendapat daftar laporan.
+	if w := get(tok(7, domain.RolePenyedia, nil), "/api/v1/reports"); strings.Contains(w.Body.String(), "LAP-1") {
+		t.Errorf("penyedia tidak boleh melihat laporan: %s", w.Body.String())
 	}
 }

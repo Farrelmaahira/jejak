@@ -227,30 +227,22 @@ func HandleCreateCitizenReport(d *Deps) http.HandlerFunc {
 	}
 }
 
-// HandleListReports mengembalikan daftar laporan pengaduan masyarakat secara adaptif sesuai peran pengguna:
-// - Warga: hanya laporan yang diajukan oleh pengguna tersebut
-// - Kades & BPD: seluruh laporan warga di desa terkait (dengan proteksi privasi pelapor)
-// - Inspektorat: seluruh laporan pengaduan lintas desa
+// HandleListReports mengembalikan laporan dalam cakupan pemanggil (deny-by-default, lihat store.ListCitizenReports):
+// warga = laporan sendiri; kades/perangkat/BPD = desanya; inspektorat/admin daerah = wilayahnya; role lain = kosong.
+// Identitas pelapor hanya terlihat oleh pelapor sendiri.
 func HandleListReports(d *Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		userID, role, userVillageID := ClaimsFromContext(r.Context())
-		if userID <= 0 {
+		sc := scopeOf(r)
+		if sc.UserID <= 0 {
 			WriteError(w, http.StatusUnauthorized, "pengguna tidak terautentikasi")
 			return
 		}
 
-		filter := usecase.ListReportsFilter{
-			RequesterRole:   role,
-			RequesterUserID: userID,
-			Search:          r.URL.Query().Get("q"),
-		}
+		filter := usecase.ListReportsFilter{Scope: sc, Search: r.URL.Query().Get("q")}
 
-		if userVillageID != nil {
-			filter.VillageID = *userVillageID
-		} else if vParam := r.URL.Query().Get("villageId"); vParam != "" {
-			if vID, err := strconv.ParseInt(vParam, 10, 64); err == nil {
-				filter.VillageID = vID
-			}
+		// villageId hanya mempersempit cakupan (di-AND dengan scope), jadi tidak bisa membuka desa di luar cakupan.
+		if vID, err := strconv.ParseInt(r.URL.Query().Get("villageId"), 10, 64); err == nil && vID > 0 {
+			filter.VillageID = vID
 		}
 
 		if cParam := r.URL.Query().Get("contractId"); cParam != "" {
@@ -295,21 +287,13 @@ func HandleListContractReports(d *Deps) http.HandlerFunc {
 			return
 		}
 
-		_, role, userVillageID := ClaimsFromContext(r.Context())
-		if role != domain.RoleKades && role != domain.RolePerangkatDesa && role != domain.RoleBPD && role != domain.RoleInspektorat {
+		sc := scopeOf(r)
+		if sc.Role != domain.RoleKades && sc.Role != domain.RolePerangkatDesa && sc.Role != domain.RoleBPD && sc.Role != domain.RoleInspektorat {
 			WriteError(w, http.StatusForbidden, "hanya perangkat desa, BPD, atau inspektorat yang dapat melihat daftar laporan kontrak")
 			return
 		}
 
-		var villageID int64
-		if userVillageID != nil {
-			villageID = *userVillageID
-		} else if role != domain.RoleInspektorat {
-			WriteError(w, http.StatusBadRequest, "akun perangkat desa harus terikat dengan ID desa")
-			return
-		}
-
-		reports, err := d.Store.ListCitizenReportsByContract(r.Context(), contractID, villageID, role)
+		reports, err := d.Store.ListCitizenReportsByContract(r.Context(), contractID, sc)
 		if err != nil {
 			if errors.Is(err, domain.ErrNotFound) {
 				WriteError(w, http.StatusNotFound, "kontrak tidak ditemukan")

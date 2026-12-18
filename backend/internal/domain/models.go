@@ -56,7 +56,9 @@ type User struct {
 	Status            string    `json:"status"`
 	VillageID         *int64    `json:"villageId,omitempty"`
 	VillageName       string    `json:"villageName,omitempty"`
-	RegionID          *int64    `json:"regionId,omitempty"`
+	RegionID          *int64    `json:"regionId,omitempty"`   // wilayah desa (role berbasis desa)
+	RegionName        string    `json:"regionName,omitempty"` // nama wilayah desa
+	Regions           []Region  `json:"regions,omitempty"`    // wilayah kerja inspektorat/admin daerah; kosong untuk role lain
 	NoHP              string    `json:"noHp,omitempty"`
 	CounterpartyID    *int64    `json:"counterpartyId,omitempty"`
 	CounterpartyName  string    `json:"counterpartyName,omitempty"`
@@ -65,6 +67,12 @@ type User struct {
 	Alamat            string    `json:"alamat,omitempty"`
 	CreatedAt         time.Time `json:"createdAt"`
 	UpdatedAt         time.Time `json:"updatedAt"`
+}
+
+// Region: wilayah kabupaten/kota (regions).
+type Region struct {
+	ID   int64  `json:"id"`
+	Nama string `json:"nama"`
 }
 
 type ContractJenis string
@@ -435,10 +443,11 @@ type ReportAction struct {
 }
 
 type CitizenReport struct {
-	ID            int64              `json:"id"`
-	ContractID    int64              `json:"contractId"`
-	ContractTitle string             `json:"contractTitle,omitempty"`
-	PelaporUserID int64              `json:"pelaporUserId"`
+	ID            int64  `json:"id"`
+	ContractID    int64  `json:"contractId"`
+	ContractTitle string `json:"contractTitle,omitempty"`
+	// PelaporUserID hanya terisi untuk pelapor sendiri (lihat RedactFor); pihak lain menerima 0 dan field dihilangkan.
+	PelaporUserID int64              `json:"pelaporUserId,omitempty"`
 	PelaporNama   string             `json:"pelaporNama,omitempty"`
 	KodePelacakan string             `json:"kodePelacakan"`
 	Kategori      string             `json:"kategori"`
@@ -449,6 +458,31 @@ type CitizenReport struct {
 	DibuatPada    time.Time          `json:"dibuatPada"`
 	Attachments   []ReportAttachment `json:"attachments,omitempty"`
 	Actions       []ReportAction     `json:"actions,omitempty"`
+}
+
+// AnonimPelapor: label pengganti identitas pelapor bagi siapa pun selain pelapor sendiri.
+const AnonimPelapor = "Warga terverifikasi"
+
+// RedactReporterActions menyamarkan aksi milik pelapor (nama dan id) bila yang melihat bukan pelapor itu sendiri.
+func RedactReporterActions(acts []ReportAction, pelaporID, viewerID int64) {
+	if pelaporID == viewerID {
+		return
+	}
+	for i := range acts {
+		if acts[i].AktorUserID == pelaporID {
+			acts[i].AktorUserID = 0
+			acts[i].AktorNama = AnonimPelapor
+		}
+	}
+}
+
+// RedactFor: identitas pelapor (nama, id) hanya untuk pelapor sendiri; semua role lain, termasuk BPD dan inspektorat, melihat label anonim.
+func (r *CitizenReport) RedactFor(viewerID int64) {
+	RedactReporterActions(r.Actions, r.PelaporUserID, viewerID)
+	if r.PelaporUserID != viewerID {
+		r.PelaporUserID = 0
+		r.PelaporNama = AnonimPelapor
+	}
 }
 
 type PublicContractSummary struct {

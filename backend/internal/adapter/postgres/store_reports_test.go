@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"jejak-backend/internal/domain"
 	"jejak-backend/internal/usecase"
 )
@@ -147,56 +148,201 @@ func TestStore_Reports_Workflow(t *testing.T) {
 		t.Errorf("expected ErrNotFound for kades of another village, got %v", err)
 	}
 
-	// 6c. Kades melihat nama tersamar "Warga terverifikasi"
-	repKades, err := store.GetCitizenReportByID(ctx, createdReport.ID, usecase.Scope{UserID: 1, Role: domain.RoleKades, VillageID: &contractVillage})
-	if err != nil {
-		t.Fatalf("GetCitizenReportByID as kades failed: %v", err)
+	// 6c. Kades, BPD, dan inspektorat tidak pernah melihat nama asli maupun id pelapor (juga di aksi pertama pelapor).
+	other := otherVillage
+	for name, sc := range map[string]usecase.Scope{
+		"kades":       {UserID: 1, Role: domain.RoleKades, VillageID: &contractVillage},
+		"bpd":         {UserID: 4, Role: domain.RoleBPD, VillageID: &contractVillage},
+		"inspektorat": {UserID: 5, Role: domain.RoleInspektorat, VillageID: nil},
+		"kades lain":  {UserID: 1, Role: domain.RoleKades, VillageID: &other},
+	} {
+		rep, err := store.GetCitizenReportByID(ctx, createdReport.ID, sc)
+		if errors.Is(err, domain.ErrNotFound) {
+			continue // di luar cakupan (mis. kontrak belum dikirim atau wilayah lain)
+		}
+		if err != nil {
+			t.Fatalf("GetCitizenReportByID as %s failed: %v", name, err)
+		}
+		if rep.PelaporNama != domain.AnonimPelapor || rep.PelaporUserID != 0 {
+			t.Errorf("%s: identitas pelapor bocor: nama %q id %d", name, rep.PelaporNama, rep.PelaporUserID)
+		}
+		for _, a := range rep.Actions {
+			if a.AktorUserID == 3 {
+				t.Errorf("%s: aktorUserId pelapor bocor di aksi %d", name, a.ID)
+			}
+		}
 	}
-	if repKades.PelaporNama != "Warga terverifikasi" {
-		t.Errorf("expected PelaporNama to be masked as 'Warga terverifikasi', got '%s'", repKades.PelaporNama)
+	if repWarga.PelaporUserID != 3 {
+		t.Errorf("pelapor sendiri harus melihat id-nya, got %d", repWarga.PelaporUserID)
 	}
 
+	kadesScope := usecase.Scope{UserID: 1, Role: domain.RoleKades, VillageID: &contractVillage}
+
 	// 7. Test ListCitizenReportsByContract
-	contractReports, err := store.ListCitizenReportsByContract(ctx, contractID, 1, domain.RoleKades)
+	contractReports, err := store.ListCitizenReportsByContract(ctx, contractID, kadesScope)
 	if err != nil {
 		t.Fatalf("ListCitizenReportsByContract failed: %v", err)
 	}
 	if len(contractReports) == 0 {
 		t.Errorf("expected at least 1 report for contract %d", contractID)
 	}
-	if contractReports[0].PelaporNama != "Warga terverifikasi" {
-		t.Errorf("expected PelaporNama masked as 'Warga terverifikasi', got '%s'", contractReports[0].PelaporNama)
+	if contractReports[0].PelaporNama != domain.AnonimPelapor {
+		t.Errorf("expected PelaporNama masked, got '%s'", contractReports[0].PelaporNama)
 	}
 
 	// 7b. IDOR check: Kades desa lain tidak boleh melihat laporan kontrak ini
-	_, err = store.ListCitizenReportsByContract(ctx, contractID, 999, domain.RoleKades)
+	_, err = store.ListCitizenReportsByContract(ctx, contractID, usecase.Scope{UserID: 1, Role: domain.RoleKades, VillageID: &other})
 	if err != domain.ErrForbidden {
 		t.Errorf("expected ErrForbidden for kades of another village, got %v", err)
 	}
 
-	// 8. Test ListCitizenReports (Role-Aware)
-	// 8a. Kades melihat seluruh laporan di desanya
-	kadesReports, err := store.ListCitizenReports(ctx, usecase.ListReportsFilter{
-		RequesterRole:   domain.RoleKades,
-		RequesterUserID: 1,
-		VillageID:       1,
-	})
+	// 8. Test ListCitizenReports (deny-by-default)
+	// 8a. Kades (role 'kades', desa kontrak) melihat laporan di desanya, tanpa identitas pelapor
+	kadesReports, err := store.ListCitizenReports(ctx, usecase.ListReportsFilter{Scope: kadesScope})
 	if err != nil {
 		t.Fatalf("ListCitizenReports as kades failed: %v", err)
 	}
-	if len(kadesReports) == 0 {
-		t.Errorf("expected kades to see village reports")
+	found := false
+	for _, r := range kadesReports {
+		found = found || r.ID == createdReport.ID
+		if r.PelaporUserID != 0 || r.PelaporNama != domain.AnonimPelapor {
+			t.Errorf("kades melihat identitas pelapor laporan %d", r.ID)
+		}
+	}
+	if !found {
+		t.Errorf("expected kades of village %d to see report %d", contractVillage, createdReport.ID)
 	}
 
 	// 8b. Warga hanya melihat laporannya sendiri
-	wargaReports, err := store.ListCitizenReports(ctx, usecase.ListReportsFilter{
-		RequesterRole:   domain.RoleWarga,
-		RequesterUserID: 3,
-	})
+	wargaReports, err := store.ListCitizenReports(ctx, usecase.ListReportsFilter{Scope: usecase.Scope{UserID: 3, Role: domain.RoleWarga}})
 	if err != nil {
 		t.Fatalf("ListCitizenReports as warga failed: %v", err)
 	}
 	if len(wargaReports) == 0 {
 		t.Errorf("expected warga to see their reports")
+	}
+	for _, r := range wargaReports {
+		if r.PelaporUserID != 3 {
+			t.Errorf("warga melihat laporan orang lain: %d", r.ID)
+		}
+	}
+
+	// 8c. Tanpa desa, penyedia, admin daerah tanpa wilayah, dan role tak dikenal tidak melihat apa pun;
+	// villageId tambahan tidak bisa membuka desa di luar cakupan.
+	for name, f := range map[string]usecase.ListReportsFilter{
+		"kades tanpa desa":    {Scope: usecase.Scope{UserID: 1, Role: domain.RoleKades}},
+		"kades + villageId":   {Scope: usecase.Scope{UserID: 1, Role: domain.RoleKades}, VillageID: contractVillage},
+		"penyedia":            {Scope: usecase.Scope{UserID: 3, Role: domain.RolePenyedia}},
+		"admin tanpa wilayah": {Scope: usecase.Scope{UserID: 999999, Role: domain.RoleAdminDaerah}},
+		"role kosong":         {Scope: usecase.Scope{UserID: 1}},
+	} {
+		list, err := store.ListCitizenReports(ctx, f)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if len(list) != 0 {
+			t.Errorf("%s: expected no reports, got %d", name, len(list))
+		}
+	}
+}
+
+// TestStore_CitizenReport_NotifiesVillageOfficials: laporan baru sampai ke semua kades/perangkat/BPD desa kontrak,
+// bukan hanya pembuat kontrak, dan pesannya tidak memuat nama atau email pelapor.
+func TestStore_CitizenReport_NotifiesVillageOfficials(t *testing.T) {
+	store := getTestStore(t)
+	if store == nil {
+		return
+	}
+	defer store.Close()
+	ctx := context.Background()
+	conn, err := pgx.Connect(ctx, testDBURL())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close(ctx)
+
+	var contractID, reporterID int64
+	var nama, email string
+	if err := conn.QueryRow(ctx, `SELECT c.id FROM contracts c
+		WHERE EXISTS (SELECT 1 FROM user_roles ur WHERE ur.village_id = c.village_id AND ur.role::text IN ('kades', 'bpd'))
+		ORDER BY c.id LIMIT 1`).Scan(&contractID); err != nil {
+		t.Skipf("tidak ada kontrak di desa yang punya kades/BPD: %v", err)
+	}
+	if err := conn.QueryRow(ctx, `SELECT u.id, u.nama, u.email FROM users u JOIN user_roles ur ON ur.user_id = u.id
+		WHERE ur.role = 'warga' ORDER BY u.id LIMIT 1`).Scan(&reporterID, &nama, &email); err != nil {
+		t.Skipf("tidak ada akun warga: %v", err)
+	}
+
+	rep, err := store.CreateCitizenReport(ctx, domain.CitizenReport{ContractID: contractID, PelaporUserID: reporterID,
+		Kategori: "progres", Deskripsi: "Uji notifikasi laporan ke perangkat desa."}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var missing int
+	if err := conn.QueryRow(ctx, `SELECT COUNT(*) FROM user_roles ur JOIN contracts c ON c.village_id = ur.village_id
+		WHERE c.id = $1 AND ur.role::text IN ('kades', 'perangkat_desa', 'bpd')
+		AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id = ur.user_id AND n.jenis = 'laporan_baru' AND n.pesan LIKE '%' || $2::text || '%')`,
+		contractID, rep.KodePelacakan).Scan(&missing); err != nil {
+		t.Fatal(err)
+	}
+	if missing != 0 {
+		t.Errorf("%d kades/perangkat/BPD desa kontrak tidak menerima notifikasi laporan %s", missing, rep.KodePelacakan)
+	}
+
+	var dup, leaked int
+	if err := conn.QueryRow(ctx, `SELECT COUNT(*) - COUNT(DISTINCT user_id),
+		COUNT(*) FILTER (WHERE pesan ILIKE '%' || $2::text || '%' OR pesan ILIKE '%' || $3::text || '%')
+		FROM notifications WHERE jenis = 'laporan_baru' AND pesan LIKE '%' || $1::text || '%'`,
+		rep.KodePelacakan, nama, email).Scan(&dup, &leaked); err != nil {
+		t.Fatal(err)
+	}
+	if dup != 0 {
+		t.Errorf("notifikasi ganda untuk %d penerima", dup)
+	}
+	if leaked != 0 {
+		t.Errorf("nama/email pelapor muncul di notifikasi")
+	}
+}
+
+// TestStore_UserByEmail_RolePriority: akun multi-peran selalu mendapat role yang sama (kades sebelum warga),
+// baik saat login (UserByEmail) maupun /auth/me (UserByID); inspektorat mendapat daftar wilayahnya.
+func TestStore_UserByEmail_RolePriority(t *testing.T) {
+	store := getTestStore(t)
+	if store == nil {
+		return
+	}
+	defer store.Close()
+	ctx := context.Background()
+
+	for i := 0; i < 5; i++ {
+		u, err := store.UserByEmail(ctx, "tester@jejak.id")
+		if errors.Is(err, domain.ErrNotFound) {
+			t.Skip("seed_demo.sql belum dijalankan")
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if u.Role != domain.RoleKades || u.VillageID == nil {
+			t.Fatalf("tester@ harus login sebagai kades dengan desa, got %q %v", u.Role, u.VillageID)
+		}
+		byID, err := store.UserByID(ctx, u.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if byID.Role != u.Role {
+			t.Fatalf("UserByID role %q != UserByEmail role %q", byID.Role, u.Role)
+		}
+	}
+
+	insp, err := store.UserByEmail(ctx, "inspektorat@jejak.id")
+	if err != nil {
+		t.Skipf("akun inspektorat demo tidak ada: %v", err)
+	}
+	if insp.Role != domain.RoleInspektorat || insp.VillageID != nil {
+		t.Fatalf("inspektorat@: role %q village %v", insp.Role, insp.VillageID)
+	}
+	if len(insp.Regions) == 0 {
+		t.Error("inspektorat@ harus punya minimal satu wilayah di regions")
 	}
 }

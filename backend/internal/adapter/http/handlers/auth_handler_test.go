@@ -8,10 +8,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"golang.org/x/crypto/bcrypt"
 	"jejak-backend/internal/adapter/http/handlers"
 	"jejak-backend/internal/domain"
 	"jejak-backend/internal/usecase"
-	"golang.org/x/crypto/bcrypt"
 )
 
 type mockStore struct {
@@ -306,3 +306,63 @@ func TestHandleLogin_And_Me(t *testing.T) {
 	})
 }
 
+// TestHandleLogin_InspektoratRegions: inspektorat (tanpa desa) menerima daftar wilayahnya di login dan /me;
+// role berbasis desa menerima regions [] (bukan null) plus wilayah desanya.
+func TestHandleLogin_InspektoratRegions(t *testing.T) {
+	store, deps := newTestDeps()
+	hash, _ := bcrypt.GenerateFromPassword([]byte("secret123"), bcrypt.MinCost)
+	regions := []domain.Region{{ID: 1, Nama: "Kabupaten Banyumas"}, {ID: 2, Nama: "Kabupaten Purbalingga"}}
+	vID, rID := int64(1), int64(1)
+	for _, u := range []domain.User{
+		{ID: 201, Email: "inspektorat@jejak.id", PasswordHash: string(hash), Role: domain.RoleInspektorat, Status: "aktif", Regions: regions},
+		{ID: 202, Email: "kades@jejak.id", PasswordHash: string(hash), Role: domain.RoleKades, Status: "aktif", VillageID: &vID, RegionID: &rID, RegionName: "Kabupaten Banyumas"},
+	} {
+		store.usersByEmail[u.Email] = u
+		store.usersByID[u.ID] = u
+	}
+
+	login := func(email string) map[string]any {
+		body, _ := json.Marshal(handlers.LoginRequest{Email: email, Password: "secret123"})
+		w := httptest.NewRecorder()
+		handlers.HandleLogin(deps)(w, httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", bytes.NewReader(body)))
+		if w.Code != http.StatusOK {
+			t.Fatalf("login %s: %d %s", email, w.Code, w.Body.String())
+		}
+		var m map[string]any
+		_ = json.Unmarshal(w.Body.Bytes(), &m)
+		return m
+	}
+	me := func(token string) map[string]any {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/me", nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		w := httptest.NewRecorder()
+		handlers.RequireAuth(deps.Secret)(handlers.HandleMe(deps)).ServeHTTP(w, req)
+		if w.Code != http.StatusOK {
+			t.Fatalf("me: %d %s", w.Code, w.Body.String())
+		}
+		var m map[string]any
+		_ = json.Unmarshal(w.Body.Bytes(), &m)
+		return m
+	}
+
+	insp := login("inspektorat@jejak.id")
+	for name, m := range map[string]map[string]any{"login": insp, "me": me(insp["token"].(string))} {
+		if m["role"] != "inspektorat" || m["villageId"] != nil {
+			t.Errorf("%s: role %v villageId %v", name, m["role"], m["villageId"])
+		}
+		rs, _ := m["regions"].([]any)
+		if len(rs) != 2 || rs[1].(map[string]any)["nama"] != "Kabupaten Purbalingga" || rs[0].(map[string]any)["id"] != float64(1) {
+			t.Errorf("%s: regions %v", name, m["regions"])
+		}
+	}
+
+	kades := login("kades@jejak.id")
+	for name, m := range map[string]map[string]any{"login": kades, "me": me(kades["token"].(string))} {
+		if rs, ok := m["regions"].([]any); !ok || len(rs) != 0 {
+			t.Errorf("%s: kades regions harus [], got %v", name, m["regions"])
+		}
+		if m["regionId"] != float64(1) || m["regionName"] != "Kabupaten Banyumas" {
+			t.Errorf("%s: kades regionId/regionName %v %v", name, m["regionId"], m["regionName"])
+		}
+	}
+}

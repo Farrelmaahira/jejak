@@ -80,7 +80,7 @@ func (m *draftingMockStore) GetPublicContractDetail(_ context.Context, villageID
 	return m.publicDetail, nil
 }
 
-func (m *draftingMockStore) GetDashboardMetrics(context.Context, string, domain.UserRole) (domain.DashboardMetrics, error) {
+func (m *draftingMockStore) GetDashboardMetrics(context.Context, usecase.Scope) (domain.DashboardMetrics, error) {
 	m.metricsCalls++
 	return domain.DashboardMetrics{ActiveContractsCount: 3}, nil
 }

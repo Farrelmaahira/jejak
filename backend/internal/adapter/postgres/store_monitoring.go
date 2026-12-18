@@ -794,14 +794,8 @@ func (s *Store) ListReportActions(ctx context.Context, reportID int64, sc usecas
 		return nil, err
 	}
 	acts := s.loadActions(ctx, reportID)
-	// Identitas pelapor disamarkan untuk desa dan penyedia (sama seperti daftar laporan).
-	if sc.Role != domain.RoleWarga && sc.Role != domain.RoleBPD && sc.Role != domain.RoleInspektorat {
-		for i := range acts {
-			if acts[i].AktorUserID == rep.PelaporID {
-				acts[i].AktorNama = "Warga terverifikasi"
-			}
-		}
-	}
+	// Identitas pelapor disamarkan untuk semua pihak selain pelapor sendiri (termasuk BPD dan inspektorat).
+	domain.RedactReporterActions(acts, rep.PelaporID, sc.UserID)
 	return acts, nil
 }
 
@@ -943,4 +937,3 @@ func (s *Store) CancelContract(ctx context.Context, p usecase.CancelContractPara
 	}
 	return lc.VillageID, tx.Commit(ctx)
 }
-
