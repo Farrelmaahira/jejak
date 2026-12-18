@@ -50,6 +50,7 @@ export default function LoginCredentialsStep({ email, password, error, busy, res
           href={`/verifikasi?token=${resent}`}
         />
       )}
+      <DemoAccounts value={email} onPick={onPickDemo} />
       <TextField
         id="login-email"
         label="Email"
@@ -77,7 +78,6 @@ export default function LoginCredentialsStep({ email, password, error, busy, res
       <PillButton type="submit" tone="blue" disabled={busy}>
         {busy ? 'Memeriksa…' : 'Masuk'}
       </PillButton>
-      <DemoAccounts onPick={onPickDemo} />
     </div>
   )
 }

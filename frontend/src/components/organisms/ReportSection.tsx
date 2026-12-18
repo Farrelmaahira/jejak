@@ -7,6 +7,7 @@ import ReportForm from "./ReportForm";
 interface ReportSectionProps {
   ref: Ref<HTMLElement>;
   registry: SealedContract[];
+  loading?: boolean;
   code: string;
   onCode: (code: string) => void;
   onOpen: (code: string) => void;
@@ -16,6 +17,7 @@ interface ReportSectionProps {
 export default function ReportSection({
   ref,
   registry,
+  loading,
   code,
   onCode,
   onOpen,
@@ -52,17 +54,16 @@ export default function ReportSection({
           </ol>
           <Illustration name="data-reports_l2u3" />
         </div>
-        {registry.length > 0 && code && (
-          <div className="grid gap-20">
-            {error && <FormAlert>{error}</FormAlert>}
-            <ReportForm
-              registry={registry}
-              code={code}
-              onCode={onCode}
-              onOpen={onOpen}
-            />
-          </div>
-        )}
+        <div className="grid gap-20">
+          {error && <FormAlert>{error}</FormAlert>}
+          <ReportForm
+            registry={registry}
+            loading={loading}
+            code={code}
+            onCode={onCode}
+            onOpen={onOpen}
+          />
+        </div>
       </div>
     </section>
   );

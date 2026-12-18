@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Icon from '@/components/atoms/Icon'
 import type { DContract, DReport } from '@/interfaces/db'
+import { EvidenceStrip } from '@/components/molecules/ProgressHistory'
 import { contractHref } from '@/lib/dash/contract-href'
 
 interface ReportMetaProps {
@@ -31,7 +32,14 @@ export default function ReportMeta({ r, contract, hideReporter }: ReportMetaProp
       )}
       <li>
         <Icon name="image" />
-        <span>{r.photos} foto bukti</span>
+        {r.bukti?.length ? (
+          <div className="grid gap-4">
+            <span>{r.bukti.length} foto bukti</span>
+            <EvidenceStrip list={r.bukti} />
+          </div>
+        ) : (
+          <span>{r.photos} foto bukti</span>
+        )}
       </li>
       <li>
         <Icon name="user" />

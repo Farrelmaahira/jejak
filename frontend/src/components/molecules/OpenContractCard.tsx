@@ -22,7 +22,7 @@ export default function OpenContractCard({
     >
       <span className="items-center flex gap-10 justify-between">
         <span className="items-center bg-blue border-[0.1rem] border-blue border-solid rounded-[3rem] text-white inline-flex text-[1.2rem] h-28 py-0 px-12 uppercase [&.outline]:bg-transparent [&.outline]:border-current [&.outline]:[color:inherit]">{c.type}</span>
-        <span className="font-code text-[1.3rem]">{c.code}</span>
+        <span className="text-[1.3rem]">{c.code}</span>
       </span>
       <strong>{c.title}</strong>
       <span className="text-[1.4rem] opacity-[0.65]">

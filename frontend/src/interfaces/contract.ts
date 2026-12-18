@@ -1,5 +1,6 @@
+import type { Kop, Perataan } from '@/interfaces/drafting'
 import type { ContractSignatures } from '@/interfaces/db'
-﻿/* Dummy contract registry shapes for the design prototype. No API: data lives in data/ and in localStorage. */
+/* Dummy contract registry shapes for the design prototype. No API: data lives in data/ and in localStorage. */
 
 export type MilestoneStatus = "done" | "current" | "pending";
 
@@ -64,6 +65,9 @@ export interface SealedContract extends Contract {
   hash: string;
   /* signature slots of the sealed letter (public API); absent for seed and simulation contracts */
   signatures?: ContractSignatures;
+  /* the village letterhead and body alignment from the public API; absent on older servers (the letter then uses the default kop) */
+  kop?: Kop;
+  align?: Perataan;
 }
 
 /* Plain-language summary of a contract for citizens */

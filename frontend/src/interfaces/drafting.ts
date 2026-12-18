@@ -30,7 +30,7 @@ export interface Kop {
 
 export type KopLogo = 'logo' | 'logoProvinsi'
 
-export type Perataan = 'justify' | 'left' | 'right'
+export type Perataan = 'justify' | 'left' | 'center' | 'right'
 
 export interface Answers {
   work: string

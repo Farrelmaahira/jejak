@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import ReportSection from "@/components/organisms/ReportSection";
@@ -8,6 +8,7 @@ import VerifySection from "@/components/organisms/VerifySection";
 import VillageFilterSection from "@/components/organisms/VillageFilterSection";
 import { useLacak } from "@/hooks/use-lacak";
 import { useReveal } from "@/hooks/use-reveal";
+import { scrollToTarget } from "@/lib/dom/scroll-to";
 
 export default function LacakTemplate() {
   useReveal();
@@ -17,7 +18,7 @@ export default function LacakTemplate() {
 
   const pickVillage = (next: string | null) => {
     setVillage(next);
-    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    requestAnimationFrame(() => scrollToTarget(resultRef.current));
   };
 
   return (
@@ -26,7 +27,7 @@ export default function LacakTemplate() {
       <TrackResults ref={resultRef} registry={filtered} loading={loading} error={error} query={q} found={found} onOpen={open} onReport={goReport} activeVillage={village} onClearVillage={() => setVillage(null)} />
       <VillageFilterSection registry={registry} active={village} onPick={pickVillage} />
       <VerifySection onOpen={open} />
-      <ReportSection ref={reportRef} registry={registry} code={reportCode} onCode={setReportCode} error={reportError} onOpen={open} />
+      <ReportSection ref={reportRef} registry={registry} loading={loading} code={reportCode} onCode={setReportCode} error={reportError} onOpen={open} />
     </main>
   );
 }

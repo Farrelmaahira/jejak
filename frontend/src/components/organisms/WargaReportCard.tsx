@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Icon from '@/components/atoms/Icon'
 import FlowBadge from '@/components/atoms/FlowBadge'
+import { EvidenceStrip } from '@/components/molecules/ProgressHistory'
 import ReportThread from '@/components/molecules/ReportThread'
 import type { DReport } from '@/interfaces/db'
 import { reportDate } from '@/lib/db/report-date'
@@ -21,7 +22,7 @@ export default function WargaReportCard({ report: r, contractTitle }: WargaRepor
       <ul className="grid text-[1.3rem] gap-8 list-none list-outside text-dim [&_li]:items-start [&_li]:flex [&_li]:gap-8 [&_li]:leading-[1.5] [&_a]:text-blue [&_a]:font-code [&_a]:whitespace-nowrap d-report-meta">
         <li>
           <Icon name="file" />
-          <Link href={`/lacak?q=${r.contractCode}`}>{r.contractCode}</Link>
+          <Link href={`/lacak/${encodeURIComponent(r.contractCode)}`}>{r.contractCode}</Link>
           {contractTitle && <span>{contractTitle}</span>}
         </li>
         <li>
@@ -36,7 +37,14 @@ export default function WargaReportCard({ report: r, contractTitle }: WargaRepor
         )}
         <li>
           <Icon name="image" />
-          <span>{r.photos} foto bukti</span>
+          {r.bukti?.length ? (
+            <div className="grid gap-4">
+              <span>{r.bukti.length} foto bukti</span>
+              <EvidenceStrip list={r.bukti} />
+            </div>
+          ) : (
+            <span>{r.photos} foto bukti</span>
+          )}
         </li>
       </ul>
       {r.actions.length ? <ReportThread actions={r.actions} /> : <p className="text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">Laporan Anda sudah diterima. Belum ada tanggapan, kami kabari lewat notifikasi.</p>}

@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import "lenis/dist/lenis.css";
+import { useSmoothScroll } from "@/hooks/use-smooth-scroll";
 import MenuOverlay from "@/components/organisms/MenuOverlay";
 import Navbar from "@/components/organisms/Navbar";
 
@@ -21,11 +23,12 @@ export default function SiteLayout({ children, footer }: SiteLayoutProps) {
     setMenuOpen(false);
   }
 
+  const isStandalone = pathname?.startsWith("/dashboard");
+  useSmoothScroll(!isStandalone, menuOpen);
+
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
   }, [menuOpen]);
-
-  const isStandalone = pathname?.startsWith("/dashboard");
 
   const cta =
     pathname === "/simulasi"

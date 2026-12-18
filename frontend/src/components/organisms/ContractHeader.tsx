@@ -54,7 +54,7 @@ export default function ContractHeader({ c, session }: ContractHeaderProps) {
           </div>
         </div>
         <div className="items-center flex flex-wrap gap-10">
-          {isPublic(c) && <Btn variant="ghost" icon="globe" to={`/lacak?q=${c.code}`}>Lihat di portal</Btn>}
+          {isPublic(c) && <Btn variant="ghost" icon="globe" to={`/lacak/${encodeURIComponent(c.code)}`}>Lihat di portal</Btn>}
         </div>
       </header>
     </>

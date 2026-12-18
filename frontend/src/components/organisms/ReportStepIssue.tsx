@@ -5,6 +5,7 @@ import type { SealedContract } from "@/interfaces/contract";
 
 interface ReportStepIssueProps {
   registry: SealedContract[];
+  loading?: boolean;
   code: string;
   category: string;
   onCode: (code: string) => void;
@@ -13,6 +14,7 @@ interface ReportStepIssueProps {
 
 export default function ReportStepIssue({
   registry,
+  loading,
   code,
   category,
   onCode,
@@ -21,7 +23,8 @@ export default function ReportStepIssue({
   return (
     <div className="[animation:pop_0.3s_ease-out] grid gap-24">
       <ReportField label="Kontrak yang dilaporkan">
-        <select value={code} onChange={(e) => onCode(e.target.value)}>
+        <select value={code} onChange={(e) => onCode(e.target.value)} disabled={!registry.length}>
+          {!registry.length && <option value="">{loading ? "Memuat kontrak…" : "Belum ada kontrak yang dipublikasikan"}</option>}
           {registry.map((c) => (
             <option key={c.code} value={c.code}>
               {c.code}, {c.title}

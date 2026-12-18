@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import Btn from '@/components/atoms/Btn'
 import Chips from '@/components/molecules/Chips'
@@ -19,11 +19,11 @@ export default function KontrakListTemplate() {
   return (
     <>
       <PageHead label="Kontrak" title={head.title} desc={head.desc} actions={isDesa && <Btn to="/dashboard/kontrak/baru" icon="plus">Buat kontrak</Btn>} />
+      <div className="items-center flex flex-wrap gap-12 justify-between">
+        <Chips items={chips} value={filter} onChange={setFilter} />
+        <SearchBox label="Cari kontrak" placeholder="Cari kode, judul, atau pihak" value={query} onChange={setQuery} />
+      </div>
       <Panel>
-        <div className="items-center flex flex-wrap gap-12 justify-between">
-          <Chips items={chips} value={filter} onChange={setFilter} />
-          <SearchBox label="Cari kontrak" placeholder="Cari kode, judul, atau pihak" value={query} onChange={setQuery} />
-        </div>
         {list.length ? (
           <DataTable columns={columns}>
             {list.map((c) => (

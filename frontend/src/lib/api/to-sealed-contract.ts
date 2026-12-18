@@ -1,4 +1,4 @@
-﻿import type { SealedContract } from '@/interfaces/contract'
+import type { SealedContract } from '@/interfaces/contract'
 import type { TemplateKey } from '@/interfaces/drafting'
 import type { PublicContractDetail, PublicContractSummary } from '@/lib/api/reports'
 import { backendJenis, templates } from '@/data/drafting'
@@ -7,6 +7,8 @@ import { clausesFromText } from '@/lib/api/clauses-from-text'
 import { daysUntil } from '@/lib/dates/days-until'
 import { serverSignatures } from '@/lib/contracts/server-signatures'
 import type { Milestone } from '@/interfaces/contract'
+import type { Kop } from '@/interfaces/drafting'
+import { fileUrl } from '@/lib/files/upload-file'
 
 /* Public API contract -> the shape the public portal renders. Only what the server sends: progress and term milestones from `progres`, no invented reports. */
 export function toSealedContract(c: PublicContractSummary | PublicContractDetail): SealedContract {
@@ -40,5 +42,20 @@ export function toSealedContract(c: PublicContractSummary | PublicContractDetail
     reports: [],
     hash: detail?.sha256Hash ?? (c as { sha256Hash?: string }).sha256Hash ?? '',
     signatures: serverSignatures(detail?.tandaTangan ?? [], c.counterpartyNama || 'Pihak kedua'),
+    kop: detail?.kop ? publicKop(detail.kop, c.villageName) : undefined,
+    align: detail?.perataan ?? undefined,
+  }
+}
+
+/* Letterhead from the public API; a server file path gets the API host so an <img> can load it */
+function publicKop(k: NonNullable<PublicContractDetail['kop']>, villageName: string): Kop {
+  return {
+    kabupaten: k.kabupaten ?? '',
+    kecamatan: k.kecamatan ?? '',
+    desa: k.desa || villageName.replace(/^Desa\s+/i, ''),
+    alamat: k.alamat ?? '',
+    kontak: k.kontak ?? '',
+    logo: k.logo ? fileUrl(k.logo) : '',
+    logoProvinsi: k.logoProvinsi ? fileUrl(k.logoProvinsi) : undefined,
   }
 }

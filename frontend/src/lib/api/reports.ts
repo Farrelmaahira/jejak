@@ -16,6 +16,10 @@ export interface PublicContractDetail extends PublicContractSummary {
   klausulList: string[]
   integrityScore: number
   sha256Hash?: string
+  /* the village letterhead (newer servers); logo and logoProvinsi are https or "/api/v1/files/<id>" */
+  kop?: { kabupaten?: string; kecamatan?: string; desa?: string; alamat?: string; kontak?: string; logo?: string; logoProvinsi?: string } | null
+  /* alignment of the letter body (newer servers) */
+  perataan?: 'justify' | 'left' | 'center' | 'right' | null
   /* signatures of the latest version, without signer identity */
   tandaTangan?: { id: number; peranPihak: 'pertama' | 'kedua'; waktu: string }[]
   /* plan section 7.10: work and payment summary without notes or reporter names */

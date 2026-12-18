@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { scrollToTarget } from '@/lib/dom/scroll-to'
 
 /* Scrolls the element into view when `key` changes (not on the first render), if its top is above the viewport. */
 export function useScrollOnChange<T extends HTMLElement>(key: unknown) {
@@ -10,7 +11,7 @@ export function useScrollOnChange<T extends HTMLElement>(key: unknown) {
       return
     }
     const el = ref.current
-    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (el && el.getBoundingClientRect().top < 0) scrollToTarget(el)
   }, [key])
   return ref
 }

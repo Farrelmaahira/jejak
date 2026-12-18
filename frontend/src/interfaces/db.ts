@@ -1,4 +1,4 @@
-﻿import type { Answers, Audit, Clause, ClauseSource, TemplateKey } from '@/interfaces/drafting'
+import type { Answers, Audit, Clause, ClauseSource, TemplateKey } from '@/interfaces/drafting'
 import type { RoleKey } from '@/interfaces/auth'
 import { pubFields } from '@/data/db'
 import type { ProgressEvidence } from '@/interfaces/api'
@@ -21,7 +21,8 @@ export interface Meterai { serial: string; at: string }
 
 export interface ContractSignatures { desa?: Signature; pihak?: Signature; meterai?: Meterai }
 
-export interface Seal { hash: string; at: string; prev: string | null; versionNo: number }
+/* text: for a server seal, the exact contract_versions.isi the server hashed (the sealed version, byte for byte) */
+export interface Seal { hash: string; at: string; prev: string | null; versionNo: number; text?: string }
 
 /* apiId: payment_terms.id when the term comes from the server (needed to pay it) */
 export interface Term { no: number; label: string; percent: number; amount: number; planDate: string; paidDate?: string; apiId?: number; submitted?: boolean }
@@ -81,6 +82,8 @@ export interface DReport {
   owner?: string
   reporterName?: string
   photos: number
+  /* the photos themselves when the report comes from the API (fetched with the token to show) */
+  bukti?: ProgressEvidence[]
   flow: ReportFlow
   actions: ReportAction[]
 }

@@ -1,8 +1,8 @@
 import type { ContractAudit } from '@/interfaces/api'
 import type { UserRole } from '@/interfaces/auth'
-import type { DContract, Review, Version } from '@/interfaces/db'
+import type { DContract, Review, Seal, Version } from '@/interfaces/db'
 import type { Answers, Audit, Clause, TemplateKey } from '@/interfaces/drafting'
-import type { ContractLifecycleResponse, ContractVersionItem } from '@/lib/api/contracts'
+import type { ContractLifecycleResponse, ContractVersionItem, DocumentSealItem } from '@/lib/api/contracts'
 import { clausesFromText } from '@/lib/api/clauses-from-text'
 import { serverSignatures } from '@/lib/contracts/server-signatures'
 import { backendJenis } from '@/data/drafting'
@@ -71,7 +71,7 @@ export function toDContract(l: ContractLifecycleResponse, audit: ContractAudit |
     versions,
     reviews,
     signatures,
-    seals: l.seal ? [{ hash: l.seal.sha256, at: l.seal.waktuSegel, prev: null, versionNo: latest }] : [],
+    seals: l.seal ? [sealOf(l.seal, l.versions.find((v) => v.id === l.seal!.versionId), latest)] : [],
     terms: [],
     progress: [],
     // the server's own status history; an older server without it leaves one row with the creation date (by 'Server')
@@ -80,4 +80,9 @@ export function toDContract(l: ContractLifecycleResponse, audit: ContractAudit |
       : [{ status: toContractStatus(k.status), at: k.createdAt, by: 'Server' }],
     selfReport: false,
   }
+}
+
+/* The server hashes the raw isi of the version it sealed; keep that text as is (no trim, no newline changes) to check it later */
+function sealOf(seal: DocumentSealItem, sealed: ContractVersionItem | undefined, latest: number): Seal {
+  return { hash: seal.sha256, at: seal.waktuSegel, prev: null, versionNo: sealed?.nomorVersi ?? latest, text: sealed?.isi }
 }

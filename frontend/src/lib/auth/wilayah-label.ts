@@ -5,6 +5,6 @@ import { villageById } from '@/lib/master/village-by-id'
 
 export function wilayahLabel(r: UserRole) {
   if (r.role === 'pihak_kedua') return counterpartyById(r.counterpartyId)?.name ?? 'Pihak kedua'
-  if (r.role === 'inspektorat') return regionById(r.regionId)?.name ?? '–'
-  return villageById(r.villageId)?.name ?? '–'
+  if (r.role === 'inspektorat') return regionById(r.regionId)?.name ?? 'wilayah belum diatur'
+  return villageById(r.villageId)?.name ?? 'desa belum diatur'
 }
