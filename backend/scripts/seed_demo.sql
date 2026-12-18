@@ -34,7 +34,12 @@ INSERT INTO users (nama, email, password_hash, status) VALUES
   ('Asep Saepudin',      'bpd@jejak.id',          '$2a$10$q8VuXPGVm.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
   ('Dewi Lestari',       'inspektorat@jejak.id',  '$2a$10$q8VuXPGVm.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
   ('Siti Rahma',         'warga@jejak.id',        '$2a$10$q8VuXPGVm.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
-  ('Budi Santoso Warga', 'budi.santoso@jejak.id',   '$2a$10$q8VuXPGVm.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif')
+  ('Budi Santoso Warga', 'budi.santoso@jejak.id',   '$2a$10$q8VuXPGVm.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  -- Pihak kedua untuk jenis kontrak selain pengadaan (hibah, BUMDes, sewa); sandi demo yang sama.
+  ('Ujang Sumarna',      'hibah@jejak.id',        '$2a$10$q8VuXPGVm.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  ('Yayan Hidayat',      'bumdes@jejak.id',       '$2a$10$q8VuXPGVm.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  ('Ani Suryani',        'penyewa@jejak.id',      '$2a$10$q8VuXPGVm.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif'),
+  ('Dedi Kurniawan',     'umkm@jejak.id',         '$2a$10$q8VuXPGVm.ThDdMVexuyguvPGKWVU3F..XrxEvN0eKV4EBC1ROdY6', 'aktif')
 ON CONFLICT (email) DO NOTHING;
 
 -- Peran berbasis desa (kades, bpd, warga) di Desa Sukamaju.
@@ -51,7 +56,7 @@ WHERE NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.rol
 -- supaya pilihan pihak kedua di wizard tidak tampil kembar.
 INSERT INTO user_roles (user_id, role)
 SELECT u.id, 'penyedia' FROM users u
-WHERE u.email IN ('penyedia@jejak.id', 'tester@jejak.id')
+WHERE u.email IN ('penyedia@jejak.id', 'tester@jejak.id', 'hibah@jejak.id', 'bumdes@jejak.id', 'penyewa@jejak.id', 'umkm@jejak.id')
   AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role = 'penyedia');
 
 INSERT INTO counterparties (user_id, nama, jenis, npwp, alamat)
@@ -60,6 +65,17 @@ FROM users u
 JOIN (VALUES ('penyedia@jejak.id', 'CV Maju Bersama', '01.234.567.8-405.000', 'Jl. Raya Sukamaju No. 12, Banyumas'),
              ('tester@jejak.id',   'CV Uji Coba JEJAK', '09.876.543.2-405.000', 'Jl. Pengujian No. 1, Banyumas'))
   AS x(email, nama, npwp, alamat) ON x.email = u.email
+WHERE NOT EXISTS (SELECT 1 FROM counterparties k WHERE k.user_id = u.id);
+
+-- Pihak kedua per jenis kontrak: wizard menyaring Hibah → penerima_hibah, BUMDes → bumdes, Sewa → penyewa/umkm.
+INSERT INTO counterparties (user_id, nama, jenis, npwp, alamat)
+SELECT u.id, x.nama, x.jenis::counterparties_jenis_enum, x.npwp, x.alamat
+FROM users u
+JOIN (VALUES ('hibah@jejak.id',   'Kelompok Tani Sukamaju Makmur', 'penerima_hibah', NULL,                   'Kp. Babakan RT 02/RW 03, Sukamaju, Cibeber'),
+             ('bumdes@jejak.id',  'BUMDes Sukamaju Sejahtera',     'bumdes',         '02.345.678.9-406.000', 'Jl. Raya Sukamaju No. 3, Cibeber'),
+             ('penyewa@jejak.id', 'Warung Bu Ani',                 'penyewa',        NULL,                   'Kios Pasar Desa No. 4, Sukamaju, Cibeber'),
+             ('umkm@jejak.id',    'UD Sumber Rejeki',              'umkm',           '03.456.789.0-406.000', 'Jl. Pasar Sukamaju No. 9, Cibeber'))
+  AS x(email, nama, jenis, npwp, alamat) ON x.email = u.email
 WHERE NOT EXISTS (SELECT 1 FROM counterparties k WHERE k.user_id = u.id);
 
 -- DB lama: profil tester dulu ikut bernama CV Maju Bersama dengan NPWP yang sama.
