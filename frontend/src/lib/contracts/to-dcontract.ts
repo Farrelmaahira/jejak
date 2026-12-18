@@ -9,6 +9,8 @@ import { backendJenis } from '@/data/drafting'
 import { toContractStatus } from '@/lib/contracts/to-contract-status'
 import { villageById } from '@/lib/master/village-by-id'
 
+const DECISIONS: Record<string, 'setuju' | 'revisi'> = { setuju: 'setuju', minta_revisi: 'revisi' }
+
 const asClauses = (v: ContractVersionItem): Clause[] => {
   const saved = v.jawabanForm?.clauses
   if (Array.isArray(saved)) return saved.map((c, i) => ({ key: String(c.key ?? `P-${i + 1}`), title: String(c.title ?? ''), text: String(c.text ?? ''), plain: '', legal: '' }))
@@ -46,14 +48,16 @@ export function toDContract(l: ContractLifecycleResponse, audit: ContractAudit |
   const reviews: Review[] = l.reviews.map((r) => ({
     id: String(r.id),
     versionNo: l.versions.find((v) => v.id === r.versionId)?.nomorVersi ?? latest,
-    clauseKey: '',
-    author: k.counterpartyNama ?? 'Pihak kedua',
+    clauseKey: r.kodePasal ?? '',
+    author: r.penulis || k.counterpartyNama || 'Pihak kedua',
     role: 'pihak_kedua',
     text: r.komentar,
     at: r.waktu,
-    resolved: r.status === 'selesai',
-    replies: [],
+    resolved: r.resolved ?? r.status === 'selesai',
+    replies: (r.replies ?? []).map((x) => ({ author: x.authorName, role: x.authorRole === 'desa' ? 'perangkat_desa' : 'pihak_kedua', text: x.isi, at: x.waktu })),
   }))
+  // only a decision on the latest version counts: a new version sent after a revision request starts a new review
+  const decision = l.reviews.filter((r) => r.versionId === l.currentVersion.id && DECISIONS[r.status]).sort((a, b) => a.id - b.id).at(-1)
   // A signature only counts for the version it was made on, the same rule the server seals by.
   const signatures = serverSignatures(
     l.signatures.filter((s) => s.versionId === l.currentVersion.id),
@@ -70,6 +74,7 @@ export function toDContract(l: ContractLifecycleResponse, audit: ContractAudit |
     createdAt: k.createdAt.slice(0, 10),
     versions,
     reviews,
+    ...(decision && { reviewDecision: DECISIONS[decision.status], reviewNote: decision.komentar || undefined }),
     signatures,
     seals: l.seal ? [sealOf(l.seal, l.versions.find((v) => v.id === l.seal!.versionId), latest)] : [],
     terms: [],
@@ -78,7 +83,6 @@ export function toDContract(l: ContractLifecycleResponse, audit: ContractAudit |
     history: l.statusHistory?.length
       ? l.statusHistory.map((h) => ({ status: toContractStatus(h.statusKe), at: h.waktu, by: h.aktorNama || 'Sistem', ...(h.statusDari && { from: toContractStatus(h.statusDari) }) }))
       : [{ status: toContractStatus(k.status), at: k.createdAt, by: 'Server' }],
-    selfReport: false,
   }
 }
 

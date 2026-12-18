@@ -2,7 +2,6 @@
 import type { AuthError, UserRole } from '@/interfaces/auth'
 import { chooseRole } from '@/lib/auth/choose-role'
 import { login } from '@/lib/auth/login'
-import { resendVerification } from '@/lib/auth/resend-verification'
 
 interface Pending {
   userId: string
@@ -18,7 +17,6 @@ export function useLoginForm() {
   const [busy, setBusy] = useState(false)
   const [pending, setPending] = useState<Pending | null>(null)
   const [roleId, setRoleId] = useState<string | null>(null)
-  const [resent, setResent] = useState<string | null>(null)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -27,7 +25,6 @@ export function useLoginForm() {
       return chooseRole(pending.userId, roleId)
     }
     setBusy(true)
-    setResent(null)
     const res = await login(email, password)
     setBusy(false)
     if (!res.ok) return setError(res)
@@ -50,5 +47,5 @@ export function useLoginForm() {
     setError(null)
   }
 
-  return { email, setEmail, password, setPassword, error, busy, pending, roleId, setRoleId, resent, submit, pickDemo, backToCredentials, resend: () => setResent(resendVerification(email)) }
+  return { email, setEmail, password, setPassword, error, busy, pending, roleId, setRoleId, submit, pickDemo, backToCredentials }
 }

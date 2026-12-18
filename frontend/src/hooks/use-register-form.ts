@@ -14,7 +14,6 @@ export function useRegisterForm() {
   const [form, setForm] = useState(BLANK)
   const [error, setError] = useState<AuthError | null>(null)
   const [busy, setBusy] = useState(false)
-  const [done, setDone] = useState<{ token: string; email: string } | null>(null)
 
   // an error also jumps back to the step that owns the field
   const fail = (res: AuthError) => {
@@ -40,8 +39,8 @@ export function useRegisterForm() {
     const reg = await registerCounterparty(form)
     setBusy(false)
     if (!reg.ok) return fail(reg)
+    // the account is active at once: the session started, so the page moves on to the dashboard
     setError(null)
-    setDone({ token: reg.token, email: reg.email })
   }
 
   const back = () => {
@@ -49,5 +48,5 @@ export function useRegisterForm() {
     setStep((s) => Math.max(0, s - 1))
   }
 
-  return { step, form, error, busy, done, on, submit, back }
+  return { step, form, error, busy, on, submit, back }
 }

@@ -46,6 +46,7 @@ export interface ReportActionResponse {
   reportId: number
   aktorUserId: number
   aktorNama?: string
+  aktorPeran?: 'perangkat_desa' | 'bpd' | 'inspektorat' | 'sistem'
   tindakan: string
   catatan?: string
   diteruskanKeRole?: string

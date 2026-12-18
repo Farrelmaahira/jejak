@@ -34,7 +34,7 @@ export default function KopSuratTemplate() {
           <form
             onSubmit={(e) => {
               e.preventDefault()
-              kop.save()
+              void kop.save()
             }}
             className="grid gap-14 justify-items-start"
           >
@@ -67,11 +67,12 @@ export default function KopSuratTemplate() {
             </div>
             {kopFields.map((f) => (
               <FormField key={f.key} label={f.label} className="w-full">
-                <input value={kop.form[f.key]} onChange={(e) => kop.set(f.key, e.target.value)} placeholder={f.placeholder} />
+                <input value={kop.form[f.key]} maxLength={f.max} onChange={(e) => kop.set(f.key, e.target.value)} placeholder={f.placeholder} />
               </FormField>
             ))}
             {kop.saved && <Hint as="small">Kop surat tersimpan. Kontrak berikutnya memakai kop ini.</Hint>}
-            <Btn type="submit" disabled={kop.unchanged}>Simpan kop surat</Btn>
+            {kop.error && <FormAlert>{kop.error}</FormAlert>}
+            <Btn type="submit" disabled={kop.unchanged || kop.saving}>{kop.saving ? 'Menyimpan…' : 'Simpan kop surat'}</Btn>
           </form>
           {/* the top of the real letter, so the head reads exactly as it will be printed */}
           <div className="bg-soft rounded-[1.4rem] max-h-[30rem] overflow-hidden p-14" aria-label="Pratinjau kop surat">

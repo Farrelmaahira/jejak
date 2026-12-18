@@ -39,15 +39,7 @@ export interface Session {
   roles: UserRole[]
 }
 
-export type TokenKind = 'verifikasi' | 'reset'
 
-export interface Token {
-  token: string
-  userId: string
-  kind: TokenKind
-  expiresAt: number
-  usedAt?: number
-}
 
 export type Field = 'email' | 'password' | 'confirm' | 'name' | 'business' | 'type' | 'npwp' | 'address' | 'agree' | 'token'
 
@@ -55,7 +47,7 @@ export interface AuthError {
   ok: false
   error: string
   field?: Field
-  code?: 'unverified' | 'locked'
+  code?: 'locked'
   remaining?: number
 }
 
@@ -74,9 +66,8 @@ export interface RegisterInput {
   confirm: string
 }
 
-export type RegisterResult = { ok: true; token: string; email: string } | AuthError
+export type RegisterResult = LoginResult
 
-export type VerifyEmailResult = { ok: true; email: string } | AuthError
 
 export interface SeedAccount {
   email: string

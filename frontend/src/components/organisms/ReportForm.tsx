@@ -36,7 +36,7 @@ export default function ReportForm({ registry, loading, code, onCode, onOpen }: 
       <div className="items-center flex flex-wrap gap-20 justify-between mt-30">
         <BackButton onClick={() => form.setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>Kembali</BackButton>
         {step < 2 ? (
-          <PillButton tone="blue" onClick={() => form.setStep((s) => s + 1)} disabled={!form.canNext}>Lanjut</PillButton>
+          <PillButton tone="blue" onClick={form.next} disabled={!form.canNext}>Lanjut</PillButton>
         ) : (
           <PillButton tone="blue" onClick={form.submit} disabled={form.sending || !contract?.apiId}>{form.sending ? 'Mengirim…' : 'Kirim laporan'}</PillButton>
         )}

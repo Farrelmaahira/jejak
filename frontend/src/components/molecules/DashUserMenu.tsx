@@ -6,6 +6,7 @@ import Icon from "@/components/atoms/Icon";
 import Select from "@/components/atoms/Select";
 import { roleLabels } from "@/data/auth";
 import { useOutsideClose } from "@/hooks/use-outside-close";
+import { DUMMY } from "@/lib/api/mock";
 import type { Session } from "@/interfaces/auth";
 import { switchRole } from "@/lib/auth/switch-role";
 import { wilayahLabel } from "@/lib/auth/wilayah-label";
@@ -79,10 +80,12 @@ export default function DashUserMenu({
             <Icon name="globe" />
             Portal publik
           </Link>
-          <button role="menuitem" type="button" className="lg:hidden!" onClick={() => { close(); onReset(); }}>
-            <Icon name="refresh" />
-            Reset data demo
-          </button>
+          {DUMMY && (
+            <button role="menuitem" type="button" className="lg:hidden!" onClick={() => { close(); onReset(); }}>
+              <Icon name="refresh" />
+              Reset data demo
+            </button>
+          )}
           <button role="menuitem" type="button" onClick={onSignOut}>
             <Icon name="logout" />
             Keluar

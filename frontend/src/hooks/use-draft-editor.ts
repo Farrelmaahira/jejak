@@ -63,7 +63,9 @@ export function useDraftEditor(c: DContract, session: Session, onSaved: () => vo
       // saved but not sent: show the draft as the server has it, with "Kirim ke pihak kedua" to try again
       if (!sent.ok) {
         update(c.code, (x) => withStatus(x, 'draf', session.name))
-        setError(`Perubahan tersimpan, tetapi belum terkirim ke pihak kedua. ${sent.error}`)
+        // an open critical finding from the last AI check blocks sending: say where to fix it
+        const critical = sent.code === 'CRITICAL_FINDINGS' || /kritis/i.test(sent.error)
+        setError(`Perubahan tersimpan, tetapi belum terkirim ke pihak kedua. ${sent.error}${critical ? ' Buka Pemeriksaan AI, perbaiki temuan kritis, lalu kirim lagi.' : ''}`)
       }
     }
     setSaving(false)

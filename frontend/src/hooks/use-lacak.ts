@@ -3,6 +3,8 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { usePublicContract } from '@/hooks/use-public-contract'
 import { usePublishedContracts } from '@/hooks/use-published-contracts'
 import { useSealLookup } from '@/hooks/use-seal-lookup'
+import { getSession } from '@/lib/auth/get-session'
+import { loginToReport } from '@/lib/auth/login-to-report'
 import { findContract } from '@/lib/contracts/find-contract'
 import { scrollToTarget } from '@/lib/dom/scroll-to'
 
@@ -69,11 +71,18 @@ export function useLacak() {
   useEffect(() => {
     if (!segment || !shown || scrolledFor.current === shown) return
     scrolledFor.current = shown
+    // back from signing in to report (#lapor): straight to the form with this contract picked
+    const toReport = window.location.hash === '#lapor'
     // one jump, after the detail has painted; a smooth scroll here raced Lenis while the page was still growing
-    requestAnimationFrame(() => scrollToTarget(resultRef.current, { immediate: true }))
+    requestAnimationFrame(() => {
+      if (toReport) setReportCode(shown)
+      scrollToTarget(toReport ? reportRef.current : resultRef.current, { immediate: true })
+    })
   }, [segment, shown])
 
   const goReport = () => {
+    // only a signed-in citizen can send a report: a guest signs in first and comes back to the form
+    if (!getSession()) return router.push(loginToReport(found?.code ?? ''))
     if (found) setReportCode(found.code)
     scrollToTarget(reportRef.current)
   }

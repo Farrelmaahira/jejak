@@ -6,7 +6,6 @@ interface SkeletonListProps {
   rows?: number
 }
 
-/* A RowList-shaped placeholder: the rows a list will have, before its data arrives */
 export default function SkeletonList({ label, rows = 4 }: SkeletonListProps) {
   return (
     <LoadingRegion label={label}>

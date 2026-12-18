@@ -70,6 +70,7 @@ export const wargaFlowLabels: Record<ReportFlow, string> = {
 
 /* Notification headline per action on a citizen's report */
 export const actionLabels: Record<ActionKind, string> = {
+  diterima: "Laporan diterima",
   tanggapan: "Tanggapan desa",
   klarifikasi: "Permintaan klarifikasi",
   verifikasi: "Diverifikasi",

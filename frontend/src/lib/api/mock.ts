@@ -133,6 +133,7 @@ const dummySignatures: SignatureItem[] = [
     metode: "digital",
     referensi: "KTR/2026/11/001",
     waktu: T2,
+    meterai: { serial: "SIM-DEMO-0001", mode: "simulasi", waktu: T2 },
   },
 ];
 

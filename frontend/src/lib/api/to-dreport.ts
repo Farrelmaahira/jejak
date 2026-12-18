@@ -22,6 +22,11 @@ export function toDReport(r: CreatedReportResponse, contractCode = String(r.cont
     photos: r.attachments?.length ?? 0,
     bukti: r.attachments?.map(({ fileId, kunciPenyimpanan, mime, ukuran }) => ({ fileId, kunciPenyimpanan, mime, ukuran })),
     flow: FLOW[r.status] ?? 'baru',
-    actions: (r.actions ?? []).map((a) => ({ id: String(a.id), at: a.waktu, by: a.aktorUserId === r.pelaporUserId ? 'Warga terverifikasi' : a.aktorNama || 'Petugas', role: 'bpd', kind: KINDS.find((k) => k === a.tindakan) ?? 'tanggapan', text: a.catatan || a.tindakan })),
+    // The receipt is logged by 'sistem' (older servers: with the reporter as actor; citizens take no other action). Staff show their role when the server sends it.
+    actions: (r.actions ?? []).map((a) =>
+      a.aktorPeran === 'sistem' || (!a.aktorPeran && a.aktorUserId === r.pelaporUserId)
+        ? { id: String(a.id), at: a.waktu, by: 'Sistem', kind: 'diterima' as const, text: a.catatan || 'Laporan diterima.' }
+        : { id: String(a.id), at: a.waktu, by: a.aktorNama || 'Petugas', role: a.aktorPeran, kind: KINDS.find((k) => k === a.tindakan) ?? 'tanggapan', text: a.catatan || a.tindakan },
+    ),
   }
 }
