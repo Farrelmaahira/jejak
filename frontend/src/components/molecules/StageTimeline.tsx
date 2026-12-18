@@ -35,8 +35,8 @@ export default function StageTimeline({ c, open, onPick }: StageTimelineProps) {
             <>
               <span>{state === 'done' ? <Icon name="check" /> : i + 1}</span>
               <strong className={cn(here && 'underline underline-offset-4 decoration-2')}>{stageLabels[s]}</strong>
-              {/* a done stage without a known date shows only its check */}
-              <small>{state === 'cancelled' ? `Batal${at ? ` ${fmtDate(at)}` : ''}` : at && state !== 'todo' ? fmtDate(at) : state === 'todo' ? '-' : ''}</small>
+              {/* a done stage without a known date shows only its check; a stage not reached yet shows nothing under its name */}
+              <small>{state === 'cancelled' ? `Batal${at ? ` ${fmtDate(at)}` : ''}` : at && state !== 'todo' ? fmtDate(at) : ''}</small>
             </>
           )
           return (

@@ -33,7 +33,7 @@ export function useFinishContract(i: Input) {
     // sent only on the server's word: a draft the server never got has nothing to send
     const error = !send ? '' : saved.apiId ? await sendForReview(saved, i.session, confirm) : 'Draf tersimpan di perangkat ini tetapi belum sampai ke server, jadi belum bisa dikirim.'
     setBusy(false)
-    if (error) return setFailed({ code: saved.code, message: `Draf ${saved.code} tersimpan, tetapi belum terkirim. ${error}` })
+    if (error) return setFailed({ code: saved.code, message: `Draf ${saved.number ?? saved.code} tersimpan, tetapi belum terkirim. ${error}` })
     router.push(contractHref(saved))
   }
 

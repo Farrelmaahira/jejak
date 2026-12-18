@@ -13,14 +13,15 @@ import FormAlert from '@/components/atoms/FormAlert'
 
 interface CancelContractButtonProps { c: DContract; session: Session }
 
-/* Cancel a contract that is still a draft (DELETE /contracts/{id}). Only the village, only server contracts, only before signing. */
+/* Cancel a contract before signing (DELETE /contracts/{id}): a draft, an audited one or one under review, as the server allows (CanCancel).
+   Only the village, only server contracts. */
 export default function CancelContractButton({ c, session }: CancelContractButtonProps) {
   const confirm = useConfirm()
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  if (session.role.role !== 'perangkat_desa' || !c.apiId || (c.status !== 'draf' && c.status !== 'diaudit')) return null
+  if (session.role.role !== 'perangkat_desa' || !c.apiId || !['draf', 'diaudit', 'ditinjau'].includes(c.status)) return null
 
   const run = async () => {
     const ok = await confirm({
@@ -43,7 +44,7 @@ export default function CancelContractButton({ c, session }: CancelContractButto
 
   return (
     <div className="grid gap-8 justify-items-end">
-      <Btn variant="danger" icon="close" onClick={run} disabled={busy}>
+      <Btn small variant="danger" icon="close" onClick={run} disabled={busy}>
         {busy ? 'Membatalkan…' : 'Batalkan kontrak'}
       </Btn>
       {error && <FormAlert>{error}</FormAlert>}

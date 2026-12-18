@@ -55,7 +55,6 @@ export default function PhotoDrop({
           multiple={max > 1}
           onChange={(e) => {
             onFiles(e.target.files);
-            // the same file can be picked again after it was removed
             e.target.value = "";
           }}
         />

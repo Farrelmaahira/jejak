@@ -3,7 +3,6 @@ import Badge from '@/components/atoms/Badge'
 import Btn from '@/components/atoms/Btn'
 import Icon from '@/components/atoms/Icon'
 import StatusBadge from '@/components/atoms/StatusBadge'
-import CancelContractButton from '@/components/organisms/CancelContractButton'
 import { templates } from '@/data/drafting'
 import type { Session } from '@/interfaces/auth'
 import type { DContract } from '@/interfaces/db'
@@ -56,7 +55,6 @@ export default function ContractHeader({ c, session }: ContractHeaderProps) {
         </div>
         <div className="items-center flex flex-wrap gap-10">
           {isPublic(c) && <Btn variant="ghost" icon="globe" to={`/lacak?q=${c.code}`}>Lihat di portal</Btn>}
-          <CancelContractButton c={c} session={session} />
         </div>
       </header>
     </>

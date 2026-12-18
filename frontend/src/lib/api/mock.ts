@@ -173,13 +173,9 @@ const dummyCounterparties: CounterpartyResponse[] = [
 
 const dummyMetrics: DashboardMetricsResponse = {
   activeContractsCount: 2,
-  activeContractsChange: 1,
   totalRealizationBudget: 478000000,
-  realizationChange: 12,
   pendingReviewCount: 1,
-  pendingReviewChange: 0,
   sealedContractsCount: 1,
-  sealedContractsChange: 2,
   integrityIndex: 94,
 };
 

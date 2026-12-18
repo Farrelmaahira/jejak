@@ -36,8 +36,9 @@ export function useBuatKontrak() {
   const role = session.role
   const regionId = villageById(role.villageId)?.regionId ?? ''
   const t = template ? templates[template] : null
-  // only parties the server knows (the demo accounts' businesses): local sample parties cannot receive a contract
-  const choices = useMemo(() => (t ? parties.filter((p) => partyApiId(p.id) !== null && t.partyTypes.includes(p.type)) : []), [parties, t])
+  // only parties the server knows (local sample parties cannot receive a contract); every type may take any of them,
+  // so one registered second party serves pengadaan, hibah, BUMDes and sewa alike
+  const choices = useMemo(() => (t ? parties.filter((p) => partyApiId(p.id) !== null) : []), [parties, t])
   const draft = useContractDraft({ template, answers, partyId, regionId, villageId: role.villageId, aiModel, onAnswers: setAnswers })
   // only the letter's date: signing waits until the second party approves, on the server (see SignStepsPanel)
   const [letterDate, setLetterDate] = useState('')

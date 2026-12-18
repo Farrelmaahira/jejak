@@ -16,7 +16,7 @@ export default function BuatKontrakPihak({ info, choices, partyId, onPick }: Bua
   return (
     <div>
       <StepTitle>Siapa pihak keduanya?</StepTitle>
-      <Hint>Untuk kontrak {info.label.toLowerCase()}, pihak kedua bertipe {info.partyTypes.join(' atau ')}.</Hint>
+      <Hint>Pilih pihak kedua kontrak {info.label.toLowerCase()} dari akun yang sudah terdaftar.</Hint>
       <div className="grid gap-8 my-16 mx-0" role="radiogroup">
         {choices.map((p) => (
           <PartyOption key={p.id} party={p} selected={partyId === p.id} onPick={() => onPick(p.id)} />
