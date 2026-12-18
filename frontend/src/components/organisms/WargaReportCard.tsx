@@ -13,7 +13,7 @@ export default function WargaReportCard({ report: r, contractTitle }: WargaRepor
   return (
     <article className="bg-white border-[0.15rem] border-transparent border-solid rounded-[2rem] grid gap-10 p-20 [&.is-flagged]:border-red [&_h3]:text-[2rem] [&_h3]:font-[380] [&_h3]:tracking-[-0.015em]">
       <header className="items-center flex flex-wrap gap-10 [&_code]:text-[1.25rem] [&_code]:text-dim">
-        <code>{r.id}</code>
+        <code className="font-[inherit]!">{r.id}</code>
         <FlowBadge flow={r.flow} warga />
         <span className="text-[1.25rem] ml-auto text-dim">{reportDate(r.date)}</span>
       </header>

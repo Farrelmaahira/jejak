@@ -58,7 +58,7 @@ export default function VerifikasiSegelSection() {
               ))}
             </ul>
           ) : (
-            <p className="text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">Belum ada dokumen yang diperiksa.</p>
+            <Empty art="document-ready_o5d5" title="Belum ada dokumen yang diperiksa." text="Dokumen yang Anda periksa di sini akan tercatat dalam daftar ini." />
           )}
         </Panel>
         <Panel title="Kontrak tersegel" desc={seals?.ok ? `${sealed.length} segel di wilayah Anda` : undefined}>
@@ -73,7 +73,7 @@ export default function VerifikasiSegelSection() {
                   <div>
                     <strong>{x.judul}</strong>
                     <small>
-                      <code>{x.nomor}</code> {x.villageName}, v{x.nomorVersi}, {fmtDate(x.waktuSegel)}, {x.jumlahVerifikasi} kali diverifikasi
+                      <code className="font-[inherit]!">{x.nomor}</code> {x.villageName}, v{x.nomorVersi}, {fmtDate(x.waktuSegel)}, {x.jumlahVerifikasi} kali diverifikasi
                     </small>
                   </div>
                   <code className="text-blue font-code text-[1.2rem]">{shortHash(x.sha256)}</code>

@@ -47,7 +47,7 @@ export default function BpdHome() {
                   <div>
                     <strong>{x.category}</strong>
                     <small>
-                      <code>{x.id}</code> {x.text}
+                      <code className="font-[inherit]!">{x.id}</code> {x.text}
                     </small>
                   </div>
                   <Btn small variant="ghost" to="/dashboard/laporan">

@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useNotifications } from '@/hooks/use-notifications'
+import { useServerReports } from '@/hooks/use-server-reports'
 import type { Session } from '@/interfaces/auth'
 import type { Notif } from '@/interfaces/notifications'
 import { db } from '@/lib/db/db'
@@ -13,13 +14,15 @@ export function useNotificationPanel(session: Session) {
   const d = db.use()
   const server = useNotifications(session.userId)
   const read = useReadIds(session.userId)
+  const role = session.role.role
+  const reports = useServerReports(session.userId, role !== 'warga' && role !== 'pihak_kedua' && role !== 'admin_daerah').result
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [lastPath, setLastPath] = useState(pathname)
   const [tab, setTab] = useState<Notif['kind']>(session.role.role === 'warga' ? 'aktivitas' : 'tindakan')
 
   // Perlu tindakan: derived on this device; Aktivitas: GET /notifications
-  const todos = notificationsFor(session, d)
+  const todos = notificationsFor(session, d, reports?.ok ? reports.data : undefined)
   const all = [...todos, ...server.items.map(toNotif)]
   const seen = new Set([...read, ...server.items.filter((n) => n.dibaca).map((n) => `n:${n.id}`)])
   const unread = all.filter((n) => !seen.has(n.id))

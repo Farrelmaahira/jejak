@@ -2,7 +2,8 @@
 import type { Db } from '@/interfaces/db'
 import type { Notif } from '@/interfaces/notifications'
 import { scopeContracts } from '@/lib/db/scope-contracts'
-import { scopeReports } from '@/lib/db/scope-reports'
+import { reportsInScope } from '@/lib/dash/reports-in-scope'
+import type { CreatedReportResponse } from '@/lib/api/reports'
 import { nextStep } from '@/lib/db/next-step'
 import { isClosed } from '@/lib/db/is-closed'
 import { desaAnswered } from '@/lib/db/desa-answered'
@@ -11,12 +12,12 @@ import { daysUntil } from '@/lib/dates/days-until'
 import { fmtDate } from '@/lib/dates/fmt-date'
 import { contractHref } from '@/lib/dash/contract-href'
 
-/* To-dos derived from the contracts on this device ("Perlu tindakan"). Activity comes from GET /notifications (notif-store). */
-export function notificationsFor(s: Session, d: Db): Notif[] {
+/* To-dos derived from the contracts on this device and the server's citizen reports ("Perlu tindakan"). Activity comes from GET /notifications (notif-store). */
+export function notificationsFor(s: Session, d: Db, server?: CreatedReportResponse[]): Notif[] {
   const r = s.role
   if (r.role === 'warga') return []
   const contracts = scopeContracts(d, r)
-  const reports = scopeReports(d, r)
+  const reports = reportsInScope(d, r, server)
   const list: Notif[] = []
   const lastAt = (code: string) => contracts.find((c) => c.code === code)?.history.at(-1)?.at ?? new Date().toISOString()
 

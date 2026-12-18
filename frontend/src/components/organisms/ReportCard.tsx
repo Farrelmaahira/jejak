@@ -28,13 +28,13 @@ export default function ReportCard({ report: r, contract, session, onChanged }: 
   return (
     <article className={cn("bg-white border-[0.15rem] border-transparent border-solid rounded-[2rem] grid gap-10 p-20 [&_h3]:text-[2rem] [&_h3]:font-[380] [&_h3]:tracking-[-0.015em]", waitingClarification ? "border-red" : "border-transparent")}>
       <header className="items-center flex flex-wrap gap-10 [&_code]:text-[1.25rem] [&_code]:text-dim">
-        <code>{r.id}</code>
+        <code className="font-[inherit]!">{r.id}</code>
         <FlowBadge flow={r.flow} />
         <span className="text-[1.25rem] ml-auto text-dim">{reportDate(r.date)}</span>
       </header>
       <h3>{r.category}</h3>
       <p className="text-[1.5rem] leading-[1.55] max-w-800">{r.text}</p>
-      <ReportMeta r={r} contract={contract} hideReporter={role === "perangkat_desa"} />
+      <ReportMeta r={r} contract={contract} />
       {waitingClarification && (
         <Callout tone="red" icon="alert">
           BPD meminta klarifikasi. Kirim tanggapan supaya laporan bisa dilanjutkan.

@@ -28,13 +28,20 @@ export default function JejakAuditSection() {
   const { current, loaded, list } = t
 
   return (
-    <Panel desc="Setiap tindakan penting tercatat otomatis dan tidak bisa dihapus dari dashboard.">
+    <>
+    {/* filters above the card, the same way as Kontrak and Laporan warga */}
+    <div className="grid gap-12">
+      <SearchBox label="Cari aktivitas" placeholder="Cari nama, tindakan, atau kontrak" value={t.query} onChange={t.setQuery} className="max-w-none" />
       <div className="items-center flex flex-wrap gap-12 justify-between">
         <Chips items={CHIPS.map((c) => ({ ...c, count: t.count(c.key) }))} value={t.filter} onChange={t.setFilter} />
-        <SearchBox label="Cari aktivitas" placeholder="Cari nama, tindakan, atau kontrak" value={t.query} onChange={t.setQuery} />
-        <DateFilter label="Dari" value={t.from} max={t.to || undefined} onChange={t.setFrom} />
-        <DateFilter label="Sampai" value={t.to} min={t.from || undefined} onChange={t.setTo} />
+        {/* the two dates stay side by side; they shrink rather than stack */}
+        <div className="flex gap-10 items-center min-w-0">
+          <DateFilter label="Dari" value={t.from} max={t.to || undefined} onChange={t.setFrom} />
+          <DateFilter label="Sampai" value={t.to} min={t.from || undefined} onChange={t.setTo} />
+        </div>
       </div>
+    </div>
+    <Panel desc="Setiap tindakan penting tercatat otomatis dan tidak bisa dihapus dari dashboard.">
       {!current ? (
         <SkeletonTable label="Memuat jejak audit" cols={4} />
       ) : current.error && !loaded.length ? (
@@ -51,5 +58,6 @@ export default function JejakAuditSection() {
         </Btn>
       )}
     </Panel>
+    </>
   )
 }

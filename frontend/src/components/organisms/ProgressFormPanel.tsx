@@ -1,3 +1,4 @@
+import Select from '@/components/atoms/Select'
 import Btn from '@/components/atoms/Btn'
 import ErrorText from '@/components/atoms/ErrorText'
 import FormAlert from '@/components/atoms/FormAlert'
@@ -20,16 +21,7 @@ export default function ProgressFormPanel({ c, form: f }: ProgressFormPanelProps
       {c.apiId ? (
         <>
           <FormField label="Termin yang diajukan (opsional)">
-            <select value={f.termId} onChange={(e) => f.setTermId(e.target.value)}>
-              <option value="">Tidak mengajukan termin</option>
-              {c.terms
-                .filter((x) => !x.paidDate && x.apiId)
-                .map((x) => (
-                  <option key={x.apiId} value={x.apiId}>
-                    {x.label} ({x.percent}%)
-                  </option>
-                ))}
-            </select>
+            <Select value={f.termId} options={[{ value: '', label: 'Tidak mengajukan termin' }, ...c.terms.filter((x) => !x.paidDate && x.apiId).map((x) => ({ value: String(x.apiId), label: `${x.label} (${x.percent}%)` }))]} onChange={(v) => f.setTermId(v)} />
           </FormField>
           <PhotoDrop
             photos={f.files.items.map((x) => x.preview)}

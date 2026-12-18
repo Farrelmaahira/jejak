@@ -1,6 +1,6 @@
-﻿import ReportField from "@/components/molecules/ReportField";
+import Select from "@/components/atoms/Select";
+import ReportField from "@/components/molecules/ReportField";
 import PhotoDrop from "@/components/molecules/PhotoDrop";
-import ToggleSwitch from "@/components/molecules/ToggleSwitch";
 import type { useReportForm } from "@/hooks/use-report-form";
 import type { SealedContract } from "@/interfaces/contract";
 
@@ -19,17 +19,7 @@ export default function ReportStepStory({
   return (
     <div className="[animation:pop_0.3s_ease-out] grid gap-24">
       <ReportField label="Pasal yang tidak sesuai">
-        <select
-          value={clause}
-          onChange={(e) => f.set({ clause: e.target.value })}
-        >
-          <option value="">Pilih pasal</option>
-          {contract.clauses.map((cl, i) => (
-            <option key={cl.title} value={cl.title}>
-              Pasal {i + 1}. {cl.title}
-            </option>
-          ))}
-        </select>
+        <Select value={clause} placeholder="Pilih pasal" options={contract.clauses.map((cl, i) => ({ value: cl.title, label: `Pasal ${i + 1}. ${cl.title}` }))} onChange={(v) => f.set({ clause: v })} />
         {clause && (
           <small className={HINT}>
             {contract.clauses.find((c) => c.title === clause)?.text}
@@ -61,20 +51,6 @@ export default function ReportStepStory({
         onFiles={f.photos.add}
         onRemove={f.photos.remove}
       />
-      <ToggleSwitch
-        label="Sembunyikan identitas saya"
-        checked={f.anonymous}
-        onChange={f.setAnonymous}
-      />
-      {!f.anonymous && (
-        <ReportField label="Nama atau sebutan">
-          <input
-            value={f.name}
-            onChange={(e) => f.setName(e.target.value)}
-            placeholder="Contoh: Warga RT 03"
-          />
-        </ReportField>
-      )}
     </div>
   );
 }

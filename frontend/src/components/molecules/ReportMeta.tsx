@@ -7,12 +7,10 @@ import { contractHref } from '@/lib/dash/contract-href'
 interface ReportMetaProps {
   r: DReport
   contract?: DContract
-  /* village staff do not see who reported */
-  hideReporter: boolean
 }
 
-/* Facts of a report: which contract and clause, where, how many photos, who reported */
-export default function ReportMeta({ r, contract, hideReporter }: ReportMetaProps) {
+/* Facts of a report: which contract and clause, where, how many photos, and that the reporter stays anonymous */
+export default function ReportMeta({ r, contract }: ReportMetaProps) {
   return (
     <ul className="grid text-[1.3rem] gap-8 list-none list-outside text-dim [&_li]:items-start [&_li]:flex [&_li]:gap-8 [&_li]:leading-[1.5] [&_a]:text-blue [&_a]:font-code [&_a]:whitespace-nowrap d-report-meta">
       <li>
@@ -43,7 +41,7 @@ export default function ReportMeta({ r, contract, hideReporter }: ReportMetaProp
       </li>
       <li>
         <Icon name="user" />
-        <span>{hideReporter ? 'Pelapor: identitas dirahasiakan' : `Pelapor: ${r.reporterName ?? r.reporter}`}</span>
+        <span>Pelapor: identitas dirahasiakan</span>
       </li>
     </ul>
   )

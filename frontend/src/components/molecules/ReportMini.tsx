@@ -10,7 +10,7 @@ export default function ReportMini({ r }: ReportMiniProps) {
   return (
     <Link className="border-[0.15rem] border-[#ececea] border-solid rounded-[1.4rem] grid gap-8 p-14 [transition:border-color_0.2s,_box-shadow_0.2s] [&:hover]:border-ink [&:hover]:[box-shadow:0.3rem_0.3rem_0_var(--color-ink)] [&_strong]:font-[420]" href="/dashboard/laporan">
       <div className="items-center flex justify-between [&_code]:text-[1.2rem] [&_code]:text-dim">
-        <code>{r.id}</code>
+        <code className="font-[inherit]!">{r.id}</code>
         <FlowBadge flow={r.flow} warga />
       </div>
       <strong>{r.category}</strong>

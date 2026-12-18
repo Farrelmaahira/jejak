@@ -80,7 +80,6 @@ export interface DReport {
   reporter: string
   /* Account email of the citizen who sent it, and their real name (hidden from the village government) */
   owner?: string
-  reporterName?: string
   photos: number
   /* the photos themselves when the report comes from the API (fetched with the token to show) */
   bukti?: ProgressEvidence[]

@@ -84,6 +84,11 @@ export async function login(
         villageId: normalizedVillageId,
         ...(counterpartyId ? { counterpartyId } : {}),
       };
+      // one role per server region (user_roles.region_id), so an auditor with two regions picks one after login
+      const regions: { id: number; nama: string }[] = Array.isArray(data.regions) ? data.regions : [];
+      const roles: UserRole[] = regions.length
+        ? regions.map((g) => ({ ...userRole, id: `r-${data.userId}-${g.id}`, regionId: String(g.id), regionName: g.nama }))
+        : [userRole];
 
       const storedUser: StoredUser = {
         id: `u-${data.userId}`,
@@ -98,7 +103,7 @@ export async function login(
             : "aktif",
         failedAttempts: 0,
         createdAt: new Date().toISOString(),
-        roles: [userRole],
+        roles,
       };
 
       // Simpan / update di users store agar sinkron dengan state frontend
@@ -114,7 +119,7 @@ export async function login(
         return [...all, storedUser];
       });
 
-      startSession(storedUser, userRole);
+      if (roles.length === 1) startSession(storedUser, roles[0]);
       return {
         ok: true,
         userId: storedUser.id,

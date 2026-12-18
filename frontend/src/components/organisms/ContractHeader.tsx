@@ -38,7 +38,7 @@ export default function ContractHeader({ c, session }: ContractHeaderProps) {
       <header className="items-center flex flex-wrap gap-y-16 gap-x-24 justify-between px-0 pb-4 pt-0">
         <div>
           <p className="text-[1.25rem] tracking-[0.06em] text-dim uppercase [&_code]:font-code [&_code]:tracking-[0]">
-            <code>{shownCode(c)}</code> {templates[c.template].label}, {villageById(c.villageId)?.name}
+            <code className="font-[inherit]!">{shownCode(c)}</code> {templates[c.template].label}, {villageById(c.villageId)?.name}
           </p>
           <h1 className="text-[3.6rem] font-[320] tracking-[-0.035em] leading-[1.05] mt-6 max-w-800 md:text-[4.4rem]">{c.title}</h1>
           <div className="items-center flex flex-wrap text-[1.4rem] gap-y-6 gap-x-16 mt-14">

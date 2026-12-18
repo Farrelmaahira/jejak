@@ -1,5 +1,6 @@
 'use client'
 
+import Select from '@/components/atoms/Select'
 import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 import FindingFields from '@/components/molecules/FindingFields'
@@ -19,19 +20,10 @@ export default function LhpForm({ contracts, onCreated }: LhpFormProps) {
       <form className="grid gap-16" noValidate onSubmit={(e) => { e.preventDefault(); f.save() }}>
         <div className="grid gap-16 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <FormField label="Kontrak">
-            <select value={f.contractId} onChange={(e) => f.setContractId(Number(e.target.value))}>
-              {contracts.map((c) => (
-                <option key={c.contractId} value={c.contractId}>
-                  {c.nomor}, {c.judul}
-                </option>
-              ))}
-            </select>
+            <Select value={f.contractId} options={contracts.map((c) => ({ value: c.contractId, label: `${c.nomor}, ${c.judul}` }))} onChange={(v) => f.setContractId(Number(v))} />
           </FormField>
           <FormField label="Jenis">
-            <select value={f.jenis} onChange={(e) => f.setJenis(e.target.value as 'lhp' | 'uji_petik')}>
-              <option value="lhp">LHP</option>
-              <option value="uji_petik">Uji petik</option>
-            </select>
+            <Select value={f.jenis} options={[{ value: 'lhp', label: 'LHP' }, { value: 'uji_petik', label: 'Uji petik' }]} onChange={(v) => f.setJenis(v as 'lhp' | 'uji_petik')} />
           </FormField>
         </div>
         <FormField label="Ringkasan">

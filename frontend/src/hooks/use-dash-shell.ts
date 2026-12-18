@@ -15,7 +15,7 @@ export function useDashShell(session: Session, onLeaving: () => void) {
   const nav = useDashNav()
   const { path } = nav
   const actions = useDashActions(onLeaving)
-  const counts = useNavCounts(data, session, path)
+  const counts = useNavCounts(data, session)
 
   useEffect(() => {
     void fillSealHashes()
