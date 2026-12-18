@@ -12,7 +12,7 @@ export const toPublicReport = (r: DReport): Report => ({
   location: r.location,
   date: reportDate(r.date),
   status: publicStatus(r),
-  reporter: r.reporter,
+  reporter: 'Warga terverifikasi',
   response: publicResponse(r),
   photos: r.photos,
 })

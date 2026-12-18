@@ -9,6 +9,7 @@ export const iconPaths: Record<string, string> = {
   // text alignment (letter body), line shapes as in lucide
   "align-justify": "M3 6h18M3 12h18M3 18h18",
   "align-left": "M3 6h18M3 12h12M3 18h15",
+  "align-center": "M3 6h18M7 12h10M5 18h14",
   "align-right": "M21 6H3M21 12H9M21 18H6",
   // writing tools (clause editor), as in lucide
   bold: "M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8",
@@ -35,6 +36,7 @@ export const iconPaths: Record<string, string> = {
   sign: "M3 17c3-1 4-6 6-6s1 5 3 5 3-3 5-3 2 2 4 2M3 21h18",
   lock: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  "eye-off": "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2",
   map: "M9 4l6 2 5-2v14l-5 2-6-2-5 2V6zM9 4v14M15 6v14",
   pin: "M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
   image:

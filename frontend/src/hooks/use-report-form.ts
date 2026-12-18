@@ -2,24 +2,22 @@
 import { useReportPhotos } from '@/hooks/use-report-photos'
 import type { Report, SealedContract } from '@/interfaces/contract'
 import { submitReport } from '@/lib/api/submit-report'
-import { getSession } from '@/lib/auth/get-session'
 
 const MIN_STORY = 15
 const BLANK = { category: '', clause: '', text: '', location: '' }
+// the reporter's name is never shown, so the form does not ask for it
+const reporter = 'Identitas pelapor dirahasiakan'
 
 /* State and actions of the public three-step report form. */
 export function useReportForm(registry: SealedContract[], code: string) {
   const [step, setStep] = useState(0)
   const [fields, setFields] = useState(BLANK)
-  const [anonymous, setAnonymous] = useState(true)
-  const [name, setName] = useState(() => getSession()?.name ?? '')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [ticket, setTicket] = useState<Report | null>(null)
   const photos = useReportPhotos()
 
   const contract = registry.find((c) => c.code === code)
-  const reporter = anonymous || !name.trim() ? 'Anonim' : name.trim()
   const set = (patch: Partial<typeof BLANK>) => setFields((f) => ({ ...f, ...patch }))
 
   // another contract has other clauses, so the picked clause no longer applies
@@ -56,10 +54,8 @@ export function useReportForm(registry: SealedContract[], code: string) {
     setFields(BLANK)
     photos.clear()
     setError('')
-    setAnonymous(true)
-    setName('')
     setTicket(null)
   }
 
-  return { step, setStep, fields, set, anonymous, setAnonymous, name, setName, reporter, contract, photos, canNext, sending, error, ticket, submit, restart, minStory: MIN_STORY }
+  return { step, setStep, fields, set, reporter, contract, photos, canNext, sending, error, ticket, submit, restart, minStory: MIN_STORY }
 }

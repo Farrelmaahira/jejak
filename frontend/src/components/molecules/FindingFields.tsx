@@ -1,3 +1,4 @@
+import Select from '@/components/atoms/Select'
 import Btn from '@/components/atoms/Btn'
 import FormField from '@/components/molecules/FormField'
 import type { FindingDraft } from '@/lib/lhp/new-finding'
@@ -16,17 +17,10 @@ export default function FindingFields({ index, finding: f, onChange, onRemove }:
     <fieldset className="border-[0.15rem] border-[#ececea] border-solid rounded-[1.6rem] grid gap-12 p-16 md:grid-cols-2">
       <legend className="text-[1.25rem] tracking-[0.04em] text-dim uppercase px-6">Temuan {index + 1}</legend>
       <FormField label="Objek">
-        <select value={f.objek} onChange={(e) => onChange({ objek: e.target.value as FindingDraft['objek'] })}>
-          <option value="spk">SPK</option>
-          <option value="termin">Termin</option>
-          <option value="pasal">Pasal</option>
-        </select>
+        <Select value={f.objek} options={[{ value: 'spk', label: 'SPK' }, { value: 'termin', label: 'Termin' }, { value: 'pasal', label: 'Pasal' }]} onChange={(v) => onChange({ objek: v as FindingDraft['objek'] })} />
       </FormField>
       <FormField label="Tingkat">
-        <select value={f.tingkat} onChange={(e) => onChange({ tingkat: e.target.value as FindingDraft['tingkat'] })}>
-          <option value="saran">Saran</option>
-          <option value="kritis">Kritis</option>
-        </select>
+        <Select value={f.tingkat} options={[{ value: 'saran', label: 'Saran' }, { value: 'kritis', label: 'Kritis' }]} onChange={(v) => onChange({ tingkat: v as FindingDraft['tingkat'] })} />
       </FormField>
       <FormField label="Temuan" className="md:col-span-2">
         <textarea rows={2} value={f.temuan} onChange={(e) => onChange({ temuan: e.target.value })} />

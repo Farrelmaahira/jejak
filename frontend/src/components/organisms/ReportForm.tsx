@@ -14,12 +14,13 @@ import ReportTicket from './ReportTicket'
 
 interface ReportFormProps {
   registry: SealedContract[]
+  loading?: boolean
   code: string
   onCode: (code: string) => void
   onOpen: (code: string) => void
 }
 
-export default function ReportForm({ registry, code, onCode, onOpen }: ReportFormProps) {
+export default function ReportForm({ registry, loading, code, onCode, onOpen }: ReportFormProps) {
   const form = useReportForm(registry, code)
   const { step, contract, fields } = form
 
@@ -28,7 +29,7 @@ export default function ReportForm({ registry, code, onCode, onOpen }: ReportFor
   return (
     <div className="bg-soft rounded-[2rem] p-24 md:p-40">
       <ReportStepper steps={formSteps} current={step} />
-      {step === 0 && <ReportStepIssue registry={registry} code={code} category={fields.category} onCode={onCode} onCategory={(category) => form.set({ category })} />}
+      {step === 0 && <ReportStepIssue registry={registry} loading={loading} code={code} category={fields.category} onCode={onCode} onCategory={(category) => form.set({ category })} />}
       {step === 1 && contract && <ReportStepStory contract={contract} form={form} />}
       {step === 2 && contract && <ReportReview contract={contract} {...fields} photoCount={form.photos.urls.length} reporter={form.reporter} />}
       {form.error && <div className="mt-24"><FormAlert>{form.error}</FormAlert></div>}

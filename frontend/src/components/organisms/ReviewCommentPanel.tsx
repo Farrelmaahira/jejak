@@ -1,3 +1,4 @@
+import Select from '@/components/atoms/Select'
 import Btn from '@/components/atoms/Btn'
 import FormField from '@/components/molecules/FormField'
 import Panel from '@/components/molecules/Panel'
@@ -13,13 +14,7 @@ export default function ReviewCommentPanel({ form }: ReviewCommentPanelProps) {
   return (
     <Panel title="Tambah komentar">
       <FormField label="Pasal">
-        <select value={form.clauseKey} onChange={(e) => form.setClauseKey(e.target.value)}>
-          {form.ver.clauses.map((cl, i) => (
-            <option key={cl.key} value={cl.key}>
-              Pasal {i + 1}, {cl.title}
-            </option>
-          ))}
-        </select>
+        <Select value={form.clauseKey} options={form.ver.clauses.map((cl, i) => ({ value: cl.key, label: `Pasal ${i + 1}, ${cl.title}` }))} onChange={(v) => form.setClauseKey(v)} />
       </FormField>
       <p className="bg-soft border-l-[0.3rem] border-l-blue [border-left-style:solid] rounded-[0_1rem_1rem_0] text-[1.4rem] leading-[1.5] py-10 px-14">{plainText(form.ver.clauses.find((x) => x.key === form.clauseKey)?.text ?? '')}</p>
       <FormField label="Komentar">

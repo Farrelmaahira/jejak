@@ -1,3 +1,4 @@
+import Select from "@/components/atoms/Select";
 import CategoryOption from "@/components/molecules/CategoryOption";
 import ReportField from "@/components/molecules/ReportField";
 import { reportCategories } from "@/data/report-form";
@@ -5,6 +6,7 @@ import type { SealedContract } from "@/interfaces/contract";
 
 interface ReportStepIssueProps {
   registry: SealedContract[];
+  loading?: boolean;
   code: string;
   category: string;
   onCode: (code: string) => void;
@@ -13,6 +15,7 @@ interface ReportStepIssueProps {
 
 export default function ReportStepIssue({
   registry,
+  loading,
   code,
   category,
   onCode,
@@ -21,13 +24,7 @@ export default function ReportStepIssue({
   return (
     <div className="[animation:pop_0.3s_ease-out] grid gap-24">
       <ReportField label="Kontrak yang dilaporkan">
-        <select value={code} onChange={(e) => onCode(e.target.value)}>
-          {registry.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c.code}, {c.title}
-            </option>
-          ))}
-        </select>
+        <Select value={code} disabled={!registry.length} placeholder={loading ? "Memuat kontrak…" : "Belum ada kontrak yang dipublikasikan"} options={registry.map((c) => ({ value: c.code, label: `${c.code}, ${c.title}` }))} onChange={onCode} />
       </ReportField>
       <fieldset className="border-0 border-none grid gap-10 [&_legend]:text-[1.3rem] [&_legend]:mb-12 [&_legend]:opacity-[0.7] [&_legend]:uppercase md:grid-cols-[1fr_1fr]">
         <legend>Apa yang janggal?</legend>

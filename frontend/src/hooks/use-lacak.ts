@@ -1,14 +1,17 @@
-﻿import { useRef, useState, type FormEvent } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { usePublicContract } from '@/hooks/use-public-contract'
 import { usePublishedContracts } from '@/hooks/use-published-contracts'
 import { useSealLookup } from '@/hooks/use-seal-lookup'
 import { findContract } from '@/lib/contracts/find-contract'
+import { scrollToTarget } from '@/lib/dom/scroll-to'
 
 /* State and actions of the public "Lacak kontrak" page: search, the opened contract and the report picker. */
 export function useLacak() {
   const router = useRouter()
-  const q = useSearchParams().get('q') ?? ''
+  const legacy = useSearchParams().get('q')
+  const segment = useParams<{ q?: string[] }>().q?.[0]
+  const q = segment ? decodeURIComponent(segment) : (legacy ?? '')
   const { registry: loaded, error, loading } = usePublishedContracts()
   const list = loaded ?? []
   const seal = useSealLookup(q)
@@ -40,8 +43,8 @@ export function useLacak() {
     else if (!reportCode && registry[0]) setReportCode(registry[0].code)
   }
 
-  const setQuery = (value: string) => router.push(value ? `/lacak?q=${encodeURIComponent(value)}` : '/lacak', { scroll: false })
-  const scrollToResult = () => requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  const setQuery = (value: string) => router.push(value ? `/lacak/${encodeURIComponent(value)}` : '/lacak', { scroll: false })
+  const scrollToResult = () => requestAnimationFrame(() => scrollToTarget(resultRef.current))
 
   const open = (code: string) => {
     setQuery(code)
@@ -55,9 +58,24 @@ export function useLacak() {
     if (value) scrollToResult()
   }
 
+  // old links (/lacak?q=KODE) move to the clean path
+  useEffect(() => {
+    if (legacy && !segment) router.replace(`/lacak/${encodeURIComponent(legacy)}${window.location.hash}`, { scroll: false })
+  }, [legacy, segment, router])
+
+  // a contract path opens on its detail, not on the hero
+  const shown = foundDetail?.ok ? foundDetail.data.code : ''
+  const scrolledFor = useRef('')
+  useEffect(() => {
+    if (!segment || !shown || scrolledFor.current === shown) return
+    scrolledFor.current = shown
+    // one jump, after the detail has painted; a smooth scroll here raced Lenis while the page was still growing
+    requestAnimationFrame(() => scrollToTarget(resultRef.current, { immediate: true }))
+  }, [segment, shown])
+
   const goReport = () => {
     if (found) setReportCode(found.code)
-    reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    scrollToTarget(reportRef.current)
   }
 
   return {

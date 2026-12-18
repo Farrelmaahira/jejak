@@ -1,3 +1,4 @@
+import Select from '@/components/atoms/Select'
 import Btn from '@/components/atoms/Btn'
 import FormAlert from '@/components/atoms/FormAlert'
 import FormField from '@/components/molecules/FormField'
@@ -14,24 +15,10 @@ export default function AssignPengawasForm({ admin }: AssignPengawasFormProps) {
   return (
     <form className="grid gap-12 md:grid-cols-2" noValidate onSubmit={(e) => { e.preventDefault(); admin.save() }}>
       <FormField label="Kontrak">
-        <select value={form.contractId} onChange={(e) => setForm({ ...form, contractId: e.target.value })}>
-          <option value="">{contracts.length ? 'Pilih kontrak' : 'Belum ada kontrak terbit'}</option>
-          {contracts.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nomor}, {c.judul}
-            </option>
-          ))}
-        </select>
+        <Select value={form.contractId} placeholder={contracts.length ? 'Pilih kontrak' : 'Belum ada kontrak terbit'} disabled={!contracts.length} options={contracts.map((c) => ({ value: c.id, label: `${c.nomor}, ${c.judul}` }))} onChange={(v) => setForm({ ...form, contractId: v })} />
       </FormField>
       <FormField label="Pengawas">
-        <select value={form.userId} onChange={(e) => setForm({ ...form, userId: e.target.value })}>
-          <option value="">Pilih pengawas</option>
-          {people.map((p) => (
-            <option key={p.userId} value={p.userId}>
-              {p.nama} ({jenisLabel(p.jenis)})
-            </option>
-          ))}
-        </select>
+        <Select value={form.userId} placeholder="Pilih pengawas" options={people.map((p) => ({ value: p.userId, label: `${p.nama} (${jenisLabel(p.jenis)})` }))} onChange={(v) => setForm({ ...form, userId: v })} />
       </FormField>
       {admin.error && <div className="md:col-span-2"><FormAlert>{admin.error}</FormAlert></div>}
       <div>

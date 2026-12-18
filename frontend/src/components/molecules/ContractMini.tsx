@@ -18,7 +18,7 @@ export default function ContractMini({ c }: ContractMiniProps) {
       href={contractHref(c)}
     >
       <div className="items-center flex justify-between [&_code]:text-[1.2rem] [&_code]:text-dim">
-        <code>{shownCode(c)}</code>
+        <code className="font-[inherit]!">{shownCode(c)}</code>
         <StatusBadge status={c.status} />
       </div>
       <strong>{c.title}</strong>

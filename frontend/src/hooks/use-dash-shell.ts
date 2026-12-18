@@ -1,4 +1,4 @@
-﻿import { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useDashActions } from '@/hooks/use-dash-actions'
 import { useDashNav } from '@/hooks/use-dash-nav'
 import type { Session } from '@/interfaces/auth'
@@ -13,8 +13,9 @@ import { fillSealHashes } from '@/lib/db/fill-seal-hashes'
 export function useDashShell(session: Session, onLeaving: () => void) {
   const data = db.use()
   const nav = useDashNav()
+  const { path } = nav
   const actions = useDashActions(onLeaving)
-  const counts = useNavCounts(data, session, nav.path)
+  const counts = useNavCounts(data, session)
 
   useEffect(() => {
     void fillSealHashes()
@@ -29,6 +30,6 @@ export function useDashShell(session: Session, onLeaving: () => void) {
     nav,
     actions,
     items: navFor(session.role.role, counts),
-    blocked: session.role.role === 'warga' && !wargaAllowed(nav.path),
+    blocked: session.role.role === 'warga' && !wargaAllowed(path),
   }
 }

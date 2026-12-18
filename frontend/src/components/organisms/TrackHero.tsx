@@ -30,7 +30,7 @@ export default function TrackHero({ registry, input, onInput, onSearch, onOpen }
           </button>
         </form>
         {registry.length > 0 && (
-          <div className="items-center flex flex-wrap text-[1.4rem] gap-10 mt-24 [&_button]:bg-transparent [&_button]:border-[0.1rem] [&_button]:border-[rgba(255,_255,_255,_0.6)] [&_button]:border-solid [&_button]:rounded-[3rem] [&_button]:text-white [&_button]:font-code [&_button]:text-[1.25rem] [&_button]:py-6 [&_button]:px-14 [&_button]:[transition:background_0.3s,_color_0.3s] [&_button:hover]:bg-white [&_button:hover]:text-blue">
+          <div className="items-center flex flex-wrap text-[1.4rem] gap-10 mt-24 [&_button]:bg-transparent [&_button]:border-[0.1rem] [&_button]:border-[rgba(255,_255,_255,_0.6)] [&_button]:border-solid [&_button]:rounded-[3rem] [&_button]:text-white [&_button]:text-[1.3rem] [&_button]:py-6 [&_button]:px-14 [&_button]:[transition:background_0.3s,_color_0.3s] [&_button:hover]:bg-white [&_button:hover]:text-blue">
             <span>Coba:</span>
             {registry.slice(0, 3).map((c) => (
               <button key={c.code} type="button" onClick={() => onOpen(c.code)}>
@@ -44,7 +44,7 @@ export default function TrackHero({ registry, input, onInput, onSearch, onOpen }
             )}
           </div>
         )}
-        <p className="text-[1.3rem] mt-30 opacity-[0.7]">Data di halaman ini adalah contoh untuk keperluan desain.</p>
+        {process.env.NEXT_PUBLIC_DUMMY === '1' && <p className="text-[1.3rem] mt-30 opacity-[0.7]">Data di halaman ini adalah contoh untuk keperluan desain.</p>}
       </div>
     </section>
   )

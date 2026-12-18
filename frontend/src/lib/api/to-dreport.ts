@@ -1,4 +1,4 @@
-﻿import type { ActionKind, DReport, ReportFlow } from '@/interfaces/db'
+import type { ActionKind, DReport, ReportFlow } from '@/interfaces/db'
 import type { CreatedReportResponse } from '@/lib/api/reports'
 
 const KINDS: ActionKind[] = ['tanggapan', 'klarifikasi', 'verifikasi', 'eskalasi', 'selesai', 'tindak_lanjut', 'tutup']
@@ -19,9 +19,9 @@ export function toDReport(r: CreatedReportResponse, contractCode = String(r.cont
     location: m?.[3] ?? (r.lokasiLat != null && r.lokasiLng != null ? `Koordinat (${r.lokasiLat.toFixed(4)}, ${r.lokasiLng.toFixed(4)})` : undefined),
     date: r.dibuatPada,
     reporter: 'Warga terverifikasi',
-    reporterName: r.pelaporNama || undefined,
     photos: r.attachments?.length ?? 0,
+    bukti: r.attachments?.map(({ fileId, kunciPenyimpanan, mime, ukuran }) => ({ fileId, kunciPenyimpanan, mime, ukuran })),
     flow: FLOW[r.status] ?? 'baru',
-    actions: (r.actions ?? []).map((a) => ({ id: String(a.id), at: a.waktu, by: a.aktorNama || 'Petugas', role: 'bpd', kind: KINDS.find((k) => k === a.tindakan) ?? 'tanggapan', text: a.catatan || a.tindakan })),
+    actions: (r.actions ?? []).map((a) => ({ id: String(a.id), at: a.waktu, by: a.aktorUserId === r.pelaporUserId ? 'Warga terverifikasi' : a.aktorNama || 'Petugas', role: 'bpd', kind: KINDS.find((k) => k === a.tindakan) ?? 'tanggapan', text: a.catatan || a.tindakan })),
   }
 }

@@ -9,6 +9,8 @@ export interface UserRole {
   title: string
   villageId?: string
   regionId?: string
+  /* Name of a server region (user_roles.region_id); the local master list does not know server regions */
+  regionName?: string
   counterpartyId?: string
 }
 

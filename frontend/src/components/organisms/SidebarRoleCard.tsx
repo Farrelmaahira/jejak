@@ -17,8 +17,11 @@ export default function SidebarRoleCard({ session, onSwitched }: SidebarRoleCard
       <p className="text-white font-hand text-[2rem] leading-[1]">
         Masuk sebagai
       </p>
-      {/* the title the person holds (Kepala Desa), not the system role behind it */}
-      <strong>{role.title || roleLabels[role.role]}</strong>
+      <strong>{roleLabels[role.role]}</strong>
+      <p className="items-center flex text-[1.5rem] gap-10 min-w-0">
+        <Icon name="user" />
+        <span>{role.title}</span>
+      </p>
       <p className="items-center flex text-[1.5rem] gap-10 min-w-0">
         <Icon name="map" />
         <span>{wilayahLabel(role)}</span>
@@ -37,7 +40,7 @@ export default function SidebarRoleCard({ session, onSwitched }: SidebarRoleCard
           >
             {session.roles.map((r) => (
               <option key={r.id} value={r.id}>
-                {roleLabels[r.role]}, {wilayahLabel(r)}
+                {roleLabels[r.role]} · {wilayahLabel(r)}
               </option>
             ))}
           </select>

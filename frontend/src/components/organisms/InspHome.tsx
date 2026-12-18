@@ -11,6 +11,7 @@ import Link from 'next/link'
 import { villageById } from '@/lib/master/village-by-id'
 import Badge from '@/components/atoms/Badge'
 import Empty from '@/components/molecules/Empty'
+import FormAlert from '@/components/atoms/FormAlert'
 import { rpShort } from '@/lib/dash/rp-short'
 import { valueOf } from '@/lib/db/value-of'
 import { isLate } from '@/lib/db/is-late'
@@ -19,6 +20,15 @@ import { contractHref } from '@/lib/dash/contract-href'
 
 export default function InspHome() {
   const { session, role: r, contracts, villageRows, openEsc, risky } = useInspHome()
+
+  // an older server sends no regions at login: say so instead of showing an empty home
+  if (!r.regionId)
+    return (
+      <>
+        <PageHead label="Beranda, Inspektorat" title={`${greeting()}, ${session.name.split(' ')[0]}.`} />
+        <FormAlert>Wilayah kerja akun ini belum terbaca dari server. Keluar lalu masuk lagi. Kalau pesan ini masih muncul, hubungi admin daerah agar wilayah Anda diatur.</FormAlert>
+      </>
+    )
 
   return (
     <>
@@ -40,7 +50,7 @@ export default function InspHome() {
                     <span className="grid gap-3 [&_strong]:font-[420] [&_small]:text-[1.25rem] [&_small]:text-dim">
                       <strong>{c.title}</strong>
                       <small>
-                        <code>{shownCode(c)}</code> {villageById(c.villageId)?.name}
+                        <code className="font-[inherit]!">{shownCode(c)}</code> {villageById(c.villageId)?.name}
                       </small>
                       <span className="flex flex-wrap gap-4 mt-4">
                         {reasons.length ? reasons.map((t) => <Badge key={t} tone="outline">{t}</Badge>) : <Badge tone="done">Tidak ada catatan</Badge>}
@@ -55,6 +65,7 @@ export default function InspHome() {
           )}
         </Panel>
         <Panel title={`Desa di ${wilayahLabel(r)}`}>
+          {villageRows.length ? (
           <ul className="grid gap-10 list-none list-outside [&_li]:bg-soft [&_li]:rounded-[1.4rem] [&_li]:grid [&_li]:gap-12 [&_li]:p-14 [&_li>div]:grid [&_li>div]:gap-2 [&_strong]:text-[1.7rem] [&_strong]:font-[420] [&_small]:text-[1.25rem]! [&_small]:text-dim [&_dl]:grid! [&_dl]:gap-8! [&_dl]:grid-cols-[repeat(4,minmax(0,1fr))] [&_dt]:text-[1.15rem]! [&_dt]:text-dim! [&_dd]:text-[1.7rem]!">
             {villageRows.map(({ v, contracts: vc, openReports }) => {
               return (
@@ -87,6 +98,9 @@ export default function InspHome() {
               )
             })}
           </ul>
+          ) : (
+            <Empty title="Daftar desa wilayah ini belum tersedia." />
+          )}
         </Panel>
       </div>
     </>

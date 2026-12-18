@@ -10,7 +10,7 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 export default function TextField({ label, error, hint, id, ...input }: TextFieldProps) {
   const msgId = `${id}-msg`;
   return (
-    <div className={cn("grid gap-8 [&_label]:text-[1.3rem] [&_label]:opacity-[0.7] [&_label]:uppercase [&_input]:bg-white [&_input]:border-[0.15rem] [&_input]:border-[#d6d6d2] [&_input]:border-solid [&_input]:rounded-[1.2rem] [&_input]:text-ink [&_input]:text-[1.6rem] [&_input]:h-54 [&_input]:[outline:none] [&_input]:py-0 [&_input]:px-16 [&_input]:[transition:border-color_0.2s,_box-shadow_0.2s] [&_input]:w-full [&_input:focus]:border-blue [&_input:focus]:[box-shadow:0.3rem_0.3rem_0_var(--color-blue)] [&.has-error_input]:border-red [&.has-error_input:focus]:[box-shadow:0.3rem_0.3rem_0_var(--color-red)]", error && "has-error")}>
+    <div className={cn("grid gap-8 [&_label]:text-[1.3rem] [&_label]:font-[500] [&_label]:uppercase [&_input]:bg-white [&_input]:border-[0.2rem] [&_input]:border-ink [&_input]:border-solid [&_input]:rounded-[1.2rem] [&_input]:text-ink [&_input]:font-[500] [&_input]:text-[1.6rem] [&_input::placeholder]:font-[400] [&_input]:h-54 [&_input]:[outline:none] [&_input]:py-0 [&_input]:px-16 [&_input]:[transition:border-color_0.2s,_box-shadow_0.2s] [&_input]:w-full [&_input:focus]:border-blue [&_input:focus]:[box-shadow:0.3rem_0.3rem_0_var(--color-blue)] [&.has-error_input]:border-red [&.has-error_input:focus]:[box-shadow:0.3rem_0.3rem_0_var(--color-red)]", error && "has-error")}>
       <label htmlFor={id}>{label}</label>
       <input
         id={id}

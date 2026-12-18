@@ -328,6 +328,8 @@ export default function DatePicker({
           ref={popoverRef}
           role="dialog"
           aria-label="Kalender"
+          // inside a <label> (FormField) a click on the calendar's text would also reopen the trigger
+          onClick={(e) => e.preventDefault()}
           style={{
             top: pos?.top,
             left: pos?.left,

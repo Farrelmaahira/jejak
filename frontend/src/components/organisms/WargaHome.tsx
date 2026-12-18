@@ -1,5 +1,7 @@
 'use client'
 
+import FormAlert from '@/components/atoms/FormAlert'
+import Empty from '@/components/molecules/Empty'
 import SkeletonList from '@/components/molecules/SkeletonList'
 import { useWargaHome } from '@/hooks/use-warga-home'
 import { greeting } from '@/lib/dash/greeting'
@@ -37,9 +39,9 @@ export default function WargaHome() {
         <Stat label="Sedang diproses" value={inProgress} icon="clock" tone="ink" />
         <Stat label="Selesai" value={closed} icon="shield" />
       </StatGrid>
-      <div className="items-start grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
+      <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
         <Panel title="Notifikasi terbaru" action={<TextLink href="/dashboard/notifikasi">Semua notifikasi</TextLink>}>
-          {notifs.length ? <NotifList items={notifs.slice(0, 4)} read={read} userId={session.userId} /> : server.status === 'error' || server.status === 'ok' ? <p className="text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">{server.status === 'error' ? server.error : 'Belum ada kabar. Notifikasi muncul saat laporan Anda ditanggapi.'}</p> : <SkeletonList label="Memuat notifikasi" rows={3} />}
+          {notifs.length ? <NotifList items={notifs.slice(0, 4)} read={read} userId={session.userId} /> : server.status === 'error' || server.status === 'ok' ? server.status === 'error' ? <FormAlert>{server.error}</FormAlert> : <Empty art="online-community_3o0l" title="Belum ada kabar." text="Notifikasi muncul saat laporan Anda ditanggapi." /> : <SkeletonList label="Memuat notifikasi" rows={3} />}
         </Panel>
         <Panel title="Laporan terakhir" action={<TextLink href="/dashboard/laporan">Laporan saya</TextLink>}>
           {reports.length ? (
@@ -49,7 +51,7 @@ export default function WargaHome() {
               ))}
             </div>
           ) : (
-            <p className="text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">Anda belum mengirim laporan.</p>
+            <Empty art="data-reports_l2u3" title="Anda belum mengirim laporan." text="Lihat kejanggalan pada kontrak desa? Laporkan dari halaman Laporan saya." />
           )}
         </Panel>
       </div>

@@ -13,6 +13,7 @@ import { greeting } from '@/lib/dash/greeting'
 import Stat from '@/components/molecules/Stat'
 import StatGrid from '@/components/molecules/StatGrid'
 import { rpShort } from '@/lib/dash/rp-short'
+import Empty from '@/components/molecules/Empty'
 import Panel from '@/components/molecules/Panel'
 import TodoList from '@/components/molecules/TodoList'
 import Link from 'next/link'
@@ -55,7 +56,7 @@ export default function PihakHome() {
         <Stat label="Kontrak aktif" value={running.length} icon="file" />
         <Stat label="Termin akan cair" value={rpShort(upcoming.reduce((s, x) => s + x.t.amount, 0))} hint="30 hari ke depan" icon="wallet" tone="ink" to="/dashboard/termin" />
       </StatGrid>
-      <div className="items-start grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
+      <div className="items-stretch grid gap-20 lg:grid-cols-[repeat(2,minmax(0,1fr))] [&>*]:min-w-0">
         <Panel title="Termin akan cair" action={<Link className="[background:none] border-0 border-none border-b-[0.1rem] border-b-current [border-bottom-style:solid] text-blue text-[1.3rem] p-0 whitespace-nowrap [&:hover]:text-ink [.d-callout_&]:[color:inherit]! [.d-integrity_&]:inline-block [.d-integrity_&]:mt-6 [.d-integrity_&]:text-white! [.app-notif-panel_header_&:disabled]:text-dim [.app-notif-panel_header_&:disabled]:cursor-default" href="/dashboard/termin">Semua termin</Link>}>
           {upcoming.length ? (
             <ul className="grid list-none list-outside [&_li]:items-center [&_li]:border-t-[0.1rem] [&_li]:border-t-[#ececea] [&_li]:[border-top-style:solid] [&_li]:flex [&_li]:gap-14 [&_li]:justify-between [&_li]:py-12 [&_li]:px-0 [&_li:first-child]:border-t-0 [&_li:first-child]:[border-top-style:none] [&_li:first-child]:pt-0 [&_li>div]:grid [&_li>div]:gap-2 [&_li>div]:min-w-0 [&_strong]:font-[420] [&_small]:text-[1.3rem] [&_small]:text-dim [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap">
@@ -66,7 +67,7 @@ export default function PihakHome() {
                       {t.label}, {formatRp(t.amount)}
                     </strong>
                     <small>
-                      <code>{shownCode(c)}</code> {c.title}
+                      <code className="font-[inherit]!">{shownCode(c)}</code> {c.title}
                     </small>
                   </div>
                   <Badge tone={daysUntil(t.planDate) < 0 ? 'red' : 'tint'}>{fmtDate(t.planDate)}</Badge>
@@ -74,11 +75,11 @@ export default function PihakHome() {
               ))}
             </ul>
           ) : (
-            <p className="text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">Belum ada termin dalam 30 hari ke depan.</p>
+            <Empty art="in-progress_2mox" title="Belum ada termin yang akan cair." text="Termin dalam 30 hari ke depan muncul di sini." />
           )}
         </Panel>
         <Panel title="Kontrak aktif">
-          {running.length ? <div className="grid gap-10">{running.map((c) => <ContractMini key={c.code} c={c} />)}</div> : <p className="text-[1.4rem] leading-[1.5] text-dim [.d-sign_li_&]:[background:none] [.d-sign_li_&]:text-[1.3rem] [.d-sign_li_&]:p-0">Belum ada kontrak aktif.</p>}
+          {running.length ? <div className="grid gap-10">{running.map((c) => <ContractMini key={c.code} c={c} />)}</div> : <Empty art="document-ready_o5d5" title="Belum ada kontrak aktif." text="Kontrak yang sudah ditandatangani dan berjalan muncul di sini." />}
         </Panel>
       </div>
       <div className="items-stretch grid gap-20 [&>*]:min-w-0">

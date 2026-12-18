@@ -225,6 +225,8 @@ export default function Select({
         <div
           id={listboxId}
           role="listbox"
+          // inside a <label> (FormField) a click would also "activate" the label and reopen the trigger
+          onClick={(e) => e.preventDefault()}
           className={cn(
             'absolute left-0 right-0 z-50 mt-6 max-h-240 overflow-y-auto',
             // the house popover: ink outline with a flat offset shadow, as the calendar
